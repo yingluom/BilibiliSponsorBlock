@@ -1,3 +1,5 @@
+import {pagePortSource} from "./pagePortSource";
+import {getVideo} from "../utils/video";
 import { NewVideoID } from "../types";
 import { SegmentResponse } from "./type/requestType";
 
@@ -10,7 +12,7 @@ export async function getSegmentsByVideoID(
 ): Promise<SegmentResponse> {
     return await new Promise<SegmentResponse>((resolve) => {
         chrome.runtime.sendMessage(
-            { message: "getSegments", videoID, ignoreCache },
+            { message: "getSegments", videoID, ignoreCache, portSource:pagePortSource(), playerDuration:getVideo()?.duration },
             (response: { response?: SegmentResponse }) => resolve(response?.response ?? { segments: null, status: -1 })
         );
     });

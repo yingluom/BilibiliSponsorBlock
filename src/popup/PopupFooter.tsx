@@ -21,7 +21,7 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                 <a href="https://github.com/hanydd/BilibiliSponsorBlock/wiki" target="_blank" rel="noopener noreferrer">
                     Wiki
                 </a>
-                <a href="https://bsbsb.top/stats" target="_blank" rel="noopener noreferrer">
+                <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats" target="_blank" rel="noopener noreferrer">
                     {chrome.i18n.getMessage("viewLeaderboard")}
                 </a>
                 <br />
@@ -66,3 +66,4 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
 }
 
 export default PopupFooter;
+

@@ -10,7 +10,7 @@
   ],
   "host_permissions": [
     "https://*.bilibili.com/*",
-    "http://*.bsbsb.top/*"
+    "https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/*"
   ],
   "optional_host_permissions": [
     "*://*/*"

@@ -1,3 +1,4 @@
+import {pagePortSource} from "./pagePortSource";
 import Config from "../config";
 import { NewVideoID, PortVideo, YTID } from "../types";
 import { getHash } from "../utils/hash";
@@ -35,7 +36,7 @@ export async function postPortVideo(videoId: NewVideoID, ytbID: YTID, duration: 
         bvID: bvId,
         cid: cid,
         ytbID,
-        biliDuration: duration,
+        biliDuration: duration, pageSource:pagePortSource(),
         userID: Config.config.userID,
         userAgent: `${chrome.runtime.id}/v${chrome.runtime.getManifest().version}`,
     });

@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS page_ports(bv TEXT,cid TEXT,yt TEXT,uuid TEXT,actor TEXT,prefix TEXT,duration REAL,spans TEXT,PRIMARY KEY(bv,cid,yt)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS page_port_prefix ON page_ports(prefix);

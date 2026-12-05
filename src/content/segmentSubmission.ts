@@ -1,3 +1,4 @@
+import {pagePortSource} from "../requests/pagePortSource";
 import SkipNoticeComponent from "../components/SkipNoticeComponent";
 import Config from "../config";
 import { refreshMinimumDuration } from "./segmentVisibility";
@@ -54,6 +55,8 @@ import { contentState, syncContentStateStore } from "./state";
 const utils = new Utils();
 
 let lookupWaiting = false;
+let portReadinessVideo: string | undefined;
+
 let loadedPreloadedSegment = false;
 function getUIState() {
     return getContentApp().ui.getState();
@@ -430,6 +433,10 @@ export async function updatePortVideoElements(newPortVideo: PortVideo): Promise<
 
 export async function getPortVideo(videoId: NewVideoID, bypassCache = false): Promise<void> {
     const newPortVideo = await getPortVideoByHash(videoId, { bypassCache });
+    if(newPortVideo?.UUID && getVideoID()===videoId){
+        void waitFor(()=>getVideoID()!==videoId || (pagePortSource()===newPortVideo.ytbID && Number.isFinite(getVideo()?.duration) && getVideo().duration>0),20000,150)
+          .then(()=>{if(getVideoID()===videoId)void sponsorsLookup(true,true,true);}).catch(()=>{});
+    }
     if (newPortVideo?.UUID === contentState.portVideo?.UUID) return;
     contentState.portVideo = newPortVideo;
 
@@ -1045,3 +1052,4 @@ export function checkForPreloadedSegment(): void {
         replaceSubmittingSegments(preloaded.segments, "segmentSubmission.checkForPreloadedSegment");
     }
 }
+

@@ -288,7 +288,7 @@ function setupBackgroundRequestProxy() {
         if (request.message === "getSegments") {
             getSegmentsBackground(
                 request.videoID as NewVideoID,
-                Boolean(request.ignoreCache)
+                Boolean(request.ignoreCache), (request as any).portSource, (request as any).playerDuration
             )
                 .then((response) => callback({ response }))
                 .catch(() => callback({ response: { segments: null, status: -1 } }));

@@ -1,0 +1,1 @@
+Independent community recovery build based on BilibiliSponsorBlock 0.18.0. Not an official release. New contribution bridge, server defaults and backend by community recovery project (2026-12-05). Client GPL-3.0; see LICENSE and upstream notices. New Worker adaptations provided under MIT. Historical data not included.
