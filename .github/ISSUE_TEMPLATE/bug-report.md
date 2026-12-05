@@ -1,36 +1,25 @@
 ---
-name: 问题反馈
-about: 提交您在使用插件中遇到的 Bug 或错误
-title: "[BUG] "
-labels: bug
-assignees: ''
-
+name: 问题反馈 / Bug report
+about: Report a reproducible issue in the community build
+title: ""
+labels: ""
 ---
 
-## 问题描述  
-简要描述您遇到的 Bug 或错误：
+### 发生了什么？ / What happened?
 
-## 复现步骤  
-请提供详细的复现步骤：
+实际情况和预期结果 / Actual and expected behavior:
 
-1. 打开网址：
-2. 
-3. 
+### 如何复现？ / Steps to reproduce
 
-## 预期表现  
-描述您期望的正确表现：
+1.
+2.
+3.
 
-## 实际表现  
-描述目前实际出现的错误或不符合预期的行为：
+### 环境 / Environment
 
-## 屏幕截图或录像  
-如果可能，请附上相关截图或视频，以便更好地说明问题：
+- 浏览器及版本 / Browser and version:
+- 扩展版本 / Extension version:
+- 视频 BV 号与分 P（如适用）/ BV ID and part (if applicable):
 
-## 运行环境  
-- 操作系统（OS）：
-- 浏览器：
-- 浏览器版本：
-- 插件版本：
-
-## 其他信息  
-补充任何相关信息或日志：  
+可附脱敏截图。请勿提交 Cookie、令牌、个人资料或完整浏览器日志。
+Redacted screenshots are welcome. Do not post cookies, tokens, personal details, or complete browser logs.

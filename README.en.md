@@ -4,18 +4,43 @@
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
-**[Download for Chrome](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [Source and releases](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [Leaderboard](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [Web](https://bsb.young-heart-7bbd.workers.dev/en)
+**[Download for Chrome](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [Source and releases](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [Leaderboard](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [Project website](https://bsb.young-heart-7bbd.workers.dev/en)
 
-## Install
+## Install and update
 
-Extract the ZIP. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and select the folder containing `manifest.json`.
+1. Download **`Chrome-community-stats.zip`** and extract it to a permanent folder. Do not download GitHub's automatically generated `Source code` archive.
+2. Open `chrome://extensions`, turn on **Developer mode**, and click **Load unpacked**.
+3. Select the folder that directly contains `manifest.json`. Leave only one copy enabled. No server configuration is needed.
 
-To update, replace the files in the same folder and click Reload. No server setup needed. Not listed on the Chrome Web Store.
+**Updating:** Replace the files in that same folder, click **Reload** on the extension card, and refresh any open Bilibili tabs. Do not uninstall first unless you want to reset local settings. This community build is not listed on the Chrome Web Store.
 
-[Try a video](https://www.bilibili.com/video/BV1eBCKYWEc9/?t=38) · [Report an issue](https://github.com/yingluom/BilibiliSponsorBlock/issues)
+## Using the extension
+
+| Feature | Where to find it |
+| --- | --- |
+| Automatic skipping | Play as usual. If a matching segment exists, the extension skips it; use the skip notice to undo it. |
+| Submissions and corrections | Use the player controls to mark start and end times, choose a category, preview, and submit. Vote or correct a category from the skip notice. |
+| My contributions | Open it from the extension popup for recent submissions, the contribution calendar, and community rankings. |
+| Reupload linking | Submit the original YouTube link from the Bilibili description area. The page must contain one matching source link, and the video part and duration must match. |
+
+[Try this video](https://www.bilibili.com/video/BV1eBCKYWEc9/?t=38). With default settings, playback should jump from about 40 seconds to about 52 seconds.
+
+## Troubleshooting
+
+Check that the main toggle is on, the sponsor category is set to skip automatically, and the channel is not on your allowlist. If the demo works but another video does not, that video or part may not have a segment yet. After updating, refresh the tab and make sure only one copy is enabled.
+
+When opening an [issue][issues], include browser and extension versions, the BV ID and part, reproduction steps, and what you expected. Do not include cookies, tokens, or full browser logs.
+
+## Data and development
+
+Historical segments are restored in batches. Old accounts and individual rankings are not migrated. New contributions use a locally generated community identity. The repository does not contain the original historical database or production credentials.
+
+With Node.js 20+, run `npm ci` and `npm run build:chrome` to build into `dist/`; `npm test` runs the build and unit tests. Releases include corresponding source and `SHA256SUMS.txt`. See also the [backend](worker/) and [website](site/).
 
 ## Upstream and licenses
 
 Unofficial community fork — [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock). Historical segments are being restored in batches. Old accounts are not migrated.
 
 [GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [SponsorBlock](https://sponsor.ajay.app/database)
+
+[issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues

@@ -4,18 +4,43 @@
 
 Bilibili の動画で、コミュニティが登録したスポンサー区間を自動でスキップします。
 
-**[Chrome 版をダウンロード](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [ソースコードとリリース](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [貢献ランキング](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [Web](https://bsb.young-heart-7bbd.workers.dev/ja)
+**[Chrome 版をダウンロード](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [ソースコードとリリース](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [貢献ランキング](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [プロジェクトサイト](https://bsb.young-heart-7bbd.workers.dev/ja)
 
-## インストール
+## インストールと更新
 
-ZIP を解凍します。`chrome://extensions` を開き、デベロッパー モードをオンにして「パッケージ化されていない拡張機能を読み込む」を押し、`manifest.json` があるフォルダを選びます。
+1. **`Chrome-community-stats.zip`** をダウンロードし、残しておけるフォルダに解凍します。GitHub が自動生成する `Source code` ではありません。
+2. `chrome://extensions` を開き、「デベロッパー モード」をオンにして「パッケージ化されていない拡張機能を読み込む」を選びます。
+3. `manifest.json` が直接入っているフォルダを選びます。旧版が入っている場合は、どちらか一方だけ有効にしてください。サーバーの設定は不要です。
 
-更新するには同じフォルダ内のファイルを差し替え、拡張機能を再読み込みします。サーバーの設定は不要です。Chrome ウェブストアでは配布していません。
+**更新：** 同じフォルダ内のファイルを差し替え、拡張機能カードの再読み込みボタンを押して、Bilibili のタブを更新します。ローカル設定を初期化したい場合を除き、先に削除する必要はありません。Chrome ウェブストアでは配布していません。
 
-[動画で試す](https://www.bilibili.com/video/BV1eBCKYWEc9/?t=38) · [不具合を報告する](https://github.com/yingluom/BilibiliSponsorBlock/issues)
+## 使い方
+
+| 機能 | 操作 |
+| --- | --- |
+| 自動スキップ | 対応する区間があれば、再生中に自動でスキップします。通知から取り消せます。 |
+| 投稿・修正 | プレーヤーのボタンで開始と終了を記録し、分類を選んで確認・投稿します。スキップ通知から投票や分類の修正ができます。 |
+| 自分の貢献 | 拡張機能のポップアップから、最近の投稿、貢献カレンダー、ランキングを確認できます。 |
+| 転載動画のひも付け | 動画説明欄の機能から YouTube の原典を指定します。説明欄にリンクが一意に記載され、パートと再生時間が一致する必要があります。 |
+
+[動作確認用の動画](https://www.bilibili.com/video/BV1eBCKYWEc9/?t=38)を開くと、既定の設定では約40秒から約52秒へ移動します。
+
+## スキップしないとき
+
+拡張機能がオンで、スポンサー区間が自動スキップに設定され、チャンネルが許可リストに入っていないことを確認してください。確認用の動画だけ動く場合、別の動画やパートにはまだ区間がない可能性があります。更新後はページを再読み込みし、旧版と同時に有効になっていないか確認してください。
+
+[Issues][issues] には、ブラウザーと拡張機能のバージョン、BV 番号とパート、再現手順と期待する結果を書いてください。Cookie、トークン、ブラウザーのログ全体は添付しないでください。
+
+## データと開発
+
+過去の区間データは順次復元しています。旧アカウントや個人順位は移行しません。新しい投稿は端末で生成したコミュニティ ID で集計します。元のデータベースや本番用の認証情報は含みません。
+
+Node.js 20 以上で `npm ci`、`npm run build:chrome` を実行すると `dist/` に出力されます。`npm test` はビルドと単体テストを実行します。配布ページには対応するソースと `SHA256SUMS.txt` があります。[バックエンド](worker/) · [ウェブサイト](site/)
 
 ## 原版とライセンス
 
 非公式コミュニティ版 — [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock). 過去の区間データは順次復元しています。旧アカウントは移行しません。
 
 [GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [SponsorBlock](https://sponsor.ajay.app/database)
+
+[issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues
