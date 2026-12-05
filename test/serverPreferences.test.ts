@@ -21,10 +21,19 @@ const remote = (version = 2) => ({
     ],
 });
 
+const communityNodes = builtinServers.nodes;
 beforeEach(() => {
+    // These cases describe upstream's archived 0.16.0 server layout.
+    builtinServers.nodes = [
+        {id:"official-primary",address:"https://bsbsb.top",kind:"primary"},
+        {id:"official-alias",address:"https://bsbsb.cc",kind:"alias"},
+        {id:"official-mirror",address:"http://103.236.70.57:9876",kind:"mirror"},
+    ];
     Config.config.serverPreferences = defaults();
     Config.local.officialServers = null;
 });
+
+afterEach(()=>{builtinServers.nodes=communityNodes;});
 
 test.each([
     ["https://bsbsb.top", "primary"],

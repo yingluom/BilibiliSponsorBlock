@@ -56,7 +56,8 @@ export function isOfficialServers(value: unknown): value is OfficialServers {
         try {
             const url = new URL(address);
             return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password &&
-                !url.search && !url.hash && normalizeServerAddress(address) === url.origin;
+                !url.search && !url.hash && (normalizeServerAddress(address) === url.origin ||
+                    builtinServers.nodes.some(node => node.address === normalizeServerAddress(address)));
         } catch { return false; }
     };
     if (!value || typeof value !== "object") return false;
@@ -92,7 +93,7 @@ const LEGACY_SERVERS_0160 = [
 /** Old storage has no provenance. Recognize historical nodes, preserve other addresses. */
 export function migrateServerPreferences(primary: string, mirrors: string[], configured: boolean): ServerPreferences {
     primary = normalizeServerAddress(primary);
-    const officialPrimary = ["https://www.bsbsb.top", "https://bsbsb.top"].includes(primary);
+    const officialPrimary = ["https://www.bsbsb.top", "https://bsbsb.top"].includes(primary) || builtinServers.nodes.some(node => node.kind === "primary" && node.address === primary);
     const known = new Map<string, { id: string; address: string }>();
     for (const node of LEGACY_SERVERS_0160) {
         for (const address of node.spellings) known.set(address, node);
@@ -120,3 +121,4 @@ export function resolveServers(official: OfficialServers, preferences: ServerPre
         .filter((address) => address !== normalizeServerAddress(primary));
     return { primary, mirrors };
 }
+
