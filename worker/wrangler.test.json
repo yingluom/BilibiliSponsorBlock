@@ -1,0 +1,15 @@
+{
+  "name": "bsb-local-e2e",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "observability": { "enabled": false },
+  "vars": { "COMMUNITY_ENABLED": "true" },
+  "d1_databases": [
+    {
+      "binding": "SEGMENTS",
+      "database_name": "bsb-local-e2e",
+      "database_id": "8eac722e-e1cb-4dd2-8053-96cd88468fb5"
+    }
+  ]
+}
