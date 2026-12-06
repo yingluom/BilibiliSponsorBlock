@@ -82,7 +82,6 @@ export function setupGitHubUpdate(): void {
     if (!button) return;
     const status = document.querySelector<HTMLElement>("#communityUpdateStatus");
     const download = document.querySelector<HTMLAnchorElement>("#communityUpdateDownload");
-    document.querySelector("#communityUpdateVersion").textContent = communityReleaseTag;
 
     button.addEventListener("click", async () => {
         button.disabled = true;
