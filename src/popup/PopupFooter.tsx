@@ -2,6 +2,8 @@ import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import Config from "../config";
 import { showDonationLink } from "../config/configUtils";
+import { getPopupUpdate } from "../options/githubUpdate";
+import { isFirefoxOrSafari } from "../utils/";
 
 interface PopupFooterProps {
     copyPageLogs: () => Promise<void>;
@@ -9,10 +11,29 @@ interface PopupFooterProps {
 
 interface PopupFooterState {}
 
+function CommunityUpdateLink() {
+    const [update, setUpdate] = React.useState<Awaited<ReturnType<typeof getPopupUpdate>>>(null);
+    React.useEffect(() => {
+        if (isFirefoxOrSafari()) return undefined;
+        let active = true;
+        void getPopupUpdate().then(result => { if (active) setUpdate(result); });
+        return () => { active = false; };
+    }, []);
+    if (!update) return null;
+    return (
+        <div className="sbPopupUpdate">
+            <a href={update.releaseUrl} target="_blank" rel="noopener noreferrer">
+                {uiMessage("communityUpdateAvailable", update.tag)}
+            </a>
+        </div>
+    );
+}
+
 class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
     render(): React.ReactNode {
         return (
             <footer id="sbFooter">
+                <CommunityUpdateLink />
                 <a onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
                     {uiMessage("help")}
                 </a>

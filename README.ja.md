@@ -4,7 +4,9 @@
 
 Bilibili の動画で、コミュニティが登録したスポンサー区間を自動でスキップします。
 
-**[Chrome 版をダウンロード](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [ソースコードとリリース](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [貢献ランキング](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [プロジェクトサイト](https://bsb.young-heart-7bbd.workers.dev/ja)
+**[安定版](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest)** · [Chrome ZIP](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest/download/Chrome-community-stats.zip) · [デモ動画](https://www.bilibili.com/video/BV1fVySYpEtH/?t=47) · [サービス状況](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready)
+
+プレーヤー内のポップアップで更新を確認でき、設定から手動でも確認できます。GitHub の Firefox ZIP は未署名のデスクトップ向けテストビルドです。[対応状況](COMPATIBILITY.md)もご覧ください。
 
 ## インストールと更新
 

@@ -1,6 +1,6 @@
 ---
 name: 功能建议 / Feature request
-about: Suggest a change to the community build
+about: Suggest a change to Segment Navigator
 title: ""
 labels: enhancement
 ---

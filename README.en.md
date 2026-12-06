@@ -4,7 +4,9 @@
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
-**[Download for Chrome](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [Source and releases](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [Leaderboard](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [Project website](https://bsb.young-heart-7bbd.workers.dev/en)
+**[Stable release](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest)** · [Chrome ZIP](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest/download/Chrome-community-stats.zip) · [MediaStorm demo](https://www.bilibili.com/video/BV1fVySYpEtH/?t=47) · [Service status](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready)
+
+Open the in-player popup for new stable release notices, or check manually in Settings. Firefox ZIPs on GitHub are unsigned desktop test builds. See [compatibility](COMPATIBILITY.md) for other browsers.
 
 ## Install and update
 

@@ -4,7 +4,9 @@
 
 自動跳過 B 站影片中由社群標記的贊助片段。
 
-**[下載 Chrome 擴充功能](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [原始碼與發行版本](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [貢獻排行](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [專案網站](https://bsb.young-heart-7bbd.workers.dev/zh-TW)
+**[下載穩定版](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest)** · [Chrome ZIP](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest/download/Chrome-community-stats.zip) · [影視颶風試播](https://www.bilibili.com/video/BV1fVySYpEtH/?t=47) · [服務狀態](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready)
+
+播放頁的擴充功能彈窗會顯示可用更新，也可以在設定中手動檢查。GitHub 的 Firefox ZIP 是未簽名桌面測試包，其他平台請參閱[相容性](COMPATIBILITY.md)。
 
 ## 安裝與更新
 

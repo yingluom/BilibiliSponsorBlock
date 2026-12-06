@@ -1,5 +1,4 @@
 import { uiMessage } from "../utils/uiLocale";
-
 import { version } from "../../manifest/manifest.json";
 
 export const communityReleaseTag = `community-${version}`;
@@ -32,6 +31,52 @@ export function inspectRelease(value: unknown): Update {
     return { kind: difference < 0 ? "ahead" : "current" };
 }
 
+const updateCacheKey = "communityLatestRelease";
+const hour = 60 * 60 * 1000;
+
+async function fetchGitHubUpdate(): Promise<Update> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(latestReleaseApi, {
+            credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+            signal: controller.signal,
+        });
+        return response.ok ? inspectRelease(await response.json()) : { kind: "error" };
+    } catch {
+        return { kind: "error" };
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+type PopupUpdate = { tag: string; releaseUrl: string };
+type StoredUpdate = { checkedAt: number; version: string; tag?: string; retry?: boolean };
+
+export async function getPopupUpdate(): Promise<PopupUpdate | null> {
+    let cached: StoredUpdate | undefined;
+    try {
+        const storage = await chrome.storage.local.get(updateCacheKey);
+        cached = storage[updateCacheKey] as StoredUpdate | undefined;
+    } catch {
+        // A closed or unavailable extension session may not have local storage.
+        return null;
+    }
+
+    const now = Date.now();
+    let tag = cached?.tag;
+    if (cached?.version !== version || !(cached.checkedAt <= now && now - cached.checkedAt < hour * (cached.retry ? 1 : 24))) {
+        const update = await fetchGitHubUpdate();
+        tag = update.kind === "available" ? update.tag : undefined;
+        const check: StoredUpdate = { checkedAt: now, version, retry: update.kind === "error", ...(tag ? { tag } : {}) };
+        await chrome.storage.local.set({ [updateCacheKey]: check }).catch(() => undefined);
+    }
+    const remote = versionParts(tag);
+    const local = versionParts(communityReleaseTag);
+    if (!remote || (remote.map((value, i) => value - local[i]).find(delta => delta !== 0) ?? 0) <= 0) return null;
+    return { tag, releaseUrl: `https://github.com/${repository}/releases/tag/${tag}` };
+}
+
 export function setupGitHubUpdate(): void {
     const button = document.querySelector<HTMLButtonElement>("#communityUpdateCheck");
     if (!button) return;
@@ -44,14 +89,8 @@ export function setupGitHubUpdate(): void {
         download.hidden = true;
         download.removeAttribute("href");
         status.textContent = uiMessage("communityUpdateChecking");
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
         try {
-            const response = await fetch(latestReleaseApi, {
-                credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
-                signal: controller.signal,
-            });
-            const result = response.ok ? inspectRelease(await response.json()) : { kind: "error" };
+            const result = await fetchGitHubUpdate();
             if (result.kind === "available" && "url" in result) {
                 status.textContent = uiMessage("communityUpdateAvailable", result.tag);
                 download.href = result.url;
@@ -60,10 +99,7 @@ export function setupGitHubUpdate(): void {
                 status.textContent = uiMessage(result.kind === "current" ? "communityUpdateCurrent" :
                     result.kind === "ahead" ? "communityUpdateAhead" : "communityUpdateError");
             }
-        } catch {
-            status.textContent = uiMessage("communityUpdateError");
         } finally {
-            clearTimeout(timeout);
             button.disabled = false;
         }
     });

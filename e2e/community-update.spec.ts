@@ -1,5 +1,9 @@
 import { expect, test } from "./fixtures/extension";
 import { version } from "../manifest/manifest.json";
+import { defaultMockBvid, routeMockBilibiliVideoPage } from "./support/bilibiliPage";
+import { writeSyncStorage } from "./support/extensionStorage";
+import { openEmbeddedPopup } from "./support/popup";
+import { waitForBilibiliContentScript } from "./support/submissionNotice";
 
 const api = "https://api.github.com/repos/yingluom/BilibiliSponsorBlock/releases/latest";
 const chromeAsset = "Chrome-community-stats.zip";
@@ -62,4 +66,31 @@ test("offers the trusted ZIP in four languages and does not downgrade", async ({
     await check.click();
     await expect(result).toHaveText("Could not verify the latest release. Try again later.");
     await expect(download).toBeHidden();
+});
+
+test("offers a verified update in the video popup and reuses its local check", async ({
+    extensionContext, extensionPage: page, extensionServiceWorker: worker, sendContentMessage,
+}) => {
+    let checks = 0;
+    await extensionContext.route(api, route => {
+        checks++;
+        return route.fulfill({
+            json: release(nextTag), headers: { "Access-Control-Allow-Origin": "*" },
+        });
+    });
+    await writeSyncStorage(worker, { autoHideInfoButton: false });
+    await routeMockBilibiliVideoPage(page);
+    const openVideoPopup = async () => {
+        await page.goto("https://www.bilibili.com/video/" + defaultMockBvid + "/");
+        await waitForBilibiliContentScript(page, sendContentMessage);
+        return (await openEmbeddedPopup(page)).locator(".sbPopupUpdate a");
+    };
+    const releaseUrl = "https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/" + nextTag;
+    await expect(await openVideoPopup()).toHaveAttribute("href", releaseUrl);
+    await expect.poll(() => worker.evaluate(async () => {
+        const value = await chrome.storage.local.get("communityLatestRelease");
+        return value.communityLatestRelease?.tag;
+    })).toBe(nextTag);
+    await expect(await openVideoPopup()).toHaveAttribute("href", releaseUrl);
+    expect(checks).toBe(1);
 });

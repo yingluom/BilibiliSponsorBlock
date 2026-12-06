@@ -2,51 +2,55 @@
 
 # 片段导航｜B 站社区版
 
-自动跳过 B 站视频里社区标注的赞助片段。
+自动跳过 B 站视频里由观众标注的赞助、片头片尾和互动提醒。你可以按类别选自动跳过、手动跳过、静音或只看时间轴标记。遇到误跳，可以立即撤销。
 
-**[下载 Chrome 扩展](https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-0.18.0-r2/Chrome-community-stats.zip)** · [源码与版本记录](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-0.18.0-r2) · [贡献排行](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats) · [项目网站](https://bsb.young-heart-7bbd.workers.dev/zh-CN)
+[下载稳定版][release] · [试播影视飓风视频][demo] · [社区排行][stats] · [项目官网][site] · [反馈问题][issues]
 
-## 安装与更新
+## 安装与升级
 
-1. 下载 **`Chrome-community-stats.zip`**，解压到一个固定目录。不要选 GitHub 自动生成的 `Source code`。
-2. 在 Chrome 打开 `chrome://extensions`，开启右上角的「开发者模式」，点「加载已解压的扩展程序」。
-3. 选中直接包含 `manifest.json` 的目录。如果旧版还在，只启用一个版本。不用手填服务器。
+| 浏览器 | 安装包 | 使用方式 |
+| --- | --- | --- |
+| Chrome 桌面版 | [Chrome-community-stats.zip][chrome] | 解压到固定目录。在 `chrome://extensions` 开启开发者模式，加载直接包含 `manifest.json` 的目录。 |
+| Firefox 桌面版 | [Firefox 构建与源码][release] | GitHub 上是未签名的测试包。Firefox 140+ 可在 `about:debugging#/runtime/this-firefox` 临时加载；关闭浏览器后需要重新加载。 |
+| Edge、Safari、Firefox Android | [查看兼容状态](COMPATIBILITY.md) | 各平台的验收和商店状态以兼容表为准。 |
 
-**更新：** 用新版解压文件替换原目录内容，再点扩展卡片上的「重新加载」，刷新已打开的 B 站标签页。不要删除扩展后再安装，除非你确实要重置本机设置。社区版目前不通过 Chrome 商店分发。
+Chrome 已安装用户可以用新版解压文件覆盖原目录，在原扩展卡片上点「重新加载」，然后刷新 B 站标签页。保留安装目录有助于延续现有扩展身份和设置。Windows 的「重新加载」读取本机文件。播放器弹窗会提示可用新版，也可在扩展设置中手动检查更新。
 
-**检查更新（r3 起）：** 在扩展设置里点「检查更新」，可以查询本项目的 GitHub 正式版，有新版时直接下载对应的 Chrome ZIP。检查不会上传扩展设置或账号资料，也不会自动安装。扩展卡片上的「重新加载」只读取本地文件，不会从 GitHub 下载。
+## 先试播，再按需调整
 
-## 怎么用
+打开[影视飓风的试播视频][demo]，从 47 秒播放。默认赞助规则下，约 51 秒时会跳到约 65 秒。同一个广告时段的重叠标注只出一条跳过提示。
 
-| 功能 | 入口 |
+| 你想做什么 | 在哪里操作 |
 | --- | --- |
-| 自动跳过 | 正常播放；有合适标注时自动跳过。误跳可以点提示里的「取消跳过」。 |
-| 提交与纠错 | 在视频播放器使用标注按钮记录起止点，选分类并预览后提交；可用跳过提示里的投票或纠错入口。 |
-| 我的贡献 | 从扩展弹窗打开「我的贡献」，查看最近提交、贡献日历和社区榜单。 |
-| 搬运绑定 | 在搬运视频简介区提交 YouTube 原片。简介内的来源链接需唯一匹配，分 P 和时长也要对得上。 |
+| 调整跳过方式、最低时长或频道例外 | 扩展设置和播放器弹窗 |
+| 查看原始片段或撤销刚才的跳过 | 播放器时间轴、弹窗片段列表和跳过通知 |
+| 提交片段、投票或纠正分类 | 播放器的标注按钮和片段提示。提交前可预览区间。 |
+| 查看个人贡献和社区排行 | 「我的贡献」页面和[社区排行][stats] |
+| 为搬运视频关联 YouTube 原片 | 在简介旁提交唯一匹配的原片链接，匹配该分 P 与播放时长后才应用。 |
+| 区分没有标注和服务故障 | 打开播放器弹窗。限流或故障时可沿用本机一小时内保存的同一分 P 标注。 |
 
-[试播影视飓风《耗时2个月辗转10个机场，我们终于拍到了！》](https://www.bilibili.com/video/BV1fVySYpEtH/?t=47)。从 47 秒开始播放，默认设置下会在约 51 秒处跳至 65 秒。
+## 排查和反馈
 
-标注服务限流或暂时故障时，扩展可以用本机最近一小时保存的同一分 P 标注继续跳过。弹窗会提示当前使用的是缓存，可在设置里关闭缓存。
+试播没有跳过时，先看扩展开关、赞助分类和频道白名单，再检查是否同时启用了旧版。试播有效、其他视频不跳时，打开弹窗查看该分 P 的标注状态。[检查服务状态][status]
 
-## 没跳过怎么办？
-
-- 检查扩展总开关、赞助分类是否设置为自动跳过，以及当前频道是否在白名单。
-- 试播有效、其他视频无效，可能是该视频或分 P 还没有标注。不要为了试验随意提交时间点。
-- 更新后仍异常，刷新视频页并检查是否启用了两个版本。提交 [Issue][issues] 时注明浏览器及扩展版本、BV 号和分 P、复现步骤和预期结果。请不要附 Cookie、令牌或完整浏览器日志。
-
-[查看维护清单](ROADMAP.md) · [反馈问题][issues]
+反馈时注明浏览器与扩展版本、BV 号和分 P、具体现象及复现步骤。截图请先去掉个人信息。[提交问题][issues]
 
 ## 数据与开发
 
-历史标注分批恢复，不迁移旧账号或旧个人排名。新贡献以本机生成的社区身份统计。仓库不包含历史原始库或生产凭据。
+默认服务用视频和分 P 标识查询时间段。新贡献使用安装时生成的社区身份。近期标注缓存可关闭或清空，原始历史库和旧用户资料不随安装包提供。客户端、[服务端](worker/)和[项目网站](site/)都可检查源码。
 
-本地构建使用 Node.js 20+：`npm ci` → `npm run build:chrome`，产物在 `dist/`；`npm test` 运行构建与单元测试。发布页附对应源码及 `SHA256SUMS.txt`。客户端、[服务端](worker/)与[项目网站](site/)都在本仓库。
+使用 Node.js 20+ 运行 `npm ci` 和 `npm run build:chrome`，构建结果在 `dist/`。用 `npm test` 运行单元测试；浏览器用例和发布步骤见 [开发文档](CONTRIBUTING.md) 与 [发布说明](docs/publishing.md)。[稳定版附件][release]包含对应源码与 SHA-256 校验文件。
 
-## 上游与许可
+## 许可与署名
 
-非官方社区维护版 — [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock). 历史标注分批恢复，不迁移旧账号。
+片段导航由独立社区维护，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 和 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的开源工作与署名。问题、建议和发布资料由本仓库维护。
 
-[GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [SponsorBlock](https://sponsor.ajay.app/database)
+[客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [维护清单](ROADMAP.md)
 
+[release]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest
+[chrome]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest/download/Chrome-community-stats.zip
+[demo]: https://www.bilibili.com/video/BV1fVySYpEtH/?t=47
+[stats]: https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats
+[site]: https://bsb.young-heart-7bbd.workers.dev/zh-CN
+[status]: https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready
 [issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose
