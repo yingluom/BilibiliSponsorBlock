@@ -1,3 +1,4 @@
+import { initUiLocale } from "./utils/uiLocale";
 import Config from "./config";
 import { showDonationLink } from "./config/configUtils";
 import { waitFor } from "./utils/";
@@ -10,6 +11,7 @@ if (document.readyState === "complete") {
 }
 
 async function init() {
+    await initUiLocale();
     localizeHtmlPage();
 
     await waitFor(() => Config.config !== null);

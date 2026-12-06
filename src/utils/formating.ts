@@ -1,3 +1,4 @@
+import { uiMessage } from "./uiLocale";
 export function getFormattedTimeToSeconds(formatted: string): number | null {
     const fragments = /^(?:(?:(\d+):)?(\d+):)?(\d*(?:[.,]\d+)?)$/.exec(formatted);
 
@@ -56,21 +57,21 @@ export function getErrorMessage(statusCode: number, responseText: string): strin
     // display response body for 4xx
     if ([400, 409, 0].includes(statusCode)) {
         return (
-            chrome.i18n.getMessage(statusCode + "") + " " + chrome.i18n.getMessage("errorCode") + statusCode + postFix
+            uiMessage(statusCode + "") + " " + uiMessage("errorCode") + statusCode + postFix
         );
     } else if (statusCode >= 500 && statusCode <= 599) {
         // 503 == 502
         if (statusCode == 503) statusCode = 502;
         return (
-            chrome.i18n.getMessage(statusCode + "") +
+            uiMessage(statusCode + "") +
             " " +
-            chrome.i18n.getMessage("errorCode") +
+            uiMessage("errorCode") +
             statusCode +
             "\n\n" +
-            chrome.i18n.getMessage("statusReminder")
+            uiMessage("statusReminder")
         );
     } else {
-        return chrome.i18n.getMessage("connectionError") + statusCode + postFix;
+        return uiMessage("connectionError") + statusCode + postFix;
     }
 }
 
@@ -87,9 +88,9 @@ export function getFormattedHours(minutes: number): string {
     const days = Math.floor(minutes / 1440) % 365;
     const hours = Math.floor(minutes / 60) % 24;
     return (
-        (years > 0 ? years + chrome.i18n.getMessage("yearAbbreviation") + " " : "") +
-        (days > 0 ? days + chrome.i18n.getMessage("dayAbbreviation") + " " : "") +
-        (hours > 0 ? hours + chrome.i18n.getMessage("hourAbbreviation") + " " : "") +
-        (minutes % 60).toFixed(1) + chrome.i18n.getMessage("minsLower")
+        (years > 0 ? years + uiMessage("yearAbbreviation") + " " : "") +
+        (days > 0 ? days + uiMessage("dayAbbreviation") + " " : "") +
+        (hours > 0 ? hours + uiMessage("hourAbbreviation") + " " : "") +
+        (minutes % 60).toFixed(1) + uiMessage("minsLower")
     );
 }

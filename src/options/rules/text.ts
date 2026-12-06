@@ -1,9 +1,10 @@
+import { uiMessage } from "../../utils/uiLocale";
 import { ruleDefinitions } from '../../content/skipRules/rules';
 import type { RuleTrace } from '../../content/skipRules/types';
 import type { Result } from './model';
 
-export const t = (key: string, substitutions?: string | string[]): string => chrome.i18n.getMessage('rules_' + key, substitutions);
-export const message = (key: string): string => chrome.i18n.getMessage(key);
+export const t = (key: string, substitutions?: string | string[]): string => uiMessage('rules_' + key, substitutions);
+export const message = (key: string): string => uiMessage(key);
 export const ruleName = (id: string): string => t('rule_' + id.replace(/-/g, '_') + '_name') || id;
 export const ruleDescription = (id: string): string => t('rule_' + id.replace(/-/g, '_') + '_description');
 export const ruleInfo = (id: string): typeof ruleDefinitions[keyof typeof ruleDefinitions] | undefined => ruleDefinitions[id];

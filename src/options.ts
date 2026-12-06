@@ -1,3 +1,4 @@
+import { uiMessage, initUiLocale, localeKey, parseUiLocale } from "./utils/uiLocale";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 
@@ -54,7 +55,20 @@ if (document.readyState === "complete") {
 async function init() {
     await waitFor(() => Config.config !== null, 5000, 10);
 
+    const language = await initUiLocale();
     localizeHtmlPage();
+    const select = document.querySelector<HTMLSelectElement>("#communityUiLanguage");
+    select.value = language;
+    select.addEventListener("change", async () => {
+        select.disabled = true;
+        try {
+            await chrome.storage.local.set({ [localeKey]: parseUiLocale(select.value) });
+            location.reload();
+        } catch {
+            select.value = language;
+            select.disabled = false;
+        }
+    });
 
     // setup message component
     setMessageNotice(Config.config.darkMode);
@@ -152,7 +166,7 @@ async function init() {
                     if (
                         confirmMessage &&
                         ((confirmOnTrue && checkbox.checked) || (!confirmOnTrue && !checkbox.checked)) &&
-                        !confirm(chrome.i18n.getMessage(confirmMessage))
+                        !confirm(uiMessage(confirmMessage))
                     ) {
                         checkbox.checked = !checkbox.checked;
                         return;
@@ -238,7 +252,7 @@ async function init() {
                 // Reset to the default if needed
                 const textChangeResetButton = <HTMLElement>optionsElements[i].querySelector(".text-change-reset");
                 textChangeResetButton.addEventListener("click", () => {
-                    if (!confirm(chrome.i18n.getMessage("areYouSureReset"))) return;
+                    if (!confirm(uiMessage("areYouSureReset"))) return;
 
                     if (option === "serverAddress") setPrimaryServer(null);
                     else Config.config[option] = Config.syncDefaults[option];
@@ -286,7 +300,7 @@ async function init() {
                 const confirmMessage = optionsElements[i].getAttribute("data-confirm-message");
 
                 actionButton.addEventListener("click", () => {
-                    if (confirmMessage !== null && !confirm(chrome.i18n.getMessage(confirmMessage))) {
+                    if (confirmMessage !== null && !confirm(uiMessage(confirmMessage))) {
                         return;
                     }
                     switch (optionsElements[i].getAttribute("data-sync")) {
@@ -351,7 +365,7 @@ async function init() {
                     const selectedOption = selectorElement.selectedOptions[0];
                     const confirmMessage = selectedOption.getAttribute("data-confirm-message");
 
-                    if (confirmMessage && !confirm(chrome.i18n.getMessage(confirmMessage))) {
+                    if (confirmMessage && !confirm(uiMessage(confirmMessage))) {
                         selectorElement.value = Config.config[option];
                         return;
                     }
@@ -644,7 +658,7 @@ async function setTextOption(option: string, element: HTMLElement, value: string
     const confirmMessage = element.getAttribute("data-confirm-message");
     const optionType = element.getAttribute("data-sync-type");
 
-    if (confirmMessage === null || confirm(chrome.i18n.getMessage(confirmMessage))) {
+    if (confirmMessage === null || confirm(uiMessage(confirmMessage))) {
         // See if anything extra must be done
         switch (option) {
             case "*":
@@ -660,7 +674,7 @@ async function setTextOption(option: string, element: HTMLElement, value: string
 
                     setTimeout(() => window.location.reload(), 200);
                 } catch (e) {
-                    showMessage(chrome.i18n.getMessage("incorrectlyFormattedOptions", "error"));
+                    showMessage(uiMessage("incorrectlyFormattedOptions", "error"));
                 }
 
                 break;
@@ -715,7 +729,7 @@ function validateServerAddress(input: string): string {
 
     // If it isn't HTTP protocol
     if (!input.startsWith("https://") && !input.startsWith("http://")) {
-        showMessage(chrome.i18n.getMessage("customAddressError", "error"));
+        showMessage(uiMessage("customAddressError", "error"));
 
         return null;
     }
@@ -774,7 +788,7 @@ function setupServerList(element: HTMLElement): void {
     });
 
     resetButton.addEventListener("click", () => {
-        if (!confirm(chrome.i18n.getMessage("areYouSureReset"))) return;
+        if (!confirm(uiMessage("areYouSureReset"))) return;
         resetServerList();
     });
 
@@ -783,7 +797,7 @@ function setupServerList(element: HTMLElement): void {
         toggleButton.setAttribute("aria-expanded", String(!expanded));
         toggleButton.setAttribute(
             "aria-label",
-            chrome.i18n.getMessage(expanded ? "expandMirrorServers" : "collapseMirrorServers")
+            uiMessage(expanded ? "expandMirrorServers" : "collapseMirrorServers")
         );
         toggleCaret.textContent = expanded ? "▶" : "▼";
         mirrorContent.hidden = expanded;
@@ -901,9 +915,9 @@ function renderServerStatus(status: ServerRouterStatus): void {
     const primaryRole = primaryRow.querySelector<HTMLElement>(".server-node-role");
     const primaryKind = getServerKind(primaryAddress, getOfficialServers());
     primaryRow.dataset.serverKind = primaryKind;
-    if (primaryRole) primaryRole.textContent = chrome.i18n.getMessage(SERVER_KIND_MESSAGE[primaryKind]);
+    if (primaryRole) primaryRole.textContent = uiMessage(SERVER_KIND_MESSAGE[primaryKind]);
     const primarySource = document.getElementById("primaryServerSource");
-    if (primarySource) primarySource.textContent = chrome.i18n.getMessage(
+    if (primarySource) primarySource.textContent = uiMessage(
         Config.config.serverPreferences.primary === null ? "serverSourceOfficial" : "serverSourceManual"
     );
     if (primaryInput && primaryInput.dataset.resolvedAddress !== primaryAddress &&
@@ -923,14 +937,14 @@ function renderServerStatus(status: ServerRouterStatus): void {
         primaryRow.classList.toggle("active", primary.active);
     } else {
         primaryHealth.className = "server-node-state";
-        primaryHealth.textContent = chrome.i18n.getMessage("serverNodeUnknown");
+        primaryHealth.textContent = uiMessage("serverNodeUnknown");
         setServerRowState(primaryRow, null);
         primaryRow.classList.remove("active");
     }
 
     const mirrorAddresses = new Set(getEffectiveServers().mirrors.map(normalizeServerAddress));
     const mirrors = status.nodes.filter((node) => node.address !== primaryAddress && mirrorAddresses.has(node.address));
-    count.textContent = chrome.i18n.getMessage("serverNodeCount", [String(mirrors.length)]);
+    count.textContent = uiMessage("serverNodeCount", [String(mirrors.length)]);
     const mirrorHealth = getMirrorSummaryState(mirrors);
     mirrorState.hidden = mirrorHealth === null;
     setServerRowState(mirrorHeading, mirrorHealth);
@@ -940,7 +954,7 @@ function renderServerStatus(status: ServerRouterStatus): void {
     if (mirrors.length === 0) {
         const empty = document.createElement("div");
         empty.className = "server-empty-state";
-        empty.textContent = chrome.i18n.getMessage("serverNodeEmpty");
+        empty.textContent = uiMessage("serverNodeEmpty");
         container.append(empty);
         return;
     }
@@ -964,11 +978,11 @@ function renderServerStatus(status: ServerRouterStatus): void {
         row.dataset.serverKind = kind;
         const badge = document.createElement("span");
         badge.className = `server-node-badge ${kind === "custom" ? "community" : "official"}`;
-        badge.textContent = chrome.i18n.getMessage(SERVER_KIND_MESSAGE[kind]);
+        badge.textContent = uiMessage(SERVER_KIND_MESSAGE[kind]);
         meta.append(badge);
         const source = document.createElement("span");
         source.className = "server-node-badge";
-        source.textContent = chrome.i18n.getMessage(Config.config.serverPreferences.added.includes(node.address)
+        source.textContent = uiMessage(Config.config.serverPreferences.added.includes(node.address)
             ? "serverSourceManual" : "serverSourceOfficial");
         meta.append(source);
 
@@ -985,7 +999,7 @@ function renderServerStatus(status: ServerRouterStatus): void {
         if (nextProbeAt > Date.now()) {
             const retryTime = document.createElement("span");
             retryTime.className = "server-node-retry-time";
-            retryTime.textContent = chrome.i18n.getMessage("serverNodeRetryAt", [
+            retryTime.textContent = uiMessage("serverNodeRetryAt", [
                 new Date(nextProbeAt).toLocaleString(),
             ]);
             statusBlock.append(retryTime);
@@ -1007,7 +1021,7 @@ type ServerNodeDisplayState = ServerRouterStatus["nodes"][number]["healthState"]
 
 function setServerNodeState(element: HTMLElement, state: ServerNodeDisplayState): void {
     element.className = `server-node-state ${state}`;
-    element.textContent = chrome.i18n.getMessage(
+    element.textContent = uiMessage(
         {
             available: "serverNodeAvailable",
             open: "serverNodeOpen",
@@ -1039,7 +1053,7 @@ function setPrimaryServerDisplayState(state: ServerNodeDisplayState | null, acti
         setServerNodeState(primaryHealth, state);
     } else {
         primaryHealth.className = "server-node-state";
-        primaryHealth.textContent = chrome.i18n.getMessage("serverNodeUnknown");
+        primaryHealth.textContent = uiMessage("serverNodeUnknown");
     }
     setServerRowState(primaryRow, state);
     primaryRow.classList.toggle("active", active);
@@ -1059,7 +1073,7 @@ function createServerNodeAction(message: string, action: string): HTMLButtonElem
     button.className = "server-node-action";
     button.type = "button";
     button.dataset.serverAction = action;
-    button.textContent = chrome.i18n.getMessage(message);
+    button.textContent = uiMessage(message);
     return button;
 }
 
@@ -1094,10 +1108,10 @@ function copyDebugOutputToClipboard() {
     navigator.clipboard
         .writeText(JSON.stringify(output, null, 4))
         .then(() => {
-            showMessage(chrome.i18n.getMessage("copyDebugInformationComplete"), "success");
+            showMessage(uiMessage("copyDebugInformationComplete"), "success");
         })
         .catch(() => {
-            showMessage(chrome.i18n.getMessage("copyDebugInformationFailed"), "error");
+            showMessage(uiMessage("copyDebugInformationFailed"), "error");
         });
 }
 
@@ -1175,8 +1189,8 @@ function setupCustomSkipSound(element: HTMLElement) {
     const updateStatus = () => {
         const customSound = Config.local?.customSkipSound;
         status.innerText = customSound?.dataUrl
-            ? chrome.i18n.getMessage("customSkipSoundEnabled", [customSound.name])
-            : chrome.i18n.getMessage("customSkipSoundDefault");
+            ? uiMessage("customSkipSoundEnabled", [customSound.name])
+            : uiMessage("customSkipSoundDefault");
         status.title = customSound?.dataUrl ? customSound.name : "";
     };
 
@@ -1189,7 +1203,7 @@ function setupCustomSkipSound(element: HTMLElement) {
         previewAudio.pause();
         previewAudio.removeAttribute("src");
         previewAudio = null;
-        playButton.innerText = chrome.i18n.getMessage("customSkipSoundPlay");
+        playButton.innerText = uiMessage("customSkipSoundPlay");
     };
 
     const preview = () => {
@@ -1208,7 +1222,7 @@ function setupCustomSkipSound(element: HTMLElement) {
         });
         previewAudio = audio;
         audio.play();
-        playButton.innerText = chrome.i18n.getMessage("customSkipSoundStop");
+        playButton.innerText = uiMessage("customSkipSoundStop");
     };
 
     // 解码校验并返回时长，超过时长上限或无法解码时拒绝
@@ -1255,7 +1269,7 @@ function setupCustomSkipSound(element: HTMLElement) {
         stopPreview();
 
         if (file.size > MAX_CUSTOM_SKIP_SOUND_SIZE) {
-            alert(chrome.i18n.getMessage("customSkipSoundTooLarge"));
+            alert(uiMessage("customSkipSoundTooLarge"));
         } else {
             const dataUrl = await new Promise<string>((resolve, reject) => {
                 const reader = new FileReader();
@@ -1271,8 +1285,8 @@ function setupCustomSkipSound(element: HTMLElement) {
             } catch (error) {
                 alert(
                     error instanceof SoundTooLongError
-                        ? chrome.i18n.getMessage("customSkipSoundTooLong", [String(MAX_CUSTOM_SKIP_SOUND_DURATION)])
-                        : chrome.i18n.getMessage("customSkipSoundInvalid")
+                        ? uiMessage("customSkipSoundTooLong", [String(MAX_CUSTOM_SKIP_SOUND_DURATION)])
+                        : uiMessage("customSkipSoundInvalid")
                 );
             }
         }
@@ -1317,7 +1331,7 @@ function setupCacheManagement(element: HTMLElement) {
     // Setup clear button with confirmation
     clearButton?.addEventListener("click", () => {
         const confirmMessage = clearButton.getAttribute("data-confirm-message");
-        if (confirmMessage && !confirm(chrome.i18n.getMessage(confirmMessage))) {
+        if (confirmMessage && !confirm(uiMessage(confirmMessage))) {
             return;
         }
         clearAllCache();
@@ -1365,12 +1379,12 @@ function clearAllCache() {
     chrome.runtime.sendMessage({ message: "clearAllCache" }, (response) => {
         const error = chrome.runtime.lastError;
         if (response?.ok) {
-            showMessage(chrome.i18n.getMessage("clearAllCacheSuccess"), "success");
+            showMessage(uiMessage("clearAllCacheSuccess"), "success");
             refreshCacheStats(); // Refresh display after clearing
         } else {
             const detail = error?.message || response?.error;
             showMessage(
-                `${chrome.i18n.getMessage("clearAllCacheFailed")}${detail ? `: ${detail}` : ""}`,
+                `${uiMessage("clearAllCacheFailed")}${detail ? `: ${detail}` : ""}`,
                 "error"
             );
         }

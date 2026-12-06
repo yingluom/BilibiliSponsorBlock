@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 import { ChangeEvent } from "react";
 import Config from "../../config";
@@ -41,7 +42,7 @@ class KeybindDialogComponent extends React.Component<KeybindDialogProps, Keybind
             <>
                 <div className="blocker"></div>
                 <div className="dialog">
-                    <div id="change-keybind-description">{chrome.i18n.getMessage("keybindDescription")}</div>
+                    <div id="change-keybind-description">{uiMessage("keybindDescription")}</div>
                     <div id="change-keybind-settings">
                         <div id="change-keybind-modifiers" className="inline">
                             <div>
@@ -76,13 +77,13 @@ class KeybindDialogComponent extends React.Component<KeybindDialogProps, Keybind
                             }
                             onClick={() => this.save()}
                         >
-                            {chrome.i18n.getMessage("save")}
+                            {uiMessage("save")}
                         </div>
                         <div
                             className="option-button cancel-button inline"
                             onClick={() => this.props.closeListener(null)}
                         >
-                            {chrome.i18n.getMessage("cancel")}
+                            {uiMessage("cancel")}
                         </div>
                     </div>
                 </div>
@@ -180,7 +181,7 @@ class KeybindDialogComponent extends React.Component<KeybindDialogProps, Keybind
 
         for (const shortcut of bilibiliShortcuts) {
             if (this.equals(shortcut))
-                return { message: chrome.i18n.getMessage("bilibiliKeybindWarning"), blocking: false };
+                return { message: uiMessage("bilibiliKeybindWarning"), blocking: false };
         }
 
         if (
@@ -191,7 +192,7 @@ class KeybindDialogComponent extends React.Component<KeybindDialogProps, Keybind
             (this.props.option !== "closeSkipNoticeKeybind" && this.equals(Config.config["closeSkipNoticeKeybind"])) ||
             (this.props.option !== "startSponsorKeybind" && this.equals(Config.config["startSponsorKeybind"]))
         )
-            return { message: chrome.i18n.getMessage("keyAlreadyUsed"), blocking: true };
+            return { message: uiMessage("keyAlreadyUsed"), blocking: true };
 
         return null;
     }

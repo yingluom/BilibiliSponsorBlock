@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import { Spin } from "antd";
 import * as React from "react";
 import Config from "../../config";
@@ -35,24 +36,24 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
     private extraInfo(): string {
         if (this.state.hidden === SponsorHideType.Downvoted) {
             //this one is downvoted
-            return " (" + chrome.i18n.getMessage("hiddenDueToDownvote") + ")";
+            return " (" + uiMessage("hiddenDueToDownvote") + ")";
         } else if (this.state.hidden === SponsorHideType.MinimumDuration) {
             //this one is too short
-            return " (" + chrome.i18n.getMessage("hiddenDueToDuration") + ")";
+            return " (" + uiMessage("hiddenDueToDuration") + ")";
         } else if (this.state.hidden === SponsorHideType.Hidden) {
-            return " (" + chrome.i18n.getMessage("manuallyHidden") + ")";
+            return " (" + uiMessage("manuallyHidden") + ")";
         }
         return "";
     }
 
     private segmentFromToTime(): string {
         if (this.props.segment.actionType === ActionType.Full) {
-            return chrome.i18n.getMessage("full");
+            return uiMessage("full");
         } else {
             return (
                 getFormattedTime(this.props.segment.segment[0], true) +
                 (this.props.segment.actionType !== ActionType.Poi
-                    ? " " + chrome.i18n.getMessage("to") + " " + getFormattedTime(this.props.segment.segment[1], true)
+                    ? " " + uiMessage("to") + " " + getFormattedTime(this.props.segment.segment[1], true)
                     : "")
             );
         }
@@ -81,7 +82,7 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
     private copyUUID() {
         try {
             this.props.copyToClipboard(this.props.segment.UUID);
-            this.props.messageApi.success(chrome.i18n.getMessage("CopiedExclamation"));
+            this.props.messageApi.success(uiMessage("CopiedExclamation"));
         } catch (e) {
             this.props.messageApi.error(e);
         }
@@ -100,7 +101,7 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
             // see if it was a success or failure
             if (response.successType == 1 || (response.successType == -1 && response.statusCode == 429)) {
                 //success (treat rate limits as a success)
-                this.props.messageApi.success(chrome.i18n.getMessage("voted"));
+                this.props.messageApi.success(uiMessage("voted"));
             } else if (response.successType == -1) {
                 this.props.messageApi.error(getErrorMessage(response.statusCode, response.responseText));
             }
@@ -158,14 +159,14 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
                     <div className="sbVoteButtonsContainer">
                         <img
                             className="voteButton"
-                            title={chrome.i18n.getMessage("upvote")}
+                            title={uiMessage("upvote")}
                             src="/icons/thumbs_up.svg"
                             onClick={() => this.vote.bind(this)(1, UUID)}
                         ></img>
 
                         <img
                             className="voteButton"
-                            title={chrome.i18n.getMessage("downvote")}
+                            title={uiMessage("downvote")}
                             src={
                                 locked && Config.config.isVip ? "icons/thumbs_down_locked.svg" : "icons/thumbs_down.svg"
                             }
@@ -175,14 +176,14 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
                         <img
                             className="voteButton"
                             src="/icons/clipboard.svg"
-                            title={chrome.i18n.getMessage("copySegmentID")}
+                            title={uiMessage("copySegmentID")}
                             onClick={this.copyUUID.bind(this)}
                         ></img>
 
                         {this.showHideButton() && (
                             <img
                                 className="voteButton"
-                                title={chrome.i18n.getMessage("hideSegment")}
+                                title={uiMessage("hideSegment")}
                                 src={
                                     this.state.hidden === SponsorHideType.Hidden
                                         ? "icons/not_visible.svg"
@@ -209,7 +210,7 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
                             <img
                                 className="voteButton"
                                 src="/icons/skip.svg"
-                                title={chrome.i18n.getMessage("skipSegment")}
+                                title={uiMessage("skipSegment")}
                                 onClick={this.skipSegment.bind(this)}
                             ></img>
                         )}

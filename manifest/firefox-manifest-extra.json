@@ -38,49 +38,49 @@
     "persistent": false
   },
   "browser_action": {
-    "default_title": "SponsorBlock",
+    "default_title": "__MSG_fullName__",
     "default_area": "navbar",
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "icons/IconSponsorBlocker16px.png",
-      "32": "icons/IconSponsorBlocker32px.png",
-      "64": "icons/IconSponsorBlocker64px.png",
-      "128": "icons/IconSponsorBlocker128px.png"
+      "16": "icons/CommunityMark16.png",
+      "32": "icons/CommunityMark32.png",
+      "64": "icons/CommunityMark64.png",
+      "128": "icons/CommunityMark128.png"
     },
     "theme_icons": [
       {
-        "light": "icons/IconSponsorBlocker16px.png",
-        "dark": "icons/IconSponsorBlocker16px.png",
+        "light": "icons/CommunityMark16.png",
+        "dark": "icons/CommunityMark16.png",
         "size": 16
       },
       {
-        "light": "icons/IconSponsorBlocker32px.png",
-        "dark": "icons/IconSponsorBlocker32px.png",
+        "light": "icons/CommunityMark32.png",
+        "dark": "icons/CommunityMark32.png",
         "size": 32
       },
       {
-        "light": "icons/IconSponsorBlocker64px.png",
-        "dark": "icons/IconSponsorBlocker64px.png",
+        "light": "icons/CommunityMark64.png",
+        "dark": "icons/CommunityMark64.png",
         "size": 64
       },
       {
-        "light": "icons/IconSponsorBlocker128px.png",
-        "dark": "icons/IconSponsorBlocker128px.png",
+        "light": "icons/CommunityMark128.png",
+        "dark": "icons/CommunityMark128.png",
         "size": 128
       },
       {
-        "light": "icons/IconSponsorBlocker256px.png",
-        "dark": "icons/IconSponsorBlocker256px.png",
+        "light": "icons/CommunityMark256.png",
+        "dark": "icons/CommunityMark256.png",
         "size": 256
       },
       {
-        "light": "icons/IconSponsorBlocker512px.png",
-        "dark": "icons/IconSponsorBlocker512px.png",
+        "light": "icons/CommunityMark512.png",
+        "dark": "icons/CommunityMark512.png",
         "size": 512
       },
       {
-        "light": "icons/IconSponsorBlocker1024px.png",
-        "dark": "icons/IconSponsorBlocker1024px.png",
+        "light": "icons/CommunityMark1024.png",
+        "dark": "icons/CommunityMark1024.png",
         "size": 1024
       }
     ]

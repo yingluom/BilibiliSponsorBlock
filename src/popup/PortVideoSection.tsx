@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { LoadingOutlined } from "@ant-design/icons";
 import { Spin } from "antd";
 import { MessageInstance } from "antd/es/message/interface";
@@ -95,13 +96,13 @@ export class PortVideoSection extends React.Component<PortVideoProps, PortVideoS
         }
         return (
             <div className="portVideoBox">
-                <h1 className="sbHeader">{chrome.i18n.getMessage("bindPortVideo")}</h1>
+                <h1 className="sbHeader">{uiMessage("bindPortVideo")}</h1>
                 <Spin indicator={<LoadingOutlined spin />} delay={100} spinning={this.state.loading}>
                     <div className="portVideoSection">
                         {this.hasPortVideo() ? (
                             <>
                                 <span style={{ color: "var(--sb-grey-fg-color)" }}>
-                                    {chrome.i18n.getMessage("hasBoundPortVideo")}
+                                    {uiMessage("hasBoundPortVideo")}
                                 </span>
                                 <a style={{ paddingRight: "12px" }} href={this.getVideoLink()} target="blank">
                                     {this.state.portVideo.ytbID}
@@ -109,19 +110,19 @@ export class PortVideoSection extends React.Component<PortVideoProps, PortVideoS
 
                                 <img
                                     className="voteButton"
-                                    title={chrome.i18n.getMessage("upvote")}
+                                    title={uiMessage("upvote")}
                                     src={chrome.runtime.getURL("icons/thumbs_up.svg")}
                                     onClick={() => this.vote(1)}
                                 ></img>
                                 <img
                                     className="voteButton"
-                                    title={chrome.i18n.getMessage("downvote")}
+                                    title={uiMessage("downvote")}
                                     src={chrome.runtime.getURL("icons/thumbs_down.svg")}
                                     onClick={() => this.vote(0)}
                                 ></img>
                                 <div
                                     className="voteButton"
-                                    title={chrome.i18n.getMessage("refreshPortedSegments")}
+                                    title={uiMessage("refreshPortedSegments")}
                                     onClick={() => this.updatePortedSegments()}
                                 >
                                     <RefreshIcon style={{ height: 19, width: 19 }} />
@@ -132,11 +133,11 @@ export class PortVideoSection extends React.Component<PortVideoProps, PortVideoS
                                 <input
                                     ref={this.inputRef}
                                     type="text"
-                                    placeholder={chrome.i18n.getMessage("enterPortVideoURL")}
+                                    placeholder={uiMessage("enterPortVideoURL")}
                                     className="portVideoInput"
                                 ></input>
                                 <button className="portVideoButton" onClick={() => this.submitPortVideo()}>
-                                    {chrome.i18n.getMessage("submit")}
+                                    {uiMessage("submit")}
                                 </button>
                             </>
                         )}

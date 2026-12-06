@@ -1,3 +1,4 @@
+import { uiMessage } from "./uiLocale";
 import * as CompileConfig from "../../config.json";
 import Config from "../config";
 import {
@@ -18,7 +19,7 @@ const inTest = typeof chrome === "undefined";
 
 const chapterNames = CompileConfig.categoryList.map((code) => ({
     code,
-    names: !inTest ? [chrome.i18n.getMessage("category_" + code), shortCategoryName(code)] : [code],
+    names: !inTest ? [uiMessage("category_" + code), shortCategoryName(code)] : [code],
 }));
 
 export function exportTimes(segments: SponsorTime[]): string {

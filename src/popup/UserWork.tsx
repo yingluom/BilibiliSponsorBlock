@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import ContributionEntry from "./ContributionEntry";
 import { LoadingOutlined } from "@ant-design/icons";
 import { Spin } from "antd";
@@ -99,12 +100,12 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
         return (
             <div className={"sbYourWorkBox"}>
                 <h1 className="sbHeader" style={{ padding: "8px 15px" }}>
-                    {chrome.i18n.getMessage("yourWork")}
+                    {uiMessage("yourWork")}
                 </h1>
                 <div className="sbYourWorkCols">
                     {/* <!-- Username --> */}
                     <div id="usernameElement">
-                        <p className="u-mZ grey-text">{chrome.i18n.getMessage("Username")}</p>
+                        <p className="u-mZ grey-text">{uiMessage("Username")}</p>
                         <Spin spinning={this.state.usernameLoading} delay={50} indicator={<LoadingOutlined spin />}>
                             {this.state.editingUsername ? (
                                 <div id="setUsername">
@@ -117,7 +118,7 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
                                     <button id="submitUsername" onClick={this.submitUsername.bind(this)}>
                                         <img
                                             src="/icons/check.svg"
-                                            alt={chrome.i18n.getMessage("setUsername")}
+                                            alt={uiMessage("setUsername")}
                                             width="16"
                                             height="16"
                                         />
@@ -130,26 +131,26 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
                                     </p>
                                     <button
                                         id="setUsernameButton"
-                                        title={chrome.i18n.getMessage("setUsername")}
+                                        title={uiMessage("setUsername")}
                                         onClick={this.editUsername.bind(this)}
                                     >
                                         <img
                                             src="/icons/pencil.svg"
-                                            alt={chrome.i18n.getMessage("setUsername")}
+                                            alt={uiMessage("setUsername")}
                                             width="16"
                                             height="16"
                                         />
                                     </button>
                                     <button
                                         id="copyUserID"
-                                        title={chrome.i18n.getMessage("copyPublicID")}
+                                        title={uiMessage("copyPublicID")}
                                         onClick={async () =>
                                             this.props.copyToClipboard(await getHash(Config.config.userID))
                                         }
                                     >
                                         <img
                                             src="/icons/clipboard.svg"
-                                            alt={chrome.i18n.getMessage("copyPublicID")}
+                                            alt={uiMessage("copyPublicID")}
                                             width="16"
                                             height="16"
                                         />
@@ -162,7 +163,7 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
                     {!this.state.editingUsername && (
                         <div id="sponsorTimesContributionsContainer">
                             <div className="sbContributionHeading">
-                                <p className="u-mZ grey-text">{chrome.i18n.getMessage("Submissions")}</p>
+                                <p className="u-mZ grey-text">{uiMessage("Submissions")}</p>
                                 <ContributionEntry dismissed={this.state.contributionCalendarNewDismissed}
                                     onDismiss={() => {
                                         Config.local.contributionCalendarNewDismissed = true;
@@ -178,14 +179,14 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
 
                 {this.state.viewCount > 0 && (
                     <p className="u-mZ sbStatsSentence">
-                        {chrome.i18n.getMessage("savedPeopleFrom")}
+                        {uiMessage("savedPeopleFrom")}
                         <b>{this.state.viewCount.toLocaleString()}</b>
                         &nbsp;
-                        <span>{chrome.i18n.getMessage("Segments")}</span>
+                        <span>{uiMessage("Segments")}</span>
                         <br />
                         <span className="sbExtraInfo">
                             (<b>{getFormattedHours(this.state.minutesSaved)}</b>
-                            <span>{chrome.i18n.getMessage("youHaveSavedTimeEnd")}</span>)
+                            <span>{uiMessage("youHaveSavedTimeEnd")}</span>)
                         </span>
                     </p>
                 )}
@@ -193,13 +194,13 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
                     style={{ display: Config.config.skipCount != undefined ? "block" : "none" }}
                     className="u-mZ sbStatsSentence"
                 >
-                    {chrome.i18n.getMessage("youHaveSkipped")}
+                    {uiMessage("youHaveSkipped")}
                     <b>
                         &nbsp;
                         {Config.config.skipCount.toLocaleString()}
                         &nbsp;
                     </b>
-                    <span>{chrome.i18n.getMessage("Segments")}</span>
+                    <span>{uiMessage("Segments")}</span>
                     <span className="sbExtraInfo">
                         （<b>{getFormattedHours(Config.config.minutesSaved)}</b>）
                     </span>

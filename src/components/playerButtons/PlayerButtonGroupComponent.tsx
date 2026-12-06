@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import { ConfigProvider, Popconfirm, theme } from "antd";
 import * as React from "react";
 import Config from "../../config";
@@ -56,7 +57,7 @@ const PlayerButtonGroupComponent = React.forwardRef<PlayerButtonGroupHandle, Pla
     }
 
     function getPopconfirmDescription() {
-        const message = chrome.i18n.getMessage("confirmMSG").split("\n");
+        const message = uiMessage("confirmMSG").split("\n");
         return (
             <>
                 <span>{message[0]}</span>
@@ -82,11 +83,11 @@ const PlayerButtonGroupComponent = React.forwardRef<PlayerButtonGroupHandle, Pla
                 ></PlayerButtonComponent>
 
                 <Popconfirm
-                    title={chrome.i18n.getMessage("clearThis")}
+                    title={uiMessage("clearThis")}
                     description={getPopconfirmDescription()}
                     onConfirm={deleteCallback}
-                    okText={chrome.i18n.getMessage("confirm")}
-                    cancelText={chrome.i18n.getMessage("cancel")}
+                    okText={uiMessage("confirm")}
+                    cancelText={uiMessage("cancel")}
                 >
                     <PlayerButtonComponent
                         baseID="delete"

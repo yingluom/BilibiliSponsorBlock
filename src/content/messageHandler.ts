@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { getRuleRuntime, isRuleEngineEnabled } from "./skipRules/bridge";
 import { SponsorHideType } from "../types";
 import Config from "../config";
@@ -85,7 +86,7 @@ export function handleContentMessage(
         case "getChannelInfo":
             {
                 const channelID = getChannelIDInfo().id;
-                let channelName = chrome.i18n.getMessage("whitelistUnknownUploader") || "Unknown UP";
+                let channelName = uiMessage("whitelistUnknownUploader") || "Unknown UP";
 
                 const upNameElement = document.querySelector("a.up-name");
                 if (upNameElement && upNameElement.textContent) {

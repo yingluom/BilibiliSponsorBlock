@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import Config from "../config";
 import SbSvg from "../svg-icons/sb_svg";
@@ -273,14 +274,14 @@ class NoticeComponent extends React.Component<NoticeProps, NoticeState> {
                 key="skipNoticeTimerPaused"
                 className={this.state.countdownMode !== CountdownMode.Paused ? "sbhidden" : ""}
                 src={chrome.runtime.getURL("icons/pause.svg")}
-                alt={chrome.i18n.getMessage("paused")}
+                alt={uiMessage("paused")}
             />,
             <img
                 id={"skipNoticeTimerStopped" + this.idSuffix}
                 key="skipNoticeTimerStopped"
                 className={this.state.countdownMode !== CountdownMode.Stopped ? "sbhidden" : ""}
                 src={chrome.runtime.getURL("icons/stop.svg")}
-                alt={chrome.i18n.getMessage("manualPaused")}
+                alt={uiMessage("manualPaused")}
             />,
         ];
     }

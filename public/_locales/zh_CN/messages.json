@@ -1,4 +1,9 @@
 {
+    "upstreamCredit": { "message": "原版项目" },
+    "communityMaintainedBy": { "message": "社区维护版" },
+    "languageHelp": { "message": "切换后请重新打开弹窗，并刷新已打开的 B 站标签页。部分页面仍保留原有语言。" },
+    "languageAuto": { "message": "跟随浏览器" },
+    "languageLabel": { "message": "插件语言" },
     "communityFeedback": { "message": "反馈问题" },
     "hideCommunityFeedback": { "message": "隐藏反馈链接" },
     "upstreamWiki": { "message": "上游 Wiki" },
@@ -54,14 +59,14 @@
         "message": "展开堆叠的提示"
     },
     "fullName": {
-        "message": "小电视空降助手",
+        "message": "空降助手 · 社区版",
         "description": "Name of the extension."
     },
     "shortName": {
-        "message": "空降助手"
+        "message": "空降助手社区版"
     },
     "Description": {
-        "message": "恰饭？桌子都给你掀了(/= _ =)/~┴┴ 带你精准空降到赞助广告结束或者高能时刻，自动跳过视频中的赞助广告、订阅提醒等片段。你也可以亲自标记视频中的广告并上传，所有人都会从您的贡献中受益。",
+        "message": "自动跳过 B 站视频中社区标记的赞助片段。非官方社区维护版。",
         "description": "Description of the extension."
     },
     "confirm": {

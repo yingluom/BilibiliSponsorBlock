@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import Config from "../config";
 import { Category, SegmentUUID, SponsorTime } from "../types";
@@ -48,7 +49,7 @@ class ChapterVoteComponent extends React.Component<ChapterVoteProps, ChapterVote
                     id={"sponsorTimesDownvoteButtonsContainerUpvoteChapter"}
                     className={"playerButton sbPlayerUpvote ytp-button " + (!this.state.show ? "sbhidden" : "")}
                     draggable="false"
-                    title={chrome.i18n.getMessage("upvoteButtonInfo")}
+                    title={uiMessage("upvoteButtonInfo")}
                     onClick={(e) => this.vote(e, 1)}
                 >
                     <ThumbsUpSvg
@@ -64,7 +65,7 @@ class ChapterVoteComponent extends React.Component<ChapterVoteProps, ChapterVote
                     id={"sponsorTimesDownvoteButtonsContainerDownvoteChapter"}
                     className={"playerButton sbPlayerDownvote ytp-button " + (!this.state.show ? "sbhidden" : "")}
                     draggable="false"
-                    title={chrome.i18n.getMessage("reportButtonInfo")}
+                    title={uiMessage("reportButtonInfo")}
                     onClick={(e) => {
                         if (this.tooltip) {
                             this.tooltip.close();

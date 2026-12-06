@@ -1,3 +1,4 @@
+import { initUiLocale } from "./utils/uiLocale";
 import { registerSkipRules } from "./content/skipRules/runtime";
 import { recordSkippedSegments } from "./content/skipScheduler";
 import Config from "./config";
@@ -64,7 +65,7 @@ syncContentStateStore("content.bootstrap");
 if (getPageType() === PageType.Unsupported || getPageType() === PageType.Live) {
     logDebug(`Skipping content initialization on unsupported page: ${window.location.href}`);
 } else {
-    void Config.ready.then(init).catch(error => console.error("[SponsorBlock] Content initialization failed", error));
+    void Config.ready.then(initUiLocale).then(init).catch(error => console.error("[SponsorBlock] Content initialization failed", error));
 }
 
 

@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import Config from "../config";
 import { showDonationLink } from "../config/configUtils";
@@ -13,34 +14,34 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
         return (
             <footer id="sbFooter">
                 <a onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
-                    {chrome.i18n.getMessage("help")}
+                    {uiMessage("help")}
                 </a>
                 <a href="https://bsb.young-heart-7bbd.workers.dev/" target="_blank" rel="noopener noreferrer">
-                    {chrome.i18n.getMessage("website")}
+                    {uiMessage("website")}
                 </a>
                 <a href="https://github.com/hanydd/BilibiliSponsorBlock/wiki" target="_blank" rel="noopener noreferrer">
-                    {chrome.i18n.getMessage("upstreamWiki")}
+                    {uiMessage("upstreamWiki")}
                 </a>
                 <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats" target="_blank" rel="noopener noreferrer">
-                    {chrome.i18n.getMessage("viewLeaderboard")}
+                    {uiMessage("viewLeaderboard")}
                 </a>
                 <br />
                 <a href="https://github.com/yingluom/BilibiliSponsorBlock" target="_blank" rel="noopener noreferrer">
-                    {chrome.i18n.getMessage("projectRepo")}
+                    {uiMessage("projectRepo")}
                 </a>
                 <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready" target="_blank" rel="noopener noreferrer">
-                    {chrome.i18n.getMessage("serverStatus")}
+                    {uiMessage("serverStatus")}
                 </a>
                 {showDonationLink() && (
                     <a href="https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose" target="_blank" rel="noopener noreferrer">
-                        {chrome.i18n.getMessage("communityFeedback")}
+                        {uiMessage("communityFeedback")}
                     </a>
                 )}
                 <button
                     className="sbFooterButton"
                     onClick={() => void this.props.copyPageLogs()}
                 >
-                    {chrome.i18n.getMessage("copyPageLogs")}
+                    {uiMessage("copyPageLogs")}
                 </button>
 
                 {/* if the don't show notice again variable is true, an option to disable should be available */}
@@ -51,7 +52,7 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                         Config.config.dontShowNotice = false;
                     }}
                 >
-                    {chrome.i18n.getMessage("showNotice")}
+                    {uiMessage("showNotice")}
                 </button>
             </footer>
         );

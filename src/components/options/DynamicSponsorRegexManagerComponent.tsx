@@ -1,3 +1,4 @@
+import { uiMessage, getUiLanguage } from "../../utils/uiLocale";
 import * as React from "react";
 import Config from "../../config";
 import {
@@ -35,7 +36,7 @@ function isBuiltinRule(ruleId: string): boolean {
 }
 
 function getRuleName(rule: DynamicSponsorRegexRule): string {
-    return resolveSponsorRuleDisplayName(rule, chrome.i18n.getUILanguage()) || rule.id;
+    return resolveSponsorRuleDisplayName(rule, getUiLanguage()) || rule.id;
 }
 
 /**
@@ -48,7 +49,7 @@ function toSyncedUserRule(
 ): DynamicSponsorRegexRule {
     if (!builtin) return rule;
 
-    const name = resolveSponsorRuleDisplayName(rule, chrome.i18n.getUILanguage(), builtin.locales);
+    const name = resolveSponsorRuleDisplayName(rule, getUiLanguage(), builtin.locales);
     const synced: DynamicSponsorRegexRule = { id: rule.id, pattern: rule.pattern, enabled: rule.enabled };
     if (name !== undefined) synced.name = name;
 
@@ -93,14 +94,14 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
         return (
             <>
                 <div className="medium-description" style={{ marginBottom: "5px" }}>
-                    <span className="optionLabel">{chrome.i18n.getMessage("dynamicAndCommentSponsorRegexPattern")}</span>
+                    <span className="optionLabel">{uiMessage("dynamicAndCommentSponsorRegexPattern")}</span>
                 </div>
                 <div className="small-description" style={{ marginBottom: "15px" }}>
-                    {chrome.i18n.getMessage("dynamicAndCommentSponsorRegexPatternDescription")}
+                    {uiMessage("dynamicAndCommentSponsorRegexPatternDescription")}
                 </div>
 
                 <label className="input-container">
-                    <span className="optionLabel">{chrome.i18n.getMessage("dynamicAndCommentSponsorRegexFlags")}</span>
+                    <span className="optionLabel">{uiMessage("dynamicAndCommentSponsorRegexFlags")}</span>
                     <span style={{ display: "inline-flex", gap: "12px", flexWrap: "wrap" }}>
                         {SPONSOR_REGEX_FLAGS.map((flag) => (
                             <span key={flag} style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
@@ -111,29 +112,29 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
                                     onChange={(event) => this.toggleFlag(flag, event.target.checked)}
                                 />
                                 <label htmlFor={`sponsorRegexFlag_${flag}`}>
-                                    {chrome.i18n.getMessage(`dynamicSponsorRegexFlag_${flag}`)}
+                                    {uiMessage(`dynamicSponsorRegexFlag_${flag}`)}
                                 </label>
                             </span>
                         ))}
                     </span>
                 </label>
                 <div className="small-description" style={{ marginBottom: "15px" }}>
-                    {chrome.i18n.getMessage("dynamicAndCommentSponsorRegexFlagsDescription")}
+                    {uiMessage("dynamicAndCommentSponsorRegexFlagsDescription")}
                 </div>
 
                 {rules.length === 0 ? (
                     <div style={{ margin: "15px 0", color: "#888" }}>
-                        {chrome.i18n.getMessage("dynamicSponsorRegexRuleEmpty")}
+                        {uiMessage("dynamicSponsorRegexRuleEmpty")}
                     </div>
                 ) : (
                     <table className="categoryChooserTable" style={{ width: "100%" }}>
                         <thead>
                             <tr className="categoryTableElement categoryTableHeader">
-                                <th>{chrome.i18n.getMessage("dynamicSponsorRegexRuleEnabled")}</th>
-                                <th>{chrome.i18n.getMessage("dynamicSponsorRegexRuleName")}</th>
-                                <th>{chrome.i18n.getMessage("dynamicSponsorRegexRulePattern")}</th>
-                                <th>{chrome.i18n.getMessage("dynamicSponsorRegexRuleUpdateDate")}</th>
-                                <th>{chrome.i18n.getMessage("dynamicSponsorRegexRuleActions")}</th>
+                                <th>{uiMessage("dynamicSponsorRegexRuleEnabled")}</th>
+                                <th>{uiMessage("dynamicSponsorRegexRuleName")}</th>
+                                <th>{uiMessage("dynamicSponsorRegexRulePattern")}</th>
+                                <th>{uiMessage("dynamicSponsorRegexRuleUpdateDate")}</th>
+                                <th>{uiMessage("dynamicSponsorRegexRuleActions")}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -161,12 +162,12 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
                                             type="text"
                                             value={rule.pattern}
                                             spellCheck={false}
-                                            placeholder={chrome.i18n.getMessage("dynamicSponsorRegexRulePatternPlaceholder")}
+                                            placeholder={uiMessage("dynamicSponsorRegexRulePatternPlaceholder")}
                                             onChange={(event) => this.updateRule(rule.id, { pattern: event.target.value })}
                                         />
                                         {this.state.invalidRuleIds.includes(rule.id) && (
                                             <div className="small-description" style={{ color: "#e06c75" }}>
-                                                {chrome.i18n.getMessage("dynamicSponsorRegexRulePatternInvalid")}
+                                                {uiMessage("dynamicSponsorRegexRulePatternInvalid")}
                                             </div>
                                         )}
                                     </td>
@@ -180,7 +181,7 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
                                                 style={{ fontSize: "0.9em", padding: "5px 10px" }}
                                                 onClick={() => this.resetRule(rule.id)}
                                             >
-                                                {chrome.i18n.getMessage("dynamicSponsorRegexRuleReset")}
+                                                {uiMessage("dynamicSponsorRegexRuleReset")}
                                             </div>
                                         ) : (
                                             <div
@@ -188,7 +189,7 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
                                                 style={{ fontSize: "0.9em", padding: "5px 10px" }}
                                                 onClick={() => this.removeRule(rule.id)}
                                             >
-                                                {chrome.i18n.getMessage("dynamicSponsorRegexRuleDelete")}
+                                                {uiMessage("dynamicSponsorRegexRuleDelete")}
                                             </div>
                                         )}
                                     </td>
@@ -200,17 +201,17 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
 
                 <div className="sponsor-regex-rule-actions">
                     <div id="addSponsorRegexRule" className="option-button inline" onClick={this.addCustomRule.bind(this)}>
-                        {chrome.i18n.getMessage("dynamicSponsorRegexRuleAdd")}
+                        {uiMessage("dynamicSponsorRegexRuleAdd")}
                     </div>
                     <div
                         id="resetSponsorRegexRules"
                         className="option-button inline"
                         onClick={this.resetAllRules.bind(this)}
                     >
-                        {chrome.i18n.getMessage("dynamicSponsorRegexRuleResetAll")}
+                        {uiMessage("dynamicSponsorRegexRuleResetAll")}
                     </div>
                     <span className="sponsor-regex-rule-status">
-                        {chrome.i18n.getMessage("dynamicSponsorRegexRuleEnabledCount", [String(enabledCount)])}
+                        {uiMessage("dynamicSponsorRegexRuleEnabledCount", [String(enabledCount)])}
                     </span>
                 </div>
 
@@ -220,7 +221,7 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
                         className="option-button inline"
                         onClick={this.checkRemoteConfig.bind(this)}
                     >
-                        {chrome.i18n.getMessage(
+                        {uiMessage(
                             this.state.checkState === "checking"
                                 ? "dynamicSponsorRegexConfigChecking"
                                 : "dynamicSponsorRegexConfigCheck"
@@ -239,21 +240,21 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
 
         switch (this.state.checkState) {
             case "updated":
-                return chrome.i18n.getMessage("dynamicSponsorRegexConfigUpdated", [
+                return uiMessage("dynamicSponsorRegexConfigUpdated", [
                     String(getDefaultSponsorRegexRules().length),
                 ]);
             case "up-to-date":
-                return chrome.i18n.getMessage("dynamicSponsorRegexConfigUpToDate");
+                return uiMessage("dynamicSponsorRegexConfigUpToDate");
             case "failed":
-                return chrome.i18n.getMessage("dynamicSponsorRegexConfigFailed");
+                return uiMessage("dynamicSponsorRegexConfigFailed");
             case "checking":
-                return chrome.i18n.getMessage("dynamicSponsorRegexConfigChecking");
+                return uiMessage("dynamicSponsorRegexConfigChecking");
             case "idle":
             default: {
                 const remote = Config.local?.sponsorRegexRemoteConfig;
                 return remote
-                    ? chrome.i18n.getMessage("dynamicSponsorRegexConfigSourceRemote", [latestDate])
-                    : chrome.i18n.getMessage("dynamicSponsorRegexConfigSourceBuiltin", [latestDate]);
+                    ? uiMessage("dynamicSponsorRegexConfigSourceRemote", [latestDate])
+                    : uiMessage("dynamicSponsorRegexConfigSourceBuiltin", [latestDate]);
             }
         }
     }
@@ -268,7 +269,7 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
                 style={{ width: "100%", minWidth: "100px" }}
                 type="text"
                 value={rule.name ?? ""}
-                placeholder={chrome.i18n.getMessage("dynamicSponsorRegexRuleNamePlaceholder")}
+                placeholder={uiMessage("dynamicSponsorRegexRuleNamePlaceholder")}
                 onChange={(event) => this.updateRule(rule.id, { name: event.target.value })}
             />
         );
@@ -343,14 +344,14 @@ class DynamicSponsorRegexManagerComponent extends React.Component<
     }
 
     private removeRule(ruleId: string): void {
-        if (!confirm(chrome.i18n.getMessage("dynamicSponsorRegexRuleConfirmDelete"))) return;
+        if (!confirm(uiMessage("dynamicSponsorRegexRuleConfirmDelete"))) return;
 
         setUserSponsorRegexRules(getUserSponsorRegexRules().filter((rule) => rule.id !== ruleId));
         this.refreshState();
     }
 
     private resetAllRules(): void {
-        if (!confirm(chrome.i18n.getMessage("dynamicSponsorRegexRuleConfirmReset"))) return;
+        if (!confirm(uiMessage("dynamicSponsorRegexRuleConfirmReset"))) return;
 
         setUserSponsorRegexRules([]);
         this.refreshState();

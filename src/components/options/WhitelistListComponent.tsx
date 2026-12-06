@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 import Config from "../../config";
 
@@ -17,7 +18,7 @@ class WhitelistListComponent extends React.Component<WhitelistListProps, Whiteli
         if (whitelistedChannels.length === 0) {
             return (
                 <div style={{ marginTop: "15px", color: "#888" }}>
-                    {chrome.i18n.getMessage("whitelistEmptyHint")}
+                    {uiMessage("whitelistEmptyHint")}
                 </div>
             );
         }
@@ -27,9 +28,9 @@ class WhitelistListComponent extends React.Component<WhitelistListProps, Whiteli
                 <table className="categoryChooserTable">
                     <thead>
                         <tr className="categoryTableElement categoryTableHeader">
-                            <th>{chrome.i18n.getMessage("whitelistUploaderName")}</th>
-                            <th>{chrome.i18n.getMessage("whitelistUploaderId")}</th>
-                            <th>{chrome.i18n.getMessage("whitelistActions")}</th>
+                            <th>{uiMessage("whitelistUploaderName")}</th>
+                            <th>{uiMessage("whitelistUploaderId")}</th>
+                            <th>{uiMessage("whitelistActions")}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -52,7 +53,7 @@ class WhitelistListComponent extends React.Component<WhitelistListProps, Whiteli
                                         onClick={() => this.removeChannel(channel.id)}
                                         style={{ fontSize: "0.9em", padding: "5px 10px" }}
                                     >
-                                        {chrome.i18n.getMessage("whitelistRemove")}
+                                        {uiMessage("whitelistRemove")}
                                     </div>
                                 </td>
                             </tr>
@@ -64,7 +65,7 @@ class WhitelistListComponent extends React.Component<WhitelistListProps, Whiteli
     }
 
     removeChannel(channelId: string): void {
-        if (!confirm(chrome.i18n.getMessage("removeFromWhitelistConfirm"))) {
+        if (!confirm(uiMessage("removeFromWhitelistConfirm"))) {
             return;
         }
 

@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { ConfigProvider, message, theme } from "antd";
 import * as React from "react";
 import Config from "../config";
@@ -120,14 +121,14 @@ function app() {
         if (request.found) {
             videoInfoRef.current.displayVideoWithMessage();
         } else if (request.status == 404 || request.status == 200) {
-            videoInfoRef.current.displayVideoWithMessage(chrome.i18n.getMessage("sponsor404"));
+            videoInfoRef.current.displayVideoWithMessage(uiMessage("sponsor404"));
         } else {
             if (request.status) {
                 videoInfoRef.current.displayVideoWithMessage(
-                    chrome.i18n.getMessage("connectionError") + request.status
+                    uiMessage("connectionError") + request.status
                 );
             } else {
-                videoInfoRef.current.displayVideoWithMessage(chrome.i18n.getMessage("segmentsStillLoading"));
+                videoInfoRef.current.displayVideoWithMessage(uiMessage("segmentsStillLoading"));
             }
         }
 
@@ -189,7 +190,7 @@ function app() {
     async function copyPageLogs(): Promise<void> {
         const response = (await sendTabMessageAsync({ message: "getLogs" })) as PageLogsResponse;
         if (!response?.page) {
-            messageApi.error(chrome.i18n.getMessage("copyPageLogsFailed"));
+            messageApi.error(uiMessage("copyPageLogsFailed"));
             return;
         }
 
@@ -203,7 +204,7 @@ function app() {
         };
 
         copyToClipboard(JSON.stringify(exportPayload, null, 2));
-        messageApi.success(chrome.i18n.getMessage("copyPageLogsSuccess"));
+        messageApi.success(uiMessage("copyPageLogsSuccess"));
     }
 
     function sendTabMessage(data: Message, callback?) {
@@ -266,7 +267,7 @@ function app() {
             {messageContextHolder}
             <div id="sponsorblockPopup" className="sponsorBlockPageBody sb-preload">
                 <button
-                    title={chrome.i18n.getMessage("closePopup")}
+                    title={uiMessage("closePopup")}
                     className={"sbCloseButton" + (isEmbed ? "" : " hidden")}
                     onClick={() => sendTabMessage({ message: "closePopup" })}
                 >
@@ -276,23 +277,23 @@ function app() {
                 {Config.config.testingServer && (
                     <div
                         id="sbBetaServerWarning"
-                        title={chrome.i18n.getMessage("openOptionsPage")}
+                        title={uiMessage("openOptionsPage")}
                         onClick={() => openOptionsAt("advanced")}
                     >
-                        {chrome.i18n.getMessage("betaServerWarning")}
+                        {uiMessage("betaServerWarning")}
                     </div>
                 )}
 
                 {!Config.config.cleanPopup && (
                     <header className={"sbPopupLogo"}>
                         <img
-                            src="icons/IconSponsorBlocker.svg"
-                            alt="SponsorBlock"
+                            src="icons/CommunityMark.svg"
+                            alt={uiMessage("fullName")}
                             width="40"
                             height="40"
                             id="sponsorBlockPopupLogo"
                         />
-                        <p className="u-mZ">{chrome.i18n.getMessage("fullName")}</p>
+                        <p className="u-mZ">{uiMessage("fullName")}</p>
                     </header>
                 )}
 

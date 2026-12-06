@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 import { forwardRef } from "react";
 import { Keybind, keybindToString } from "../../config/config";
@@ -33,7 +34,7 @@ const PlayerButtonComponent = forwardRef<HTMLButtonElement, PlayerButtonProps>(f
                 draggable={isDraggable}
             ></img>
             <div className="playerButtonTooltip">
-                {chrome.i18n.getMessage(title)}
+                {uiMessage(title)}
                 {keybind ? ` (${keybindToString(keybind)})` : ""}
             </div>
         </button>

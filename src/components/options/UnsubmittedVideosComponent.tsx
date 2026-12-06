@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 import Config from "../../config";
 import UnsubmittedVideoListComponent from "./UnsubmittedVideoListComponent";
@@ -28,18 +29,18 @@ class UnsubmittedVideosComponent extends React.Component<UnsubmittedVideosProps,
             <>
                 <div style={{ marginBottom: "10px" }}>
                     {segmentCount == 0
-                        ? chrome.i18n.getMessage("unsubmittedSegmentCountsZero")
+                        ? uiMessage("unsubmittedSegmentCountsZero")
                         : chrome.i18n
                               .getMessage("unsubmittedSegmentCounts")
                               .replace(
                                   "{0}",
-                                  `${segmentCount} ${chrome.i18n.getMessage(
+                                  `${segmentCount} ${uiMessage(
                                       "unsubmittedSegments" + (segmentCount == 1 ? "Singular" : "Plural")
                                   )}`
                               )
                               .replace(
                                   "{1}",
-                                  `${videoCount} ${chrome.i18n.getMessage(
+                                  `${videoCount} ${uiMessage(
                                       "videos" + (videoCount == 1 ? "Singular" : "Plural")
                                   )}`
                               )}
@@ -49,13 +50,13 @@ class UnsubmittedVideosComponent extends React.Component<UnsubmittedVideosProps,
                         className="option-button inline"
                         onClick={() => this.setState({ tableVisible: !this.state.tableVisible })}
                     >
-                        {chrome.i18n.getMessage(
+                        {uiMessage(
                             this.state.tableVisible ? "hideUnsubmittedSegments" : "showUnsubmittedSegments"
                         )}
                     </div>
                 )}{" "}
                 <div className="option-button inline" onClick={this.clearAllSegments}>
-                    {chrome.i18n.getMessage("clearUnsubmittedSegments")}
+                    {uiMessage("clearUnsubmittedSegments")}
                 </div>
                 {this.state.tableVisible && <UnsubmittedVideoListComponent />}
             </>
@@ -63,7 +64,7 @@ class UnsubmittedVideosComponent extends React.Component<UnsubmittedVideosProps,
     }
 
     clearAllSegments(): void {
-        if (confirm(chrome.i18n.getMessage("clearUnsubmittedSegmentsConfirm"))) {
+        if (confirm(uiMessage("clearUnsubmittedSegmentsConfirm"))) {
             Config.local.unsubmittedSegments = {};
             Config.local!.videoPageCidMap = {};
         }

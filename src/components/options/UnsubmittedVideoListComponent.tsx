@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 
 import Config from "../../config";
@@ -24,11 +25,11 @@ class UnsubmittedVideoListComponent extends React.Component<UnsubmittedVideoList
                 <tbody>
                     {/* Headers */}
                     <tr id="UnsubmittedVideosListHeader" className="categoryTableElement categoryTableHeader">
-                        <th id="UnsubmittedVideoID">{chrome.i18n.getMessage("videoID")}</th>
+                        <th id="UnsubmittedVideoID">{uiMessage("videoID")}</th>
 
-                        <th id="UnsubmittedSegmentCount">{chrome.i18n.getMessage("segmentCount")}</th>
+                        <th id="UnsubmittedSegmentCount">{uiMessage("segmentCount")}</th>
 
-                        <th id="UnsubmittedVideoActions">{chrome.i18n.getMessage("actions")}</th>
+                        <th id="UnsubmittedVideoActions">{uiMessage("actions")}</th>
                     </tr>
 
                     {this.getUnsubmittedVideos()}

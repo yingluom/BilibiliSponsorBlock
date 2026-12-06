@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import type { NoticeClock } from "../notices/NoticeClock";
 import { getRuleRuntime, isRuleEngineEnabled } from "../content/skipRules/bridge";
 import type { RuleCard } from "../content/skipRules/types";
@@ -251,8 +252,8 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                             id={"sponsorTimesDownvoteButtonsContainerUpvote" + this.idSuffix}
                             className="voteButton"
                             style={{ marginRight: "5px" }}
-                            title={chrome.i18n.getMessage("upvoteButtonInfo")}
-                            aria-label={chrome.i18n.getMessage("upvoteButtonInfo")}
+                            title={uiMessage("upvoteButtonInfo")}
+                            aria-label={uiMessage("upvoteButtonInfo")}
                             onClick={() => this.prepAction(SkipNoticeAction.Upvote)}
                         >
                             <ThumbsUpSvg
@@ -270,8 +271,8 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                             id={"sponsorTimesDownvoteButtonsContainerDownvote" + this.idSuffix}
                             className="voteButton"
                             style={{ marginRight: "5px", marginLeft: "5px" }}
-                            title={chrome.i18n.getMessage("reportButtonInfo")}
-                            aria-label={chrome.i18n.getMessage("reportButtonInfo")}
+                            title={uiMessage("reportButtonInfo")}
+                            aria-label={uiMessage("reportButtonInfo")}
                             onClick={() => this.prepAction(SkipNoticeAction.Downvote)}
                         >
                             <ThumbsDownSvg
@@ -289,7 +290,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                             id={"sponsorTimesDownvoteButtonsContainerCopyDownvote" + this.idSuffix}
                             className="voteButton"
                             style={{ marginLeft: "5px" }}
-                            aria-label={chrome.i18n.getMessage("edit")}
+                            aria-label={uiMessage("edit")}
                             onClick={() => this.openEditingOptions()}
                         >
                             <PencilSvg
@@ -324,7 +325,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                                 })
                             }
                         >
-                            {chrome.i18n.getMessage("ContinueVoting")}
+                            {uiMessage("ContinueVoting")}
                         </button>
                     </td>
                 )}
@@ -341,7 +342,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                             className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipNoticeRightButton"
                             onClick={this.contentContainer().dontShowNoticeAgain}
                         >
-                            {chrome.i18n.getMessage("Hide")}
+                            {uiMessage("Hide")}
                         </button>
                     </td>
                 )}
@@ -355,7 +356,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                             {/* Copy Segment */}
                             <button
                                 className="sponsorSkipObject sponsorSkipNoticeButton"
-                                title={chrome.i18n.getMessage("CopyDownvoteButtonInfo")}
+                                title={uiMessage("CopyDownvoteButtonInfo")}
                                 style={{
                                     color: downvoteButtonColor(
                                         this.segments,
@@ -365,13 +366,13 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                                 }}
                                 onClick={() => this.prepAction(SkipNoticeAction.CopyDownvote)}
                             >
-                                {chrome.i18n.getMessage("CopyAndDownvote")}
+                                {uiMessage("CopyAndDownvote")}
                             </button>
 
                             {/* Category vote */}
                             <button
                                 className="sponsorSkipObject sponsorSkipNoticeButton"
-                                title={chrome.i18n.getMessage("ChangeCategoryTooltip")}
+                                title={uiMessage("ChangeCategoryTooltip")}
                                 style={{
                                     color:
                                         this.state.actionState === SkipNoticeAction.CategoryVote &&
@@ -381,7 +382,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                                 }}
                                 onClick={() => this.resetStateToStart(SkipNoticeAction.CategoryVote, true, true)}
                             >
-                                {chrome.i18n.getMessage("incorrectCategory")}
+                                {uiMessage("incorrectCategory")}
                             </button>
                         </td>
                     </tr>
@@ -407,7 +408,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                                 className="sponsorSkipObject sponsorSkipNoticeButton"
                                 onClick={() => this.prepAction(SkipNoticeAction.CategoryVote)}
                             >
-                                {chrome.i18n.getMessage("submit")}
+                                {uiMessage("submit")}
                             </button>
                         )}
                     </td>
@@ -480,7 +481,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                     className="sponsorSkipObject sponsorSkipNoticeButton"
                     onClick={() => (isPaused ? this.resumeSpeedUp() : this.pauseSpeedUp())}
                 >
-                    {chrome.i18n.getMessage(isPaused ? "resumeSpeedUp" : "pauseSpeedUp")}
+                    {uiMessage(isPaused ? "resumeSpeedUp" : "pauseSpeedUp")}
                 </button>
             </span>
         );
@@ -522,7 +523,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                     autoFocus={i == 0}
                     key={"submission" + i + this.segments[i].category + this.idSuffix}
                 >
-                    {`${i + 1}. ${chrome.i18n.getMessage("category_" + this.segments[i].category)} (${getFormattedTime(
+                    {`${i + 1}. ${uiMessage("category_" + this.segments[i].category)} (${getFormattedTime(
                         this.segments[i].segment[0]
                     )})`}
                 </button>
@@ -743,7 +744,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
         for (const category of categories) {
             elements.push(
                 <option value={category} key={category} className={this.getCategoryNameClass(category)}>
-                    {chrome.i18n.getMessage("category_" + category)}
+                    {uiMessage("category_" + category)}
                 </option>
             );
         }
@@ -839,7 +840,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
                 this.clearConfigListener();
                 this.setNoticeInfoMessageWithOnClick(
                     () => window.open(wikiLinkText),
-                    chrome.i18n.getMessage("OpenCategoryWikiPage")
+                    uiMessage("OpenCategoryWikiPage")
                 );
 
                 voted[index] = SkipNoticeAction.Downvote;
@@ -856,7 +857,7 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
             voted,
         });
 
-        this.addVoteButtonInfo(chrome.i18n.getMessage("voted"));
+        this.addVoteButtonInfo(uiMessage("voted"));
 
         if (segment && category) {
             // This is the segment inside the skip notice
@@ -943,11 +944,11 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
         const actionType = forceType || this.segments[0].actionType;
         switch (actionType) {
             case ActionType.Mute: {
-                return chrome.i18n.getMessage("unmute");
+                return uiMessage("unmute");
             }
             case ActionType.Skip:
             default: {
-                return chrome.i18n.getMessage("unskip");
+                return uiMessage("unskip");
             }
         }
     }
@@ -956,11 +957,11 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
         const actionType = forceType || this.segments[0].actionType;
         switch (actionType) {
             case ActionType.Mute: {
-                return chrome.i18n.getMessage("mute");
+                return uiMessage("mute");
             }
             case ActionType.Skip:
             default: {
-                return chrome.i18n.getMessage("reskip");
+                return uiMessage("reskip");
             }
         }
     }
@@ -969,11 +970,11 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
         const actionType = forceType || this.segments[0].actionType;
         switch (actionType) {
             case ActionType.Mute: {
-                return chrome.i18n.getMessage("mute");
+                return uiMessage("mute");
             }
             case ActionType.Skip:
             default: {
-                return chrome.i18n.getMessage("skip");
+                return uiMessage("skip");
             }
         }
     }

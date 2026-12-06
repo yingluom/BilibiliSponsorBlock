@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import Config from "../config";
 import { Category, SegmentUUID, SponsorTime } from "../types";
@@ -66,18 +67,18 @@ class CategoryPillComponent extends React.Component<CategoryPillProps, CategoryP
                     elements: [
                         <>
                             <div className="voteRequestContainer sponsorSkipObject">
-                                <span>{chrome.i18n.getMessage("requestVote")}</span>
+                                <span>{uiMessage("requestVote")}</span>
                                 <div
                                     className="voteButton"
-                                    title={chrome.i18n.getMessage("upvote")}
+                                    title={uiMessage("upvote")}
                                     onClick={(e) => this.vote(e, 1)}
                                 >
                                     <ThumbsUpSvg fill={Config.config.colorPalette.white} width="16" height="16" />
-                                    <span>{chrome.i18n.getMessage("upvote")}</span>
+                                    <span>{uiMessage("upvote")}</span>
                                 </div>
                                 <div
                                     className="voteButton"
-                                    title={chrome.i18n.getMessage("reportButtonInfo")}
+                                    title={uiMessage("reportButtonInfo")}
                                     onClick={(e) => this.vote(e, 0)}
                                 >
                                     <ThumbsDownSvg
@@ -85,7 +86,7 @@ class CategoryPillComponent extends React.Component<CategoryPillProps, CategoryP
                                         width="16"
                                         height="16"
                                     />
-                                    <span>{chrome.i18n.getMessage("downvote")}</span>
+                                    <span>{uiMessage("downvote")}</span>
                                 </div>
                             </div>
                         </>,
@@ -130,7 +131,7 @@ class CategoryPillComponent extends React.Component<CategoryPillProps, CategoryP
 
                     {(this.props.showTextByDefault || this.state.open) && (
                         <span className="sponsorBlockCategoryPillTitle">
-                            {chrome.i18n.getMessage("category_" + this.state.segment?.category)}
+                            {uiMessage("category_" + this.state.segment?.category)}
                         </span>
                     )}
                 </span>
@@ -142,7 +143,7 @@ class CategoryPillComponent extends React.Component<CategoryPillProps, CategoryP
                             id={"sponsorTimesDownvoteButtonsContainerUpvoteCategoryPill"}
                             className="voteButton"
                             style={{ marginLeft: "5px" }}
-                            title={chrome.i18n.getMessage("upvoteButtonInfo")}
+                            title={uiMessage("upvoteButtonInfo")}
                             onClick={(e) => this.vote(e, 1)}
                         >
                             <ThumbsUpSvg fill={Config.config.colorPalette.white} />
@@ -152,7 +153,7 @@ class CategoryPillComponent extends React.Component<CategoryPillProps, CategoryP
                         <div
                             id={"sponsorTimesDownvoteButtonsContainerDownvoteCategoryPill"}
                             className="voteButton"
-                            title={chrome.i18n.getMessage("reportButtonInfo")}
+                            title={uiMessage("reportButtonInfo")}
                             onClick={(event) => this.vote(event, 0)}
                         >
                             <ThumbsDownSvg fill={downvoteButtonColor(null, null, SkipNoticeAction.Downvote)} />
@@ -233,11 +234,11 @@ class CategoryPillComponent extends React.Component<CategoryPillProps, CategoryP
     }
 
     getTitleText(): string {
-        const shortDescription = chrome.i18n.getMessage(`category_${this.state.segment?.category}_pill`);
+        const shortDescription = uiMessage(`category_${this.state.segment?.category}_pill`);
         return (
             (shortDescription ? shortDescription + ". " : "") +
-            chrome.i18n.getMessage("categoryPillTitleText") +
-            chrome.i18n.getMessage("disclaimer")
+            uiMessage("categoryPillTitleText") +
+            uiMessage("disclaimer")
         );
     }
 }

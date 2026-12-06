@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import Config from "../config";
 import { getSegmentsByVideoID } from "../requests/segments";
 import { getVideoLabel } from "../requests/videoLabels";
@@ -91,7 +92,7 @@ export async function labelThumbnailProcess(
             "--category-text-color",
             `var(--sb-category-text-preview-${category}, var(--sb-category-text-${category}))`
         );
-        text.innerText = chrome.i18n.getMessage(`category_${category}`);
+        text.innerText = uiMessage(`category_${category}`);
         overlay.classList.add("sponsorThumbnailLabelVisible");
 
         if (
@@ -260,7 +261,7 @@ function hideVideoCard(thumbnail: HTMLElement, containerType: string) {
         if (!card || card.querySelector(".bsb-blur-mask")) return;
 
         const mask = document.createElement("div");
-        mask.innerText = chrome.i18n.getMessage("fullVideoBlock");
+        mask.innerText = uiMessage("fullVideoBlock");
         mask.className = "bsb-blur-mask";
         mask.style.cssText = `
         position: absolute;

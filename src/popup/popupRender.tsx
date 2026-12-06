@@ -1,3 +1,4 @@
+import { initUiLocale, uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import Config from "../config";
@@ -21,7 +22,9 @@ window.addEventListener("message", async (e): Promise<void> => {
     }
 });
 
-waitFor(() => Config.config !== null && allowPopup, 5000, 5).then(() => {
+waitFor(() => Config.config !== null && allowPopup, 5000, 5).then(async () => {
+    await initUiLocale();
+    document.title = uiMessage("openPopup");
     const root = createRoot(document.getElementById("app"));
     root.render(<App />);
     setTimeout(() => {

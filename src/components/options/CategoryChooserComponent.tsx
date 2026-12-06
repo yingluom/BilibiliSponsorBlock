@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 
 import * as CompileConfig from "../../../config.json";
@@ -22,20 +23,20 @@ class CategoryChooserComponent extends React.Component<CategoryChooserProps, Cat
                 <tbody>
                     {/* Headers */}
                     <tr id={"CategoryOptionsRow"} className="categoryTableElement categoryTableHeader">
-                        <th id={"CategoryOptionName"}>{chrome.i18n.getMessage("category")}</th>
+                        <th id={"CategoryOptionName"}>{uiMessage("category")}</th>
 
-                        <th className="categoryInlineDescription">{chrome.i18n.getMessage("rules_categoryDescription")}</th>
+                        <th className="categoryInlineDescription">{uiMessage("rules_categoryDescription")}</th>
 
                         <th id={"CategorySkipOption"} className="skipOption">
-                            {chrome.i18n.getMessage("skipOption")}
+                            {uiMessage("skipOption")}
                         </th>
 
                         <th id={"CategoryColorOption"} className="colorOption">
-                            {chrome.i18n.getMessage("seekBarColor")}
+                            {uiMessage("seekBarColor")}
                         </th>
 
                         <th id={"CategoryPreviewColorOption"} className="previewColorOption">
-                            {chrome.i18n.getMessage("previewColor")}
+                            {uiMessage("previewColor")}
                         </th>
                     </tr>
 
@@ -75,17 +76,17 @@ class DynamicSponsorChooserComponent extends React.Component<CategoryChooserProp
                 <tbody>
                     <tr id={"CategoryOptionsRow"} className="categoryTableElement categoryTableHeader">
                         <th id={"CategoryOptionName"}>
-                            {chrome.i18n.getMessage("category")}
+                            {uiMessage("category")}
                         </th>
 
-                        <th className="categoryInlineDescription">{chrome.i18n.getMessage("rules_categoryDescription")}</th>
+                        <th className="categoryInlineDescription">{uiMessage("rules_categoryDescription")}</th>
 
                         <th id={"CategoryHideOption"} className="HideOption">
-                            {chrome.i18n.getMessage("skipOptionDynamicSponsor")}
+                            {uiMessage("skipOptionDynamicSponsor")}
                         </th>
                         
                         <th id={"CategoryColorOption"} className="ColorOption">
-                            {chrome.i18n.getMessage("colorDynamicSponsor")}
+                            {uiMessage("colorDynamicSponsor")}
                         </th>
                     </tr>
 

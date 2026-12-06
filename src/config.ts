@@ -1,3 +1,4 @@
+import { uiMessage } from "./utils/uiLocale";
 import * as CompileConfig from "../config.json";
 import {
     Category,
@@ -329,7 +330,7 @@ function migrateOldSyncFormats(config: SBConfig, initialSyncKeys: ReadonlySet<st
             config["dynamicAndCommentSponsorRegexUserRules"] = [
                 {
                     id: "legacyCustom",
-                    name: chrome.i18n.getMessage("dynamicSponsorRuleName_legacyCustom"),
+                    name: uiMessage("dynamicSponsorRuleName_legacyCustom"),
                     pattern: leftover,
                     enabled: true,
                     updateAt: todaySponsorRuleDate(),
@@ -344,7 +345,7 @@ function migrateOldSyncFormats(config: SBConfig, initialSyncKeys: ReadonlySet<st
         if (typeof config["whitelistedChannels"][0] === "string") {
             config["whitelistedChannels"] = (config["whitelistedChannels"] as unknown as string[]).map((id) => ({
                 id,
-                name: chrome.i18n.getMessage("whitelistUnknownUploader") || "Unknown UP",
+                name: uiMessage("whitelistUnknownUploader") || "Unknown UP",
             }));
         }
     }

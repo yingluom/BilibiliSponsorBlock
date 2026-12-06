@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import Config from "../config";
 import { Message } from "../messageTypes";
@@ -86,8 +87,8 @@ class SubmitBox extends React.Component<SubmitBoxProps, SubmitBoxState> {
     render() {
         return (
             <div id="mainControls" style={{ display: this.state.showSubmitBox ? "block" : "none" }}>
-                <h1 className="sbHeader">{chrome.i18n.getMessage("recordTimesDescription")}</h1>
-                <sub className="sponsorStartHint grey-text">{chrome.i18n.getMessage("popupHint")}</sub>
+                <h1 className="sbHeader">{uiMessage("recordTimesDescription")}</h1>
+                <sub className="sponsorStartHint grey-text">{uiMessage("popupHint")}</sub>
 
                 <div style={{ textAlign: "center", margin: "8px 0" }}>
                     <button
@@ -95,7 +96,7 @@ class SubmitBox extends React.Component<SubmitBoxProps, SubmitBoxState> {
                         style={{ marginRight: "8px" }}
                         onClick={this.sendSponsorStartMessage.bind(this)}
                     >
-                        {chrome.i18n.getMessage(this.isCreatingSegment() ? "sponsorEnd" : "sponsorStart")}
+                        {uiMessage(this.isCreatingSegment() ? "sponsorEnd" : "sponsorStart")}
                     </button>
 
                     {this.hasSponsorTimes() && (
@@ -104,12 +105,12 @@ class SubmitBox extends React.Component<SubmitBoxProps, SubmitBoxState> {
                             className="sbMediumButton"
                             onClick={() => this.props.sendTabMessage({ message: "submitTimes" })}
                         >
-                            {chrome.i18n.getMessage("OpenSubmissionMenu")}
+                            {uiMessage("OpenSubmissionMenu")}
                         </button>
                     )}
                 </div>
 
-                {this.hasSponsorTimes() && <span>{chrome.i18n.getMessage("submissionEditHint")}</span>}
+                {this.hasSponsorTimes() && <span>{uiMessage("submissionEditHint")}</span>}
             </div>
         );
     }

@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { getRuleRuntime, isRuleEngineEnabled } from "../content/skipRules/bridge";
 import * as React from "react";
 import * as CompileConfig from "../../config.json";
@@ -54,7 +55,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
         this.contentContainer = props.contentContainer;
         this.callback = props.callback;
 
-        const noticeTitle = chrome.i18n.getMessage("confirmNoticeTitle");
+        const noticeTitle = uiMessage("confirmNoticeTitle");
 
         this.lastSegmentCount = this.props.contentContainer().sponsorTimesSubmitting.length;
 
@@ -122,7 +123,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                 id={"sponsorSkipSortButton" + this.state.idSuffix}
                 className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipSmallButton"
                 onClick={() => this.sortSegments()}
-                title={chrome.i18n.getMessage("sortSegments")}
+                title={uiMessage("sortSegments")}
                 key="sortButton"
                 src={chrome.runtime.getURL("icons/sort.svg")}
             ></img>
@@ -132,7 +133,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                 id={"sponsorSkipExportButton" + this.state.idSuffix}
                 className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipSmallButton"
                 onClick={() => this.exportSegments()}
-                title={chrome.i18n.getMessage("exportSegments")}
+                title={uiMessage("exportSegments")}
                 key="exportButton"
                 src={chrome.runtime.getURL("icons/export.svg")}
             ></img>
@@ -165,7 +166,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                                         getRuleRuntime()?.observe();
                                         this.forceUpdate();
                                     }} />
-                                {chrome.i18n.getMessage("previewIncludeOtherSegments")}
+                                {uiMessage("previewIncludeOtherSegments")}
                             </label>
                         </td></tr>}
 
@@ -187,7 +188,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                                     className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipNoticeRightButton"
                                     onClick={() => window.open("https://github.com/hanydd/BilibiliSponsorBlock/wiki/Submitting%20tips")}
                                 >
-                                    {chrome.i18n.getMessage(
+                                    {uiMessage(
                                         Config.config.submissionCountSinceCategories > 3
                                             ? "guidelines"
                                             : "readTheGuidelines"
@@ -198,13 +199,13 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                                 <button
                                     className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipNoticeRightButton"
                                     {...(Config.config.actuallySubmitKeybind && {
-                                        title: `${chrome.i18n.getMessage("submit")} (${keybindToString(
+                                        title: `${uiMessage("submit")} (${keybindToString(
                                             Config.config.actuallySubmitKeybind
                                         )})`,
                                     })}
                                     onClick={this.submit.bind(this)}
                                 >
-                                    {chrome.i18n.getMessage("submit")}
+                                    {uiMessage("submit")}
                                 </button>
                             </td>
                         </tr>
@@ -275,7 +276,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
         const sponsorTimesSubmitting = this.props.contentContainer().sponsorTimesSubmitting;
         for (const sponsorTime of sponsorTimesSubmitting) {
             if (sponsorTime.category === "chooseACategory") {
-                showMessage(chrome.i18n.getMessage("youMustSelectACategory"), "warning");
+                showMessage(uiMessage("youMustSelectACategory"), "warning");
                 return;
             }
         }
@@ -284,7 +285,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
         if (this.contentContainer().videoInfo?.microformat?.playerMicroformatRenderer?.category === "Music") {
             for (const sponsorTime of sponsorTimesSubmitting) {
                 if (sponsorTime.category === "sponsor") {
-                    if (!confirm(chrome.i18n.getMessage("nonMusicCategoryOnMusic"))) return;
+                    if (!confirm(uiMessage("nonMusicCategoryOnMusic"))) return;
 
                     break;
                 }
@@ -315,7 +316,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
         window.navigator.clipboard.writeText(exportTimes(sponsorTimesSubmitting));
 
         new GenericNotice("exportCopied", {
-            title: chrome.i18n.getMessage(`CopiedExclamation`),
+            title: uiMessage(`CopiedExclamation`),
             timed: true,
             maxCountdownTime: () => 0.6,
             referenceNode: document.querySelector(".noticeLeftIcon"),
@@ -341,15 +342,15 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
             getVideo().offsetWidth > dialogWidth * 2
         ) {
             const options = {
-                title: chrome.i18n.getMessage(`category_${category}`),
+                title: uiMessage(`category_${category}`),
                 textBoxes: getGuidelineInfo(category),
                 buttons: [
                     {
-                        name: chrome.i18n.getMessage("FullDetails"),
+                        name: uiMessage("FullDetails"),
                         listener: () => window.open(CompileConfig.wikiLinks[category]),
                     },
                     {
-                        name: chrome.i18n.getMessage("Hide"),
+                        name: uiMessage("Hide"),
                         listener: () => {
                             Config.config.showCategoryGuidelines = false;
                             this.guidelinesReminder?.close();
@@ -380,18 +381,18 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
     popoverContent = () => {
         return (
             <>
-                <p>{chrome.i18n.getMessage("skipFrameShortcutPopupLine1")}</p>
+                <p>{uiMessage("skipFrameShortcutPopupLine1")}</p>
                 <p>
-                    {chrome.i18n.getMessage("skipFrameShortcutPopupLine2").split("{0}")[0]}
+                    {uiMessage("skipFrameShortcutPopupLine2").split("{0}")[0]}
                     <a
                         style={{ color: "var(--sb-brand-blue)" }}
                         onClick={() => {
                             chrome.runtime.sendMessage({ message: "openConfig", hash: "keybinds" });
                         }}
                     >
-                        {chrome.i18n.getMessage("optionsPage")}
+                        {uiMessage("optionsPage")}
                     </a>
-                    {chrome.i18n.getMessage("skipFrameShortcutPopupLine2").split("{0}")[1]}
+                    {uiMessage("skipFrameShortcutPopupLine2").split("{0}")[1]}
                 </p>
                 <p style={{ padding: "0 20px", textAlign: "center" }}>
                     <a
@@ -400,7 +401,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                             this.setState({ popoverOpen: false });
                         }}
                     >
-                        {chrome.i18n.getMessage("close")}
+                        {uiMessage("close")}
                     </a>
                     <a
                         onClick={() => {
@@ -408,7 +409,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                             this.setState({ popoverOpen: false });
                         }}
                     >
-                        {chrome.i18n.getMessage("Hide")}
+                        {uiMessage("Hide")}
                     </a>
                 </p>
             </>

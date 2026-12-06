@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import { Button } from "antd";
 import { MessageInstance } from "antd/es/message/interface";
 import * as React from "react";
@@ -32,7 +33,7 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
         this.state = {
             loading: true,
             videoFound: false,
-            loadedMessage: chrome.i18n.getMessage("sponsorFound"),
+            loadedMessage: uiMessage("sponsorFound"),
             importInputOpen: false,
 
             downloadedTimes: [],
@@ -70,7 +71,7 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
         this.stopLoading();
     }
 
-    displayVideoWithMessage(message: string = chrome.i18n.getMessage("sponsorFound")) {
+    displayVideoWithMessage(message: string = uiMessage("sponsorFound")) {
         // 可以找到视频ID
         this.setState(prev => ({...prev, videoFound: true, loadedMessage: message}));
         this.stopLoading();
@@ -108,17 +109,17 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
 
     private exportSegments() {
         this.props.copyToClipboard(exportTimes(this.state.downloadedTimes));
-        void this.props.messageApi.success(chrome.i18n.getMessage(`CopiedExclamation`));
+        void this.props.messageApi.success(uiMessage(`CopiedExclamation`));
     }
 
     private computeIndicatorText() {
         let text: string;
         if (this.state.loading) {
-            text = chrome.i18n.getMessage("Loading");
+            text = uiMessage("Loading");
         } else if (this.state.videoFound) {
             text = this.state.loadedMessage;
         } else {
-            text = chrome.i18n.getMessage("noVideoID");
+            text = uiMessage("noVideoID");
         }
 
         return text.split("\n").map((str, index) => (
@@ -158,7 +159,7 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
             <div style={Config.config.cleanPopup ? { marginTop: 20 } : {}}>
                 {/* Loading text */}
                 <p className="u-mZ grey-text">{this.computeIndicatorText()}</p>
-                <p className="videoListDisclaimer">{chrome.i18n.getMessage("disclaimer")}</p>
+                <p className="videoListDisclaimer">{uiMessage("disclaimer")}</p>
                 <Button id="refreshSegmentsButton" shape="circle" type="text" onClick={this.refreshSegments.bind(this)}>
                     <RefreshIcon spin={this.state.loading} style={{ fontSize: 16, padding: 1 }} />
                 </Button>
@@ -169,14 +170,14 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
                     <div id="issueReporterImportExport" className={this.state.videoFound ? "" : "hidden"}>
                         <div>
                             <button
-                                title={chrome.i18n.getMessage("importSegments")}
+                                title={uiMessage("importSegments")}
                                 onClick={this.toggleImportInput.bind(this)}
                             >
                                 <img src="/icons/import.svg" alt="Import icon" />
                             </button>
                             {this.showExport() && (
                                 <button
-                                    title={chrome.i18n.getMessage("exportSegments")}
+                                    title={uiMessage("exportSegments")}
                                     onClick={this.exportSegments.bind(this)}
                                 >
                                     <img src="/icons/export.svg" alt="Export icon" />
@@ -187,10 +188,10 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
                         <span id="importSegmentsMenu" className={this.state.importInputOpen ? "" : "hidden"}>
                             <textarea ref={this.importTextRef} id="importSegmentsText" rows={5}></textarea>
                             <button
-                                title={chrome.i18n.getMessage("importSegments")}
+                                title={uiMessage("importSegments")}
                                 onClick={this.importSegments.bind(this)}
                             >
-                                {chrome.i18n.getMessage("Import")}
+                                {uiMessage("Import")}
                             </button>
                         </span>
                     </div>

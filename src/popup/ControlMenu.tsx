@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { ConfigProvider, Switch, theme } from "antd";
 import { MessageInstance } from "antd/es/message/interface";
 import * as React from "react";
@@ -41,7 +42,7 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
         const response = (await this.props.sendTabMessageAsync({ message: "getChannelInfo" })) as import("../messageTypes").GetChannelInfoResponse;
         if (!response.channelID) {
             this.props.messageApi.error(
-                chrome.i18n.getMessage("channelDataNotFound") +
+                uiMessage("channelDataNotFound") +
                     " https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose"
             );
             return;
@@ -131,7 +132,7 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                         </svg>
 
                         <span>
-                            {chrome.i18n.getMessage(
+                            {uiMessage(
                                 this.state.hasWhiteListed ? "removeFromWhitelist" : "whitelistChannel"
                             )}
                         </span>
@@ -157,12 +158,12 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                             ></Switch>
                         </ConfigProvider>
                         <span>
-                            {chrome.i18n.getMessage(this.state.disableSkipping ? "enableSkipping" : "disableSkipping")}
+                            {uiMessage(this.state.disableSkipping ? "enableSkipping" : "disableSkipping")}
                         </span>
                     </label>
                     <button
                         className="sbControlsMenu-item"
-                        title={chrome.i18n.getMessage("optionsInfo")}
+                        title={uiMessage("optionsInfo")}
                         onClick={() => this.props.openOptionsAt("behavior")}
                     >
                         <img
@@ -172,7 +173,7 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                             height="23"
                             className="sbControlsMenu-itemIcon"
                         />
-                        {chrome.i18n.getMessage("Options")}
+                        {uiMessage("Options")}
                     </button>
                 </div>
 
@@ -181,7 +182,7 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                     className={this.state.hasWhiteListed && !Config.config.forceChannelCheck ? "" : "hidden"}
                     onClick={() => this.props.openOptionsAt("behavior")}
                 >
-                    {chrome.i18n.getMessage("forceChannelCheckPopup")}
+                    {uiMessage("forceChannelCheckPopup")}
                 </a>
             </>
         );

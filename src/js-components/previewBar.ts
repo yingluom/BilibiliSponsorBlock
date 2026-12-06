@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import Config from "../config";
 import { ChapterVote } from "../render/ChapterVote";
 import { SponsorHideType, SponsorSourceType, SponsorTime } from "../types";
@@ -69,7 +70,7 @@ class PreviewBar {
     private setTooltipTitle(segment: PreviewBarSegment, tooltip: HTMLElement): void {
         if (segment) {
             const name = shortCategoryName(segment.category);
-            tooltip.textContent = segment.unsubmitted ? chrome.i18n.getMessage("unsubmitted") + " " + name : name;
+            tooltip.textContent = segment.unsubmitted ? uiMessage("unsubmitted") + " " + name : name;
             tooltip.style.removeProperty("display");
         } else tooltip.style.display = "none";
     }

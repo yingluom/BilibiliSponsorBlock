@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 import { createRoot, Root } from "react-dom/client";
 import Config from "../../config";
@@ -26,7 +27,7 @@ class KeybindComponent extends React.Component<KeybindProps, KeybindState> {
             <>
                 <div
                     className="keybind-buttons inline"
-                    title={chrome.i18n.getMessage("change")}
+                    title={uiMessage("change")}
                     onClick={() => this.openEditDialog()}
                 >
                     {this.state.keybind?.ctrl && <div className="key keyControl">Ctrl</div>}
@@ -38,12 +39,12 @@ class KeybindComponent extends React.Component<KeybindProps, KeybindState> {
                     {this.state.keybind?.key != null && (
                         <div className="key keyBase">{formatKey(this.state.keybind.key)}</div>
                     )}
-                    {this.state.keybind == null && <span className="unbound">{chrome.i18n.getMessage("notSet")}</span>}
+                    {this.state.keybind == null && <span className="unbound">{uiMessage("notSet")}</span>}
                 </div>
 
                 {this.state.keybind != null && (
                     <div className="option-button trigger-button inline" onClick={() => this.unbind()}>
-                        {chrome.i18n.getMessage("unbind")}
+                        {uiMessage("unbind")}
                     </div>
                 )}
             </>

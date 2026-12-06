@@ -1,10 +1,11 @@
+import { uiMessage } from "./uiLocale";
 import { ActionType, Category, SponsorTime } from "../types";
 
 export function getSkippingText(segments: SponsorTime[], autoSkip: boolean): string {
     const categoryName =
-        chrome.i18n.getMessage(
+        uiMessage(
             segments.length > 1 ? "multipleSegments" : "category_" + segments[0].category + "_short"
-        ) || chrome.i18n.getMessage("category_" + segments[0].category);
+        ) || uiMessage("category_" + segments[0].category);
     if (autoSkip) {
         let messageId = "";
         switch (segments[0].actionType) {
@@ -19,7 +20,7 @@ export function getSkippingText(segments: SponsorTime[], autoSkip: boolean): str
                 break;
         }
 
-        return chrome.i18n.getMessage(messageId).replace("{0}", categoryName);
+        return uiMessage(messageId).replace("{0}", categoryName);
     } else {
         let messageId = "";
         switch (segments[0].actionType) {
@@ -34,15 +35,15 @@ export function getSkippingText(segments: SponsorTime[], autoSkip: boolean): str
                 break;
         }
 
-        return chrome.i18n.getMessage(messageId).replace("{0}", categoryName);
+        return uiMessage(messageId).replace("{0}", categoryName);
     }
 }
 
 export function getAdvanceSkipText(segments: SponsorTime[], autoSkip: boolean): string {
     const categoryName =
-        chrome.i18n.getMessage(
+        uiMessage(
             segments.length > 1 ? "multipleSegments" : "category_" + segments[0].category + "_short"
-        ) || chrome.i18n.getMessage("category_" + segments[0].category);
+        ) || uiMessage("category_" + segments[0].category);
     if (autoSkip) {
         let messageId = "";
         switch (segments[0].actionType) {
@@ -57,7 +58,7 @@ export function getAdvanceSkipText(segments: SponsorTime[], autoSkip: boolean): 
                 break;
         }
 
-        return chrome.i18n.getMessage(messageId).replace("{0}", categoryName);
+        return uiMessage(messageId).replace("{0}", categoryName);
     } else {
         let messageId = "";
         switch (segments[0].actionType) {
@@ -72,7 +73,7 @@ export function getAdvanceSkipText(segments: SponsorTime[], autoSkip: boolean): 
                 break;
         }
 
-        return chrome.i18n.getMessage(messageId).replace("{0}", categoryName);
+        return uiMessage(messageId).replace("{0}", categoryName);
     }
 }
 
@@ -88,8 +89,8 @@ export function getCategorySuffix(category: Category): string {
 
 export function shortCategoryName(categoryName: string): string {
     return (
-        chrome.i18n.getMessage("category_" + categoryName + "_short") ||
-        chrome.i18n.getMessage("category_" + categoryName)
+        uiMessage("category_" + categoryName + "_short") ||
+        uiMessage("category_" + categoryName)
     );
 }
 

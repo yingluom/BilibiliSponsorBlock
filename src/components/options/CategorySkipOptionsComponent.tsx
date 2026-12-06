@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 
 import Config from "../../config";
@@ -64,7 +65,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
             <>
                 <tr id={this.props.category + "OptionsRow"} className={`categoryTableElement`}>
                     <td id={this.props.category + "OptionName"} className="categoryTableLabel">
-                        {chrome.i18n.getMessage("category_" + this.props.category)}
+                        {uiMessage("category_" + this.props.category)}
                     </td>
 
                     <td className="categoryInlineDescription">
@@ -81,22 +82,22 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
                         </select>
                     </td>
 
-                    <td id={this.props.category + "ColorOption"} className="colorOption" data-label={chrome.i18n.getMessage("seekBarColor")}>
+                    <td id={this.props.category + "ColorOption"} className="colorOption" data-label={uiMessage("seekBarColor")}>
                         <input
                             className="categoryColorTextBox option-text-box"
                             type="color"
-                            aria-label={chrome.i18n.getMessage("seekBarColor")}
+                            aria-label={uiMessage("seekBarColor")}
                             onChange={(event) => this.setColorState(event, false)}
                             value={this.state.color}
                         />
                     </td>
 
                     {!["exclusive_access"].includes(this.props.category) && (
-                        <td id={this.props.category + "PreviewColorOption"} className="previewColorOption" data-label={chrome.i18n.getMessage("previewColor")}>
+                        <td id={this.props.category + "PreviewColorOption"} className="previewColorOption" data-label={uiMessage("previewColor")}>
                             <input
                                 className="categoryColorTextBox option-text-box"
                                 type="color"
-                                aria-label={chrome.i18n.getMessage("previewColor")}
+                                aria-label={uiMessage("previewColor")}
                                 onChange={(event) => this.setColorState(event, true)}
                                 value={this.state.previewColor}
                             />
@@ -119,10 +120,10 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
     }
 
     renderDescription(): JSX.Element {
-        const description = chrome.i18n.getMessage("category_" + this.props.category + "_description");
+        const description = uiMessage("category_" + this.props.category + "_description");
         return <><span title={description}>{description}</span>{" "}
             <a href={CompileConfig.wikiLinks[this.props.category]} target="_blank" rel="noreferrer">
-                {chrome.i18n.getMessage("LearnMore")}
+                {uiMessage("LearnMore")}
             </a></>;
     }
 
@@ -145,7 +146,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
                 option = CategorySkipOption.AutoSkip;
 
                 if (this.props.category === "filler" && !Config.config.isVip) {
-                    if (!confirm(chrome.i18n.getMessage("FillerWarning"))) {
+                    if (!confirm(uiMessage("FillerWarning"))) {
                         event.target.value = "disable";
                     }
                 }
@@ -165,7 +166,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
         for (const optionName of optionNames) {
             elements.push(
                 <option key={optionName} value={optionName}>
-                    {chrome.i18n.getMessage(
+                    {uiMessage(
                         optionName !== "disable" ? optionName + getCategorySuffix(this.props.category) : optionName
                     )}
                 </option>
@@ -223,7 +224,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
                 return [
                     {
                         configKey: "autoSkipOnMusicVideos",
-                        label: chrome.i18n.getMessage("autoSkipOnMusicVideos"),
+                        label: uiMessage("autoSkipOnMusicVideos"),
                     },
                 ];
             default:
@@ -266,11 +267,11 @@ class DynamicSponsorHideOptionsComponent extends React.Component<CategorySkipOpt
             <>
                 <tr id={this.props.category + "OptionsRow"} className={`categoryTableElement`}>
                     <td id={this.props.category + "OptionName"} className="categoryTableLabel">
-                        {chrome.i18n.getMessage("category_" + this.props.category)}
+                        {uiMessage("category_" + this.props.category)}
                     </td>
 
                     <td className="categoryInlineDescription">
-                        {chrome.i18n.getMessage("category_" + this.props.category + "_description")}
+                        {uiMessage("category_" + this.props.category + "_description")}
                     </td>
 
                     <td id={this.props.category + "SkipOption"} className="skipOption">
@@ -298,7 +299,7 @@ class DynamicSponsorHideOptionsComponent extends React.Component<CategorySkipOpt
                     className={`small-description categoryTableDescription`}
                 >
                     <td colSpan={2}>
-                        {chrome.i18n.getMessage("category_" + this.props.category + "_description")}
+                        {uiMessage("category_" + this.props.category + "_description")}
                     </td>
                 </tr>
             </>
@@ -347,7 +348,7 @@ class DynamicSponsorHideOptionsComponent extends React.Component<CategorySkipOpt
         for (const optionName of optionNames) {
             elements.push(
                 <option key={optionName} value={optionName}>
-                    {chrome.i18n.getMessage(optionName)}
+                    {uiMessage(optionName)}
                 </option>
             );
         }

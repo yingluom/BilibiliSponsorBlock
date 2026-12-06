@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import { createRoot, Root } from "react-dom/client";
 import { DescriptionPortPillComponent } from "../components/DescriptionPortPillComponent";
@@ -172,7 +173,7 @@ export class DescriptionPortPill {
                         }
                     }
                 }}
-                title={chrome.i18n.getMessage("bindPortVideoButton")}
+                title={uiMessage("bindPortVideoButton")}
             />
         );
 
@@ -223,10 +224,10 @@ export class DescriptionPortPill {
                 showMessage(response.responseText, "info");
             } else {
                 console.error(response.responseText);
-                showMessage(chrome.i18n.getMessage("refreshFailed") + response.responseText, "error");
+                showMessage(uiMessage("refreshFailed") + response.responseText, "error");
             }
         } else {
-            showMessage(chrome.i18n.getMessage("refreshSuccess"), "success");
+            showMessage(uiMessage("refreshSuccess"), "success");
         }
     };
 }

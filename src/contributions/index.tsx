@@ -341,7 +341,7 @@ function App() {
         <main>
             <header className="topbar">
                 <div className="brand">
-                    <img src="../icons/IconSponsorBlocker64px.png" alt="" />
+                    <img src="../icons/CommunityMark64.png" alt="" />
                     空降助手
                 </div>
                 <nav className="page-links" aria-label="页面导航">

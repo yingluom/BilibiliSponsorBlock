@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import { createRoot, Root } from "react-dom/client";
 import { isFirefox } from "../utils/";
@@ -129,7 +130,7 @@ export class GenericTooltip {
                                     rel="noopener noreferrer"
                                     href={props.link}
                                 >
-                                    {chrome.i18n.getMessage("LearnMore")}
+                                    {uiMessage("LearnMore")}
                                 </a>
                             ) : props.linkOnClick ? (
                                 <a
@@ -137,7 +138,7 @@ export class GenericTooltip {
                                     onClick={props.linkOnClick}
                                     onAuxClick={props.linkOnClick}
                                 >
-                                    {chrome.i18n.getMessage("LearnMore")}
+                                    {uiMessage("LearnMore")}
                                 </a>
                             ) : null}
                         </span>
@@ -169,7 +170,7 @@ export class GenericTooltip {
                         style={{ float: "right" }}
                         onClick={() => this.close()}
                     >
-                        {chrome.i18n.getMessage("GotIt")}
+                        {uiMessage("GotIt")}
                     </button>
                 ) : null}
 

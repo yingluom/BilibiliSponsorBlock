@@ -1,3 +1,4 @@
+import { initUiLocale } from "./utils/uiLocale";
 import Config from "./config";
 import { localizeHtmlPage } from "./utils/setup";
 
@@ -12,5 +13,6 @@ if (document.readyState === "complete") {
 }
 
 async function init() {
+    await initUiLocale();
     localizeHtmlPage();
 }

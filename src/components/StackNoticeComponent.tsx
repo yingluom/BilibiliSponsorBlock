@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import SbSvg from "../svg-icons/sb_svg";
 import { registerStackCard, setStackCardExpanded } from "../render/SkipNoticeStack";
@@ -152,14 +153,14 @@ export default class StackNoticeComponent extends React.Component<StackNoticePro
                             {this.props.noticeTitle}
                         </span>
                         {this.props.firstColumn}
-                        <button type="button" className="sponsorSkipStackCount sponsorSkipNoticeButton" hidden aria-label={chrome.i18n.getMessage("expandSkipNotices")} />
+                        <button type="button" className="sponsorSkipStackCount sponsorSkipNoticeButton" hidden aria-label={uiMessage("expandSkipNotices")} />
                         <button type="button"
                             id={"sponsorSkipNoticeTimeLeft" + this.idSuffix}
                             className="sponsorSkipNoticeTimeLeft"
                             disabled={this.props.upcomingStart !== undefined}
                             onClick={() => this.toggleManualPause()}>{this.getCountdownElements()}</button>
                         <button type="button" className="sponsorSkipNoticeButton sponsorSkipNoticeCloseButton sponsorSkipNoticeRightButton"
-                            aria-label={chrome.i18n.getMessage("close") || "关闭"} onClick={() => { this.props.onDismiss?.(); this.close(); }}>
+                            aria-label={uiMessage("close") || "关闭"} onClick={() => { this.props.onDismiss?.(); this.close(); }}>
                             <img src={chrome.runtime.getURL("icons/close.png")} alt="" />
                         </button>
                     </div>
@@ -189,14 +190,14 @@ export default class StackNoticeComponent extends React.Component<StackNoticePro
                 key="skipNoticeTimerPaused"
                 className={this.state.mode !== "paused" ? "sbhidden" : ""}
                 src={chrome.runtime.getURL("icons/pause.svg")}
-                alt={chrome.i18n.getMessage("paused")}
+                alt={uiMessage("paused")}
             />,
             <img
                 id={"skipNoticeTimerStopped" + this.idSuffix}
                 key="skipNoticeTimerStopped"
                 className={this.state.mode !== "stopped" ? "sbhidden" : ""}
                 src={chrome.runtime.getURL("icons/stop.svg")}
-                alt={chrome.i18n.getMessage("manualPaused")}
+                alt={uiMessage("manualPaused")}
             />,
         ];
     }

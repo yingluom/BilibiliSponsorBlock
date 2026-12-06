@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { ConfigProvider, Radio } from "antd";
 import { CheckboxChangeEvent } from "antd/es/checkbox";
 import * as React from "react";
@@ -135,7 +136,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                             className="sponsorNowButton"
                             onClick={() => this.setTimeToNow(0)}
                         >
-                            {chrome.i18n.getMessage("bracketNow")}
+                            {uiMessage("bracketNow")}
                         </span>
 
                         {this.state.selectedActionType !== ActionType.Poi ? (
@@ -144,7 +145,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                                 className="sponsorNowButton"
                                 onClick={() => this.setTimeTo(0, 0)}
                             >
-                                {chrome.i18n.getMessage("bracketStart")}
+                                {uiMessage("bracketStart")}
                             </span>
                         ) : (
                             ""
@@ -165,7 +166,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
 
                     {this.state.selectedActionType !== ActionType.Poi ? (
                         <>
-                            <span>{" " + chrome.i18n.getMessage("to") + " "}</span>
+                            <span>{" " + uiMessage("to") + " "}</span>
 
                             <input
                                 id={"submittingTime1" + this.idSuffix}
@@ -185,7 +186,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                                     className="sponsorNowButton"
                                     onClick={() => this.setTimeToNow(1)}
                                 >
-                                    {chrome.i18n.getMessage("bracketNow")}
+                                    {uiMessage("bracketNow")}
                                 </span>
 
                                 <span
@@ -193,7 +194,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                                     className="sponsorNowButton"
                                     onClick={() => this.setTimeToEnd()}
                                 >
-                                    {chrome.i18n.getMessage("bracketEnd")}
+                                    {uiMessage("bracketEnd")}
                                 </span>
                             </span>
                         </>
@@ -212,7 +213,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                 >
                     {getFormattedTime(segment[0], true) +
                         (!isNaN(segment[1]) && this.state.selectedActionType !== ActionType.Poi
-                            ? " " + chrome.i18n.getMessage("to") + " " + getFormattedTime(segment[1], true)
+                            ? " " + uiMessage("to") + " " + getFormattedTime(segment[1], true)
                             : "")}
                 </div>
             );
@@ -248,7 +249,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                             id={"sponsorTimeCategoriesHelpButton" + this.idSuffix}
                             className="helpButton"
                             src={chrome.runtime.getURL("icons/help.svg")}
-                            title={chrome.i18n.getMessage("categoryGuidelines")}
+                            title={uiMessage("categoryGuidelines")}
                         />
                     </a>
                 </div>
@@ -281,7 +282,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                         className="sponsorTimeEditButton"
                         onClick={this.deleteTime.bind(this)}
                     >
-                        {chrome.i18n.getMessage("delete")}
+                        {uiMessage("delete")}
                     </span>
 
                     {!isNaN(segment[1]) &&
@@ -290,13 +291,13 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                             id={"sponsorTimePreviewButton" + this.idSuffix}
                             className="sponsorTimeEditButton"
                             {...(Config.config.previewKeybind && {
-                                title: `${chrome.i18n.getMessage("preview")} (${keybindToString(
+                                title: `${uiMessage("preview")} (${keybindToString(
                                     Config.config.previewKeybind
                                 )})`,
                             })}
                             onClick={(e) => this.previewTime(e.ctrlKey, e.shiftKey)}
                         >
-                            {chrome.i18n.getMessage("preview")}
+                            {uiMessage("preview")}
                         </span>
                     ) : (
                         ""
@@ -308,7 +309,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                             className="sponsorTimeEditButton"
                             onClick={this.inspectTime.bind(this)}
                         >
-                            {chrome.i18n.getMessage("inspect")}
+                            {uiMessage("inspect")}
                         </span>
                     ) : (
                         ""
@@ -321,7 +322,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                             className="sponsorTimeEditButton"
                             onClick={(e) => this.previewTime(e.ctrlKey, e.shiftKey, true)}
                         >
-                            {chrome.i18n.getMessage("End")}
+                            {uiMessage("End")}
                         </span>
                     ) : (
                         ""
@@ -333,7 +334,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                             className="sponsorTimeEditButton"
                             onClick={this.toggleEditTime.bind(this)}
                         >
-                            {this.state.editing ? chrome.i18n.getMessage("save") : chrome.i18n.getMessage("edit")}
+                            {this.state.editing ? uiMessage("save") : uiMessage("edit")}
                         </span>
                     ) : (
                         ""
@@ -399,7 +400,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
             !Config.config.scrollToEditTimeUpdate &&
             document.getElementById("sponsorRectangleTooltip" + "sponsorTimesContainer" + this.idSuffix) === null
         ) {
-            this.showToolTip(chrome.i18n.getMessage("SponsorTimeEditScrollNewFeature"), "scrollToEdit", () => {
+            this.showToolTip(uiMessage("SponsorTimeEditScrollNewFeature"), "scrollToEdit", () => {
                 Config.config.scrollToEditTimeUpdate = true;
             });
         }
@@ -443,7 +444,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                 sponsorTime.category === "selfpromo" ||
                 sponsorTime.category === "chooseACategory")
         ) {
-            if (this.showToolTip(chrome.i18n.getMessage("fullVideoTooltipWarning"), "fullVideoWarning")) {
+            if (this.showToolTip(uiMessage("fullVideoTooltipWarning"), "fullVideoWarning")) {
                 this.fullVideoWarningShown = true;
             }
         }
@@ -452,7 +453,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
     getCategoryOptions(): React.ReactElement[] {
         const elements = [
             <option value={DEFAULT_CATEGORY} key={DEFAULT_CATEGORY}>
-                {chrome.i18n.getMessage(DEFAULT_CATEGORY)}
+                {uiMessage(DEFAULT_CATEGORY)}
             </option>,
         ];
 
@@ -464,7 +465,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
 
             elements.push(
                 <option value={category} key={category} className={this.getCategoryLockedClass(category)}>
-                    {chrome.i18n.getMessage("category_" + category)}
+                    {uiMessage("category_" + category)}
                 </option>
             );
         }
@@ -494,7 +495,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                 confirm(
                     chrome.i18n
                         .getMessage("enableThisCategoryFirst")
-                        .replace("{0}", chrome.i18n.getMessage("category_" + chosenCategory))
+                        .replace("{0}", uiMessage("category_" + chosenCategory))
                 )
             ) {
                 // Open options page
@@ -542,7 +543,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                         (segment, i) => segment.category === category && i !== this.props.index
                     )
             ) {
-                showMessage(chrome.i18n.getMessage("poiOnlyOneSegment"), "warning");
+                showMessage(uiMessage("poiOnlyOneSegment"), "warning");
             }
 
             this.previousSkipType = ActionType.Poi;
@@ -563,7 +564,7 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
     getActionTypeOption(sponsorTime: SponsorTime) {
         const options = [];
         for (const actionType of CompileConfig.categorySupport[sponsorTime.category]) {
-            options.push({ label: chrome.i18n.getMessage(actionType), value: actionType });
+            options.push({ label: uiMessage(actionType), value: actionType });
         }
         if (options.length === 0) {
             return [{ label: "", value: "" }];

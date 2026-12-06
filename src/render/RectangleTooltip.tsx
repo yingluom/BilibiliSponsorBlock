@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import * as React from "react";
 import { createRoot, Root } from "react-dom/client";
 
@@ -74,7 +75,7 @@ export class RectangleTooltip {
                                 rel="noopener noreferrer"
                                 href={props.link}
                             >
-                                {chrome.i18n.getMessage("LearnMore")}
+                                {uiMessage("LearnMore")}
                             </a>
                         ) : null}
                     </span>
@@ -87,7 +88,7 @@ export class RectangleTooltip {
                         this.close();
                     }}
                 >
-                    {chrome.i18n.getMessage("GotIt")}
+                    {uiMessage("GotIt")}
                 </button>
             </div>
         );

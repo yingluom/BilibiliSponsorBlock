@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { isFirefox } from "../utils/";
 import { SERVER_ROUTER_STORAGE_KEY } from "./serverConfig";
 import { logLocalStorageError } from "../utils/storage";
@@ -207,7 +208,7 @@ export class ProtoConfig<T extends SyncStorage, U extends LocalStorage> {
             if (!error) return;
 
             logLocalStorageError("set", prop, error);
-            if (notify) alert(`${chrome.i18n.getMessage("storageWriteFailed")}\n\n${error.message}`);
+            if (notify) alert(`${uiMessage("storageWriteFailed")}\n\n${error.message}`);
         });
     }
 
@@ -222,10 +223,10 @@ export class ProtoConfig<T extends SyncStorage, U extends LocalStorage> {
 
                         if (this.inDeArrow || window.location.href.includes("options.html")) {
                             alert(
-                                `${chrome.i18n.getMessage("syncDisabledWarning")}${
-                                    this.inDeArrow ? `\n\n${chrome.i18n.getMessage("syncDisabledWarningDeArrow")}` : ``
+                                `${uiMessage("syncDisabledWarning")}${
+                                    this.inDeArrow ? `\n\n${uiMessage("syncDisabledWarningDeArrow")}` : ``
                                 }${
-                                    isFirefox() ? `\n\n${chrome.i18n.getMessage("syncDisabledFirefoxSuggestions")}` : ``
+                                    isFirefox() ? `\n\n${uiMessage("syncDisabledFirefoxSuggestions")}` : ``
                                 }`
                             );
                         }

@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import Config from "../config";
 import { waitForPageReady } from "../content/pageReadiness";
 import { getPageLoaded } from "../content/state";
@@ -197,7 +198,7 @@ function hideSponsorContent(content: HTMLElement, button: HTMLElement, inShadeRo
     content.style.display = 'none';
 
     const toggleButton = getButton();
-    toggleButton.textContent = chrome.i18n.getMessage('dynamicSponsorShow');
+    toggleButton.textContent = uiMessage('dynamicSponsorShow');
     toggleButton.insertBefore(getIcon(), toggleButton.firstChild);
     toggleButton.addEventListener('click', () => {
         const isHidden = content.style.display === 'none' || !content.style.height === null;
@@ -228,7 +229,7 @@ function hideSponsorContent(content: HTMLElement, button: HTMLElement, inShadeRo
             }
         }, { once: true });
 
-        toggleButton.textContent = chrome.i18n.getMessage(isHidden ? 'dynamicSponsorHide' : 'dynamicSponsorShow');
+        toggleButton.textContent = uiMessage(isHidden ? 'dynamicSponsorHide' : 'dynamicSponsorShow');
         toggleButton.insertBefore(getIcon(), toggleButton.firstChild);
     });
 
@@ -249,12 +250,12 @@ function labelSponsorStyle(labelName: string, element: HTMLElement, category: st
 
     const SponsorText = document.createElement('span');
     SponsorText.className = "Label";
-    SponsorText.textContent = chrome.i18n.getMessage(`category_${category}`);
+    SponsorText.textContent = uiMessage(`category_${category}`);
     Group.appendChild(SponsorText);
     if (debugMode) {
         const SponsorTextMatch = document.createElement('span');
         SponsorTextMatch.className = "Match";
-        SponsorTextMatch.textContent =  chrome.i18n.getMessage("DynamicSponsorMatch") + SponsorMatch;
+        SponsorTextMatch.textContent =  uiMessage("DynamicSponsorMatch") + SponsorMatch;
         Group.appendChild(SponsorTextMatch);
     }
     Sponsor.style.setProperty(

@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 import Config from "../../config";
 import WhitelistListComponent from "./WhitelistListComponent";
@@ -17,15 +18,15 @@ class WhitelistManagerComponent extends React.Component<WhitelistManagerProps, W
 
         return (
             <>
-                <h2>{chrome.i18n.getMessage("whitelistManagement")}</h2>
+                <h2>{uiMessage("whitelistManagement")}</h2>
                 <div style={{ marginBottom: "10px" }}>
                     {channelCount === 0
-                        ? chrome.i18n.getMessage("whitelistCountZero")
-                        : chrome.i18n.getMessage("whitelistCount").replace("{0}", channelCount.toString())}
+                        ? uiMessage("whitelistCountZero")
+                        : uiMessage("whitelistCount").replace("{0}", channelCount.toString())}
                 </div>
                 {channelCount > 0 && (
                     <div className="option-button inline" onClick={this.clearWhitelist.bind(this)}>
-                        {chrome.i18n.getMessage("clearWhitelist")}
+                        {uiMessage("clearWhitelist")}
                     </div>
                 )}
                 <WhitelistListComponent />
@@ -34,7 +35,7 @@ class WhitelistManagerComponent extends React.Component<WhitelistManagerProps, W
     }
 
     clearWhitelist(): void {
-        if (!confirm(chrome.i18n.getMessage("clearWhitelistConfirm"))) {
+        if (!confirm(uiMessage("clearWhitelistConfirm"))) {
             return;
         }
 

@@ -1,3 +1,4 @@
+import { uiMessage } from "./uiLocale";
 import { objectToURI } from ".";
 import Config from "../config";
 import GenericNotice, { NoticeOptions } from "../render/GenericNotice";
@@ -24,10 +25,10 @@ export async function openWarningDialog(): Promise<void> {
 
         let notice: GenericNotice = null;
         const options: NoticeOptions = {
-            title: chrome.i18n.getMessage("deArrowMessageReceived"),
+            title: uiMessage("deArrowMessageReceived"),
             textBoxes: [
                 {
-                    text: chrome.i18n.getMessage("warningChatInfo"),
+                    text: uiMessage("warningChatInfo"),
                     icon: null,
                 },
                 ...warningReason.split("\n").map((reason) => ({
@@ -37,7 +38,7 @@ export async function openWarningDialog(): Promise<void> {
             ],
             buttons: [
                 {
-                    name: chrome.i18n.getMessage("questionButton"),
+                    name: uiMessage("questionButton"),
                     listener: () =>
                         openChat({
                             displayName: `${userName ? userName : ``}${userName !== publicUserID ? ` | ${publicUserID}` : ``
@@ -45,7 +46,7 @@ export async function openWarningDialog(): Promise<void> {
                         }),
                 },
                 {
-                    name: chrome.i18n.getMessage("warningConfirmButton"),
+                    name: uiMessage("warningConfirmButton"),
                     listener: async () => {
                         const result = await asyncRequestToServer("POST", "/api/warnUser", {
                             userID: Config.config.userID,
@@ -55,7 +56,7 @@ export async function openWarningDialog(): Promise<void> {
                         if (result.ok) {
                             notice?.close();
                         } else {
-                            alert(`${chrome.i18n.getMessage("warningError")} ${result.status}`);
+                            alert(`${uiMessage("warningError")} ${result.status}`);
                         }
                     },
                 },

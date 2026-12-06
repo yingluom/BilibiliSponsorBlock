@@ -1,3 +1,4 @@
+import { uiMessage } from "../../utils/uiLocale";
 import * as React from "react";
 
 import Config from "../../config";
@@ -44,21 +45,21 @@ class UnsubmittedVideoListItem extends React.Component<UnsubmittedVideosListItem
                             className="option-button inline low-profile"
                             onClick={this.exportSegments.bind(this)}
                         >
-                            {chrome.i18n.getMessage("exportSegments")}
+                            {uiMessage("exportSegments")}
                         </div>{" "}
                         <div
                             id={this.props.videoID + "ExportSegmentsAsURLAction"}
                             className="option-button inline low-profile"
                             onClick={this.exportSegmentsAsURL.bind(this)}
                         >
-                            {chrome.i18n.getMessage("exportSegmentsAsURL")}
+                            {uiMessage("exportSegmentsAsURL")}
                         </div>{" "}
                         <div
                             id={this.props.videoID + "ClearSegmentsAction"}
                             className="option-button inline low-profile"
                             onClick={this.clearSegments.bind(this)}
                         >
-                            {chrome.i18n.getMessage("clearTimes")}
+                            {uiMessage("clearTimes")}
                         </div>
                     </td>
                 </tr>
@@ -67,7 +68,7 @@ class UnsubmittedVideoListItem extends React.Component<UnsubmittedVideosListItem
     }
 
     clearSegments(): void {
-        if (confirm(chrome.i18n.getMessage("clearThis"))) {
+        if (confirm(uiMessage("clearThis"))) {
             delete Config.local.unsubmittedSegments[this.props.videoID];
             Config.forceLocalUpdate("unsubmittedSegments");
             removePageCidMap(this.props.videoID as NewVideoID);
@@ -90,10 +91,10 @@ class UnsubmittedVideoListItem extends React.Component<UnsubmittedVideosListItem
         navigator.clipboard
             .writeText(text)
             .then(() => {
-                showMessage(chrome.i18n.getMessage("CopiedExclamation"), "warning");
+                showMessage(uiMessage("CopiedExclamation"), "warning");
             })
             .catch(() => {
-                showMessage(chrome.i18n.getMessage("copyDebugInformationFailed"), "warning");
+                showMessage(uiMessage("copyDebugInformationFailed"), "warning");
             });
     }
 }

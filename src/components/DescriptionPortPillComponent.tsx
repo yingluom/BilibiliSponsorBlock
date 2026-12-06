@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import { LoadingOutlined } from "@ant-design/icons";
 import { ConfigProvider, Spin } from "antd";
 import * as React from "react";
@@ -47,25 +48,25 @@ export class DescriptionPortPillComponent extends React.Component<DescriptionPor
                     <div hidden={!this.state.show} id="bsbDescriptionPortVideoPill">
                         {this.hasYtbVideo() && (
                             <>
-                                <span>{chrome.i18n.getMessage("hasBoundPortVideo")}</span>
+                                <span>{uiMessage("hasBoundPortVideo")}</span>
                                 <a id="ytbLink" href={this.getVideoLink()} target="blank">
                                     {this.state.ytbVideoID}
                                 </a>
                                 <img
                                     className="bsbVoteButton"
-                                    title={chrome.i18n.getMessage("upvote")}
+                                    title={uiMessage("upvote")}
                                     src={chrome.runtime.getURL("icons/thumbs_up_blue.svg")}
                                     onClick={(e) => this.vote(e, 1)}
                                 ></img>
                                 <img
                                     className="bsbVoteButton"
-                                    title={chrome.i18n.getMessage("downvote")}
+                                    title={uiMessage("downvote")}
                                     src={chrome.runtime.getURL("icons/thumbs_down_blue.svg")}
                                     onClick={(e) => this.vote(e, 0)}
                                 ></img>
                                 <div
                                     className="bsbVoteButton"
-                                    title={chrome.i18n.getMessage("refreshPortedSegments")}
+                                    title={uiMessage("refreshPortedSegments")}
                                     onClick={() => this.props.onRefresh()}
                                 >
                                     <RefreshIcon color="#00aeec" />
@@ -78,12 +79,12 @@ export class DescriptionPortPillComponent extends React.Component<DescriptionPor
                                     <input
                                         ref={this.inputRef}
                                         type="text"
-                                        placeholder={chrome.i18n.getMessage("enterPortVideoURL")}
+                                        placeholder={uiMessage("enterPortVideoURL")}
                                         onChange={this.handleYtbInput.bind(this)}
                                     ></input>
                                 </div>
                                 <button className="active" onClick={() => this.submitPortVideo()}>
-                                    {chrome.i18n.getMessage("submit")}
+                                    {uiMessage("submit")}
                                 </button>
                             </>
                         )}
@@ -164,7 +165,7 @@ export class DescriptionPortPillComponent extends React.Component<DescriptionPor
         const stopAnimation = AnimationUtils.applyLoadingAnimation(event.target as HTMLElement, 0.5);
         await this.props
             .onVote(type)
-            .then(() => showMessage(chrome.i18n.getMessage("voted"), "success"))
+            .then(() => showMessage(uiMessage("voted"), "success"))
             .catch((e) => showMessage(e, "error"));
         stopAnimation();
     }
@@ -177,7 +178,7 @@ export class DescriptionPortPillComponent extends React.Component<DescriptionPor
 function togglePreviewYtbVideoButton(disabled: boolean, onClickCallback: () => void): React.ReactElement {
     return (
         <button id="previewYtb" className={disabled ? "" : "active"} disabled={disabled} onClick={onClickCallback}>
-            {chrome.i18n.getMessage("previewYoutubeVideoButton")}
+            {uiMessage("previewYoutubeVideoButton")}
         </button>
     );
 }

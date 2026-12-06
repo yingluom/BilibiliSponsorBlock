@@ -1,3 +1,4 @@
+import { uiMessage } from "../utils/uiLocale";
 import {pagePortSource} from "../requests/pagePortSource";
 import SkipNoticeComponent from "../components/SkipNoticeComponent";
 import Config from "../config";
@@ -628,7 +629,7 @@ export function startOrEndTimingNewSegment(): void {
         !contentState.shownSegmentFailedToFetchWarning &&
         Config.config.showSegmentFailedToFetchWarning
     ) {
-        showMessage(chrome.i18n.getMessage("segmentFetchFailureWarning"), "warning");
+        showMessage(uiMessage("segmentFetchFailureWarning"), "warning");
 
         contentState.shownSegmentFailedToFetchWarning = true;
     }
@@ -712,7 +713,7 @@ export async function vote(
     skipNotice?: SkipNoticeComponent
 ): Promise<VoteResponse> {
     if (skipNotice !== null && skipNotice !== undefined) {
-        skipNotice.addVoteButtonInfo.bind(skipNotice)(chrome.i18n.getMessage("Loading"));
+        skipNotice.addVoteButtonInfo.bind(skipNotice)(uiMessage("Loading"));
         skipNotice.setNoticeInfoMessage.bind(skipNotice)();
     }
 
@@ -821,7 +822,7 @@ export function closeSubmissionMenu(): void {
 function showSubmissionUnavailableMessage(): void {
     const video = getVideo();
     if (video) showPlayerMessage(getPlayerSurface(video).overlayHost(video),
-        chrome.i18n.getMessage("submissionUnavailableInPip"));
+        uiMessage("submissionUnavailableInPip"));
 }
 
 function canOpenSubmission(): boolean {
@@ -883,7 +884,7 @@ export async function sendSubmitMessage(): Promise<boolean> {
         )
     ) {
         showMessage(
-            `${chrome.i18n.getMessage("previewSegmentRequired")} ${keybindToString(Config.config.previewKeybind)}`,
+            `${uiMessage("previewSegmentRequired")} ${keybindToString(Config.config.previewKeybind)}`,
             "warning"
         );
         return false;
@@ -919,7 +920,7 @@ export async function sendSubmitMessage(): Promise<boolean> {
             const duration = contentState.sponsorTimesSubmitting[i].segment[1] - contentState.sponsorTimesSubmitting[i].segment[0];
             if (duration > 0 && duration < Config.config.minDuration) {
                 const confirmShort =
-                    chrome.i18n.getMessage("shortCheck") + "\n\n" + getSegmentsMessage(contentState.sponsorTimesSubmitting);
+                    uiMessage("shortCheck") + "\n\n" + getSegmentsMessage(contentState.sponsorTimesSubmitting);
 
                 if (!confirm(confirmShort)) return false;
             }
@@ -989,7 +990,7 @@ export function getSegmentsMessage(sponsorTimes: SponsorTime[]): string {
         for (let s = 0; s < sponsorTimes[i].segment.length; s++) {
             let timeMessage = getFormattedTime(sponsorTimes[i].segment[s]);
             if (s == 1) {
-                timeMessage = " " + chrome.i18n.getMessage("to") + " " + timeMessage;
+                timeMessage = " " + uiMessage("to") + " " + timeMessage;
             } else if (i > 0) {
                 timeMessage = ", " + timeMessage;
             }
