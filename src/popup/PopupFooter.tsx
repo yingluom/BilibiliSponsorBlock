@@ -40,27 +40,32 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                 <a href="https://yingluom.github.io/" target="_blank" rel="noopener noreferrer">
                     {uiMessage("website")}
                 </a>
-                <a href="https://yingluom.github.io/s" target="_blank" rel="noopener noreferrer">
-                    {uiMessage("viewLeaderboard")}
-                </a>
-                                <a href="https://yingluom.github.io/g" target="_blank" rel="noopener noreferrer">
-                    {uiMessage("projectRepo")}
-                </a>
-                <a href="https://yingluom.github.io/u" target="_blank" rel="noopener noreferrer">
-                    {uiMessage("serverStatus")}
-                </a>
                 {showDonationLink() && (
                     <a href="https://yingluom.github.io/f" target="_blank" rel="noopener noreferrer">
                         {uiMessage("communityFeedback")}
                     </a>
                 )}
-                <button
-                    type="button"
-                    className="sbFooterButton"
-                    onClick={() => void this.props.copyPageLogs()}
-                >
-                    {uiMessage("copyPageLogs")}
-                </button>
+                <details className="sbFooterTools">
+                    <summary>{uiMessage("moreTools")}</summary>
+                    <div>
+                        <a href="https://yingluom.github.io/s" target="_blank" rel="noopener noreferrer">
+                            {uiMessage("viewLeaderboard")}
+                        </a>
+                        <a href="https://yingluom.github.io/g" target="_blank" rel="noopener noreferrer">
+                            {uiMessage("projectRepo")}
+                        </a>
+                        <a href="https://yingluom.github.io/u" target="_blank" rel="noopener noreferrer">
+                            {uiMessage("serverStatus")}
+                        </a>
+                        <button
+                            type="button"
+                            className="sbFooterButton"
+                            onClick={() => void this.props.copyPageLogs()}
+                        >
+                            {uiMessage("copyPageLogs")}
+                        </button>
+                    </div>
+                </details>
 
                 {/* if the don't show notice again variable is true, an option to disable should be available */}
                 <button

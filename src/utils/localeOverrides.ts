@@ -66,6 +66,7 @@ export const uiOverrides: Record<string, Record<string, string>> = {
         category_filler_short:"Filler"
     },
     ja: {
+        moreTools: "その他のツール",
         segmentCachedRateLimited: "リクエスト制限中です。端末に保存された区間を表示しています。",
         segmentCachedUnavailable: "区間サービスを利用できないため、端末に保存された区間を表示しています。",
         communityUpdateCheck: "更新を確認",

@@ -725,3 +725,16 @@ select {
 @media (prefers-reduced-motion: no-preference) {
 	.sbControlsMenu-item, #mainControls .sbMediumButton { transition: background-color 120ms ease; }
 }
+
+.sbFooterTools summary {
+	cursor: pointer;
+	padding: 5px 7px;
+	border-radius: 6px;
+	color: var(--sb-main-fg-color);
+}
+.sbFooterTools summary:focus-visible {
+	outline: 2px solid var(--sb-red-bg-color);
+	outline-offset: 2px;
+}
+.sbFooterTools[open] { flex-basis: 100%; text-align: start; }
+.sbFooterTools > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }

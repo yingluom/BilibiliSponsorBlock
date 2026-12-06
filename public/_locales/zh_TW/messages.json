@@ -1,4 +1,5 @@
 {
+    "moreTools": {"message": "更多工具"},
     "firefoxEnableCommunity": {"message": "啟用社群貢獻"},
     "firefoxCommunityPrivacy": {"message": "投票、提交標記或檢視個人貢獻時，允許向所選伺服器傳送隨機產生的貢獻者權杖。"},
     "communityUpdateCheck": { "message": "檢查更新" },
