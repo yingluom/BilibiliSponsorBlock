@@ -13,10 +13,19 @@ for (const mode of ["legacy", "rules"] as const) {
         await waitForBilibiliContentScript(page, sendContentMessage);
         const video = page.locator("video").first();
         await expect.poll(() => video.evaluate(v => v.readyState)).toBeGreaterThanOrEqual(2);
-        await video.evaluate(async v => {
-            v.currentTime = 47;
-            if (v.paused) await v.play();
-        });
+        await video.evaluate(v => { v.currentTime = 47; });
+        await expect.poll(() => video.evaluate(async v => {
+            if (v.paused) {
+                try {
+                    await v.play();
+                } catch (error) {
+                    // The player can pause its first attempt while the seek is settling.
+                    if (error instanceof DOMException && error.name === "AbortError") return false;
+                    throw error;
+                }
+            }
+            return !v.paused;
+        }), { timeout: 8_000 }).toBe(true);
         const notices = page.locator(".sponsorSkipMessage");
         await expect(notices.first()).toBeVisible({ timeout: 12_000 });
         await expect(notices).toHaveCount(1);
