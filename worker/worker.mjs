@@ -1,3 +1,4 @@
+import { overview } from "./overview.mjs";
 import { normalizeNickname } from './nicknames.mjs';
 import {leaderboard} from './rank.mjs';
 import home from './site.mjs';
@@ -87,6 +88,15 @@ export default {
      if(row)for(const [s,e,original] of JSON.parse(row.spans)){if(Math.abs(original-dur)>=2||e>dur)continue;
       if(!list.some(x=>x.category==='sponsor' && Math.abs(x.startTime-s)<1 && Math.abs(x.endTime-e)<1))list.push({videoID:bv,startTime:s,endTime:e,category:'sponsor',actionType:'skip',UUID:idFor(bv,cid,s,e,'sponsor','skip')});}
    }return out(list);
+  }
+  if(request.method==='GET'&&path==='/api/overview'){
+    const key=new Request(url.origin+pathPrefix+'/api/overview');
+    const cached=await caches.default.match(key);
+    if(cached)return cached;
+    const response=out(await overview(db));
+    response.headers.set('cache-control','public, max-age=300');
+    await caches.default.put(key,response.clone());
+    return response;
   }
   if(request.method==='GET'&&path==='/api/communityStats')return out(await stats(db,null,0,false,false));
   if(request.method==='GET'&&/^\/api\/portVideo\/[a-f0-9]{4}$/.test(path)){
