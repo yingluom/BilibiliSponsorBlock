@@ -1,5 +1,23 @@
 import Config from "../config";
-import { SponsorTime } from "../types";
+import { ActionType, SponsorSourceType, SponsorTime } from "../types";
+
+// Multiple community submissions may represent the same sponsor break.
+export function collapseOverlappingSkipNotices(segments: SponsorTime[]): SponsorTime[] {
+    const duration = (entry: SponsorTime) => entry.segment[1] - entry.segment[0];
+    const isPublicSkip = (entry: SponsorTime) => entry.actionType === ActionType.Skip &&
+        entry.source === SponsorSourceType.Server;
+    const longestFirst = [...segments].sort((a, b) => duration(b) - duration(a) || a.segment[0] - b.segment[0]);
+    const visible: SponsorTime[] = [];
+    for (const segment of longestFirst) {
+        if (isPublicSkip(segment) && visible.some(other => {
+            if (!isPublicSkip(other) || other.category !== segment.category || other.cid !== segment.cid) return false;
+            const overlap = Math.min(other.segment[1], segment.segment[1]) - Math.max(other.segment[0], segment.segment[0]);
+            return overlap > 0 && overlap >= duration(segment) * 0.9;
+        })) continue;
+        visible.push(segment);
+    }
+    return visible;
+}
 
 /** 片段集合的 UUID 集合（notice 去重/匹配共用）。 */
 function segmentUUIDSet(segments: SponsorTime[]): Set<string> {

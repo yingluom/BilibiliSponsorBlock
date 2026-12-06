@@ -13,6 +13,7 @@ import { evaluateRules } from './engine';
 import { transitionPlayback } from './playback';
 import { primaryAction } from './intents';
 import { NoticeClock } from '../../notices/NoticeClock';
+import { collapseOverlappingSkipNotices } from '../../utils/noticeUtils';
 import { policyPreferences, rulePreferences } from './preferences';
 import { emptyRuleState, Policy, RuleCard, RuleEvent, RuleInput, RulePlan, RuleSegment, RuleState } from './types';
 
@@ -232,18 +233,28 @@ export class SkipRulesRuntime implements RuleRuntime {
     private publish(plan: RulePlan): void {
         const app = getContentApp();
         const segments = this.segments();
+        const byId = new Map<string, SponsorTime>(segments.map(segment => [segment.UUID, segment]));
+        const completed = segments.filter(segment => {
+            const card = plan.cards[segment.UUID];
+            return card?.show && card.phase === 'completed';
+        });
+        const visibleCompletions = new Set<string>(collapseOverlappingSkipNotices(completed).map(segment => segment.UUID));
+        const shouldShow = (id: string, card?: RuleCard) =>
+            card?.show && (card.phase !== 'completed' || visibleCompletions.has(id));
+
         if (this.poiId !== plan.poi) {
             this.poiId = plan.poi;
             app.bus.emit(CONTENT_EVENTS.SKIP_BUTTON_STATE_CHANGED, {
-                enabled: !!plan.poi, segment: segments.find(s => s.UUID === plan.poi) ?? null,
+                enabled: !!plan.poi, segment: byId.get(plan.poi) ?? null,
             }, { source: 'skipRules' });
         }
         for (const notice of [...contentState.skipNotices]) {
             if (!notice.props.ruleCard) continue;
             const id = notice.segments[0].UUID;
-            if (!plan.cards[id]?.show) notice.close();
+            if (!shouldShow(id, plan.cards[id])) notice.close();
         }
-        for (const [id, card] of Object.entries(plan.cards)) {
+        for (const [id, planned] of Object.entries(plan.cards)) {
+            const card = planned.show && !shouldShow(id, planned) ? { ...planned, show: false } : planned;
             const previous = this.published.get(id);
             if (JSON.stringify(previous?.card) === JSON.stringify(card)) continue;
             const clock = card.phase !== 'completed' ? undefined :
@@ -252,7 +263,7 @@ export class SkipRulesRuntime implements RuleRuntime {
             this.published.set(id, { card, clock });
             if (!card.show) clock?.setPaused(false);
             if (!card.show || clock?.read() === 0) continue;
-            const segment = segments.find(s => s.UUID === id);
+            const segment = byId.get(id);
             if (!segment) continue;
             app.bus.emit(CONTENT_EVENTS.SKIP_NOTICE_REQUESTED, {
                 noticeKind: card.phase === 'preview' ? 'advance' : 'skip', skippingSegments: [segment],

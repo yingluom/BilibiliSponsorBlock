@@ -2,12 +2,12 @@ import { getRuleRuntime, isRuleEngineEnabled } from "./skipRules/bridge";
 import Config from "../config";
 import { isSkipSeek } from "./skipSeek";
 import SkipNotice, { SkipNoticeUpdate } from "../render/SkipNotice";
-import { ActionType, SponsorSourceType, SponsorTime } from "../types";
+import { SponsorTime } from "../types";
 import { getContentApp } from "./app";
 import { CONTENT_EVENTS } from "./app/events";
 import { contentState } from "./state";
 import { getSkipNoticeContentContainer } from "./skipNoticeContentContainer";
-import { noticeSegmentsIntersect } from "../utils/noticeUtils";
+import { collapseOverlappingSkipNotices, noticeSegmentsIntersect } from "../utils/noticeUtils";
 import { SkipButtonControlBar } from "../js-components/skipButtonControlBar";
 import type { PlayerUIReadySnapshot } from "./playerUi";
 import { getVideo } from "../utils/video";
@@ -76,24 +76,6 @@ function closeSkipNoticesForSegments(segments: SponsorTime[]): void {
 function dontShowNoticeAgain(): void {
     Config.config.dontShowNotice = true;
     closeSkipNotices(true);
-}
-
-// Multiple community submissions may represent the same sponsor break.
-function collapseOverlappingSkipNotices(segments: SponsorTime[]): SponsorTime[] {
-    const duration = (entry: SponsorTime) => entry.segment[1] - entry.segment[0];
-    const isPublicSkip = (entry: SponsorTime) => entry.actionType === ActionType.Skip &&
-        entry.source === SponsorSourceType.Server;
-    const longestFirst = [...segments].sort((a, b) => duration(b) - duration(a) || a.segment[0] - b.segment[0]);
-    const visible: SponsorTime[] = [];
-    for (const segment of longestFirst) {
-        if (isPublicSkip(segment) && visible.some(other => {
-            if (!isPublicSkip(other) || other.category !== segment.category || other.cid !== segment.cid) return false;
-            const overlap = Math.min(other.segment[1], segment.segment[1]) - Math.max(other.segment[0], segment.segment[0]);
-            return overlap > 0 && overlap >= duration(segment) * 0.9;
-        })) continue;
-        visible.push(segment);
-    }
-    return visible;
 }
 
 function showNotice(update: SkipNoticeUpdate, updateOnly = false): void {
