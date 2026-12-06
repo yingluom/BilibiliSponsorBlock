@@ -15,32 +15,25 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                 <a onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
                     {chrome.i18n.getMessage("help")}
                 </a>
-                <a href="https://bsbsb.top" target="_blank" rel="noopener noreferrer">
+                <a href="https://bsb.young-heart-7bbd.workers.dev/" target="_blank" rel="noopener noreferrer">
                     {chrome.i18n.getMessage("website")}
                 </a>
                 <a href="https://github.com/hanydd/BilibiliSponsorBlock/wiki" target="_blank" rel="noopener noreferrer">
-                    Wiki
+                    {chrome.i18n.getMessage("upstreamWiki")}
                 </a>
                 <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats" target="_blank" rel="noopener noreferrer">
                     {chrome.i18n.getMessage("viewLeaderboard")}
                 </a>
                 <br />
-                <a href="https://github.com/hanydd/BilibiliSponsorBlock" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/yingluom/BilibiliSponsorBlock" target="_blank" rel="noopener noreferrer">
                     {chrome.i18n.getMessage("projectRepo")}
                 </a>
-                <a href="https://status.bsbsb.top" target="_blank" rel="noopener noreferrer">
+                <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready" target="_blank" rel="noopener noreferrer">
                     {chrome.i18n.getMessage("serverStatus")}
                 </a>
                 {showDonationLink() && (
-                    <a
-                        href="https://bsbsb.top/donate/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                            Config.config.donateClicked += 1;
-                        }}
-                    >
-                        {chrome.i18n.getMessage("Donate")}
+                    <a href="https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose" target="_blank" rel="noopener noreferrer">
+                        {chrome.i18n.getMessage("communityFeedback")}
                     </a>
                 )}
                 <button

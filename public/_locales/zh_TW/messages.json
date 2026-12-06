@@ -1,4 +1,7 @@
 {
+    "communityFeedback": { "message": "回報問題" },
+    "hideCommunityFeedback": { "message": "隱藏回報連結" },
+    "upstreamWiki": { "message": "上游 Wiki" },
     "submissionUnavailableInPip": {
         "message": "請返回主播放器編輯及提交片段，草稿已保留。"
     },
@@ -535,7 +538,7 @@
         "message": "項目程式碼"
     },
     "statusReminder": {
-        "message": "在 status.bsbsb.top 檢查伺服器狀態。"
+        "message": "查看社群伺服器狀態。"
     },
     "changeUserID": {
         "message": "匯入/匯出您的私人使用者ID"

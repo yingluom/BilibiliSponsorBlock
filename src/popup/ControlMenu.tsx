@@ -42,7 +42,7 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
         if (!response.channelID) {
             this.props.messageApi.error(
                 chrome.i18n.getMessage("channelDataNotFound") +
-                    " https://github.com/hanydd/BilibiliSponsorBlock/issues/1"
+                    " https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose"
             );
             return;
         }
