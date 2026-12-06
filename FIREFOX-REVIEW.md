@@ -1,6 +1,6 @@
 # Firefox review and build instructions
 
-Segment Navigator for Bilibili is the unofficial, GPL-3.0 community fork of hanydd/BilibiliSponsorBlock. The Firefox version has its own add-on ID, and Firefox controls updates for the AMO version.
+BilibiliSponsorBlock Community is the unofficial, GPL-3.0 community fork of hanydd/BilibiliSponsorBlock. The Firefox version has its own add-on ID, and Firefox controls updates for the AMO version.
 
 ## Rebuild the submission
 

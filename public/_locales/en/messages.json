@@ -78,11 +78,11 @@
         "message": "展开堆叠的提示"
     },
     "fullName": {
-        "message": "Segment Navigator for Bilibili",
+        "message": "BilibiliSponsorBlock Community",
         "description": "Name of the extension."
     },
     "shortName": {
-        "message": "Segment Navigator"
+        "message": "BSB Community"
     },
     "Description": {
         "message": "Skip or review community-marked segments on Bilibili. Independently maintained.",

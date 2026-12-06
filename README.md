@@ -1,6 +1,6 @@
 **简体中文** · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md)
 
-# 片段导航｜B 站社区版
+# 空降助手 · 社区版
 
 自动跳过 B 站视频里由观众标注的赞助、片头片尾和互动提醒。你可以按类别选自动跳过、手动跳过、静音或只看时间轴标记。遇到误跳，可以立即撤销。
 
@@ -43,7 +43,7 @@ Chrome 已安装用户可以用新版解压文件覆盖原目录，在原扩展�
 
 ## 许可与署名
 
-片段导航由独立社区维护，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 和 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的开源工作与署名。问题、建议和发布资料由本仓库维护。
+空降助手由独立社区维护，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 和 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的开源工作与署名。问题、建议和发布资料由本仓库维护。
 
 [客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [维护清单](ROADMAP.md)
 

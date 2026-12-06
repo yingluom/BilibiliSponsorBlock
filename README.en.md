@@ -1,6 +1,6 @@
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · **English** · [日本語](README.ja.md)
 
-# Segment Navigator for Bilibili
+# BilibiliSponsorBlock Community
 
 Automatically skip sponsor segments marked by the Bilibili community.
 

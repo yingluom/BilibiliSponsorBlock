@@ -1,7 +1,7 @@
 export const uiOverrides: Record<string, Record<string, string>> = {
     en: {
         Options:"Settings",languageLabel:"Extension language",languageHelp:"Reopen the popup and refresh open Bilibili tabs after switching. Some screens still use their original language.",
-        fullName:"Segment Navigator for Bilibili",shortName:"Segment Navigator",Description:"Skip or review community-marked segments on Bilibili. Independently maintained.",
+        fullName:"BilibiliSponsorBlock Community",shortName:"BSB Community",Description:"Skip or review community-marked segments on Bilibili. Independently maintained.",
         optionsTabBehavior:"Playback",optionsTabInterface:"Appearance",optionsTabKeyBinds:"Shortcuts",optionsTabBackup:"Backup",optionsTabAdvanced:"Advanced",optionsTabExperiment:"Experiments",
         myContributions:"My contributions",website:"Project website",help:"Help",projectRepo:"GitHub repository",serverStatus:"Service status",viewLeaderboard:"Leaderboard",upstreamWiki:"Upstream wiki",communityFeedback:"Report an issue",
         submit:"Submit",cancel:"Cancel",upvote:"Upvote",downvote:"Downvote",skip:"Skip",mute:"Mute",sponsorFound:"Segments found",sponsor404:"No segments for this video",segmentsStillLoading:"Loading segments…",connectionError:"Connection error: ",
@@ -77,7 +77,7 @@ export const uiOverrides: Record<string, Record<string, string>> = {
         communityUpdateDownload: "Chrome 用 ZIP をダウンロード",
         communityUpdateHelp: "今の拡張機能フォルダーに展開して上書きし、chrome://extensions のカードで再読み込みしてから、Bilibili のタブを更新してください。",
         Options:"設定",segmentRateLimited:"リクエストが多すぎます。しばらくしてからお試しください。",segmentServiceUnavailable:"区間サービスを利用できません。動画はそのまま再生できます。",publicNickname:"ランキングの公開ニックネーム",publishNickname:"名前を公開",withdrawNickname:"匿名表示に戻す",nicknameNotice:"名前は公開されます。本名や連絡先などの個人情報は使わないでください。",nicknameFailed:"名前を更新できませんでした。しばらくしてからお試しください。",languageAuto:"ブラウザーに合わせる",languageLabel:"拡張機能の言語",languageHelp:"変更後はポップアップを開き直し、Bilibili のタブを再読み込みしてください。未翻訳の項目は元の言語で表示されます。",
-        fullName:"区間ナビ for Bilibili",shortName:"区間ナビ",Description:"Bilibili の動画でコミュニティが登録した区間の確認とスキップができます。",
+        fullName:"空降助手 コミュニティ版",shortName:"空降助手",Description:"Bilibili の動画でコミュニティが登録した区間の確認とスキップができます。",
         optionsTabBehavior:"再生",optionsTabInterface:"表示",optionsTabKeyBinds:"ショートカット",optionsTabBackup:"バックアップ",optionsTabAdvanced:"詳細",optionsTabExperiment:"試験機能",
         myContributions:"自分の貢献",website:"プロジェクトサイト",help:"ヘルプ",projectRepo:"GitHub リポジトリ",serverStatus:"稼働状況",viewLeaderboard:"貢献ランキング",upstreamWiki:"原版 Wiki",communityFeedback:"不具合を報告",hideCommunityFeedback:"報告リンクを隠す",
         submit:"送信",cancel:"キャンセル",upvote:"賛成",downvote:"反対",skip:"スキップ",mute:"ミュート",sponsorFound:"登録済み区間があります",sponsor404:"この動画には区間がありません",segmentsStillLoading:"区間を読み込み中…",connectionError:"接続エラー: ",

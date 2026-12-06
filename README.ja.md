@@ -1,6 +1,6 @@
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · **日本語**
 
-# 区間ナビ for Bilibili
+# 空降助手 コミュニティ版
 
 Bilibili の動画で、コミュニティが登録したスポンサー区間を自動でスキップします。
 

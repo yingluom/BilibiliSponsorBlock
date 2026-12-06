@@ -1,4 +1,4 @@
-# Segment Navigator for Bilibili for Firefox — Privacy
+# BilibiliSponsorBlock Community for Firefox — Privacy
 
 The add-on looks up community-marked segments for Bilibili videos and applies your skip rules in Firefox. It is an unofficial community-maintained fork.
 

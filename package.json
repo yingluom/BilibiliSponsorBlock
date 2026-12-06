@@ -1,7 +1,7 @@
 {
   "name": "bilibilisponsorblock",
   "version": "0.1.10",
-  "description": "Segment Navigator, an independently maintained Bilibili browser extension",
+  "description": "BilibiliSponsorBlock Community, an independently maintained Bilibili browser extension",
   "main": "background.js",
   "dependencies": {
     "@ant-design/icons": "^5.6.1",

@@ -78,11 +78,11 @@
         "message": "展开堆叠的提示"
     },
     "fullName": {
-        "message": "片段导航｜B 站社区版",
+        "message": "空降助手 · 社区版",
         "description": "Name of the extension."
     },
     "shortName": {
-        "message": "片段导航"
+        "message": "空降助手社区版"
     },
     "Description": {
         "message": "跳过或查看 B 站视频里由社区标注的片段。由独立社区维护。",
