@@ -80,8 +80,7 @@ export function timeoutPomise<T>(timeout?: number): Promise<T> {
  * web-extensions
  */
 export function isFirefoxOrSafari(): boolean {
-    // @ts-ignore
-    return typeof browser !== "undefined";
+    return isFirefox() || isSafari();
 }
 
 export function isSafari(): boolean {
@@ -89,5 +88,6 @@ export function isSafari(): boolean {
 }
 
 export function isFirefox(): boolean {
-    return isFirefoxOrSafari() && !isSafari();
+    // Chromium also exposes browser. getBrowserInfo is provided by Firefox.
+    return typeof browser !== "undefined" && typeof browser.runtime?.getBrowserInfo === "function";
 }
