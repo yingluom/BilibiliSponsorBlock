@@ -8,8 +8,15 @@ export function enhanceHome(html,locale,statsPath,title){
     const [skip,...rest]=copy[locale];
     const [segments,authors,hits,minutes,error,install,firefox,instructions,releases,platforms]=rest;
     const stats=`<section id="overview"><h2><a href="/${statsPath}/">${title}</a></h2><dl>${[segments,authors,hits,minutes].map(k=>'<div><dt>'+k+'</dt><dd>—</dd></div>').join('')}</dl><p role="status" hidden>${error}</p></section>`;
+    const choices={
+        "zh-CN":["推荐下载 Chrome 稳定版","下载 Firefox 桌面测试包","查看此平台的支持状态"],
+        "zh-TW":["推薦下載 Chrome 穩定版","下載 Firefox 桌面測試包","查看平台支援狀態"],
+        en:["Download Chrome stable","Download Firefox desktop test build","Check platform support"],
+        ja:["Chrome 安定版をダウンロード","Firefox デスクトップテスト版","対応環境を確認"],
+    }[locale];
+    const picker=`<p><a id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-other="${choices[2]}" href="/r">${releases}</a></p>`;
     return html.replace("<nav ",`<a class="skip" href="#main">${skip}</a><nav `).replace("</nav>",`<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><select id="theme"></select></nav>`)
       .replace("<main>",'<main id="main" tabindex="-1">').replace('<section id="install"',stats+'<section id="install"')
-      .replace(/(<section id="install"[^>]*>[\s\S]*?)(<\/section>)/,`$1<details><summary>${firefox}</summary><p>${instructions} <a href="/r">${releases}</a></p></details><a href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md">${platforms}</a>$2`)
+      .replace(/(<section id="install"[^>]*>[\s\S]*?)(<\/section>)/,`$1${picker}<details><summary>${firefox}</summary><p>${instructions} <a href="/r">${releases}</a></p></details><a href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md">${platforms}</a>$2`)
       + '<script type="module" src="/home-controls.js"></script>';
 }
