@@ -1,4 +1,12 @@
 {
+    "communityUpdateCheck": { "message": "Check for updates" },
+    "communityUpdateChecking": { "message": "Checking GitHub…" },
+    "communityUpdateAvailable": { "message": "Available: $release$", "placeholders": { "release": { "content": "$1" } } },
+    "communityUpdateCurrent": { "message": "You have the latest release." },
+    "communityUpdateAhead": { "message": "This build is newer than the published release." },
+    "communityUpdateError": { "message": "Could not verify the latest release. Try again later." },
+    "communityUpdateDownload": { "message": "Download Chrome ZIP" },
+    "communityUpdateHelp": { "message": "Unzip into the existing extension folder, then click Reload on its card in chrome://extensions and refresh any open Bilibili tabs." },
     "segmentRateLimited": { "message": "Too many requests. Please try again shortly." },
     "segmentServiceUnavailable": { "message": "The segment service is temporarily unavailable. Playback can continue." },
     "publicNickname": { "message": "Public leaderboard nickname" },

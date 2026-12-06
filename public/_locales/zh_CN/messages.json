@@ -1,4 +1,12 @@
 {
+    "communityUpdateCheck": { "message": "检查更新" },
+    "communityUpdateChecking": { "message": "正在检查 GitHub…" },
+    "communityUpdateAvailable": { "message": "发现新版：$release$", "placeholders": { "release": { "content": "$1" } } },
+    "communityUpdateCurrent": { "message": "已是最新正式版。" },
+    "communityUpdateAhead": { "message": "当前版本比已发布的正式版更新。" },
+    "communityUpdateError": { "message": "无法确认最新版本，请稍后再试。" },
+    "communityUpdateDownload": { "message": "下载 Chrome 安装包" },
+    "communityUpdateHelp": { "message": "解压并覆盖原扩展目录，在 chrome://extensions 点这张卡片上的重新加载，再刷新已打开的 B 站页面。" },
     "segmentRateLimited": { "message": "请求太频繁，请稍后再试。" },
     "segmentServiceUnavailable": { "message": "标注服务暂时不可用，视频可继续播放。" },
     "publicNickname": { "message": "排行榜公开昵称" },

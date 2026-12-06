@@ -37,6 +37,7 @@ import { applyFadeOut, clamp01 } from "./utils/soundFade";
 
 import { refreshNoticeAppearance, setupNoticeAppearance } from "./options/noticeAppearance";
 import { mountRulesPage } from "./options/rules/RulesPage";
+import { setupGitHubUpdate } from "./options/githubUpdate";
 
 let embed = false;
 
@@ -57,6 +58,7 @@ async function init() {
 
     const language = await initUiLocale();
     localizeHtmlPage();
+    setupGitHubUpdate();
     const select = document.querySelector<HTMLSelectElement>("#communityUiLanguage");
     select.value = language;
     select.addEventListener("change", async () => {

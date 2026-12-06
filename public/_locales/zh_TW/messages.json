@@ -1,4 +1,12 @@
 {
+    "communityUpdateCheck": { "message": "檢查更新" },
+    "communityUpdateChecking": { "message": "正在檢查 GitHub…" },
+    "communityUpdateAvailable": { "message": "發現新版：$release$", "placeholders": { "release": { "content": "$1" } } },
+    "communityUpdateCurrent": { "message": "已是最新正式版。" },
+    "communityUpdateAhead": { "message": "目前版本比已發布的正式版更新。" },
+    "communityUpdateError": { "message": "無法確認最新版本，請稍後再試。" },
+    "communityUpdateDownload": { "message": "下載 Chrome 安裝包" },
+    "communityUpdateHelp": { "message": "解壓縮並覆蓋原擴充功能資料夾，在 chrome://extensions 點這張卡片上的重新載入，再重新整理已開啟的 B 站分頁。" },
     "segmentRateLimited": { "message": "請求過於頻繁，請稍後再試。" },
     "segmentServiceUnavailable": { "message": "標記服務暫時無法使用，影片仍可播放。" },
     "publicNickname": { "message": "排行榜公開暱稱" },

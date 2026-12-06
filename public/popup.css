@@ -144,6 +144,17 @@ select {
 }
 .sbPopupLogo img {
 	margin: 8px;
+	flex-shrink: 0;
+}
+.sbPopupLogo p {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+	.sbPopupLogo {
+		font-size: 24px;
+		padding-inline: 12px 26px;
+	}
 }
 
 #refreshSegmentsButton {

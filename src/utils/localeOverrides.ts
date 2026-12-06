@@ -66,6 +66,14 @@ export const uiOverrides: Record<string, Record<string, string>> = {
         category_filler_short:"Filler"
     },
     ja: {
+        communityUpdateCheck: "更新を確認",
+        communityUpdateChecking: "GitHub を確認中…",
+        communityUpdateAvailable: "新しい版：$1",
+        communityUpdateCurrent: "最新の正式版です。",
+        communityUpdateAhead: "インストール済みの版は公開中の正式版より新しいです。",
+        communityUpdateError: "最新版を確認できませんでした。しばらくしてからお試しください。",
+        communityUpdateDownload: "Chrome 用 ZIP をダウンロード",
+        communityUpdateHelp: "今の拡張機能フォルダーに展開して上書きし、chrome://extensions のカードで再読み込みしてから、Bilibili のタブを更新してください。",
         Options:"設定",segmentRateLimited:"リクエストが多すぎます。しばらくしてからお試しください。",segmentServiceUnavailable:"区間サービスを利用できません。動画はそのまま再生できます。",publicNickname:"ランキングの公開ニックネーム",publishNickname:"名前を公開",withdrawNickname:"匿名表示に戻す",nicknameNotice:"名前は公開されます。本名や連絡先などの個人情報は使わないでください。",nicknameFailed:"名前を更新できませんでした。しばらくしてからお試しください。",languageAuto:"ブラウザーに合わせる",languageLabel:"拡張機能の言語",languageHelp:"変更後はポップアップを開き直し、Bilibili のタブを再読み込みしてください。未翻訳の項目は元の言語で表示されます。",
         fullName:"空降助手 コミュニティ版",shortName:"空降助手",Description:"Bilibili の登録済みスポンサー区間をスキップする非公式拡張機能です。",
         optionsTabBehavior:"再生",optionsTabInterface:"表示",optionsTabKeyBinds:"ショートカット",optionsTabBackup:"バックアップ",optionsTabAdvanced:"詳細",optionsTabExperiment:"試験機能",
