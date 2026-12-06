@@ -37,20 +37,20 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                 <button type="button" onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
                     {uiMessage("help")}
                 </button>
-                <a href="https://bsb.young-heart-7bbd.workers.dev/" target="_blank" rel="noopener noreferrer">
+                <a href="https://yingluom.github.io/" target="_blank" rel="noopener noreferrer">
                     {uiMessage("website")}
                 </a>
-                <a href="https://bsb.young-heart-7bbd.workers.dev/s" target="_blank" rel="noopener noreferrer">
+                <a href="https://yingluom.github.io/s" target="_blank" rel="noopener noreferrer">
                     {uiMessage("viewLeaderboard")}
                 </a>
-                                <a href="https://bsb.young-heart-7bbd.workers.dev/g" target="_blank" rel="noopener noreferrer">
+                                <a href="https://yingluom.github.io/g" target="_blank" rel="noopener noreferrer">
                     {uiMessage("projectRepo")}
                 </a>
-                <a href="https://bsb.young-heart-7bbd.workers.dev/u" target="_blank" rel="noopener noreferrer">
+                <a href="https://yingluom.github.io/u" target="_blank" rel="noopener noreferrer">
                     {uiMessage("serverStatus")}
                 </a>
                 {showDonationLink() && (
-                    <a href="https://bsb.young-heart-7bbd.workers.dev/f" target="_blank" rel="noopener noreferrer">
+                    <a href="https://yingluom.github.io/f" target="_blank" rel="noopener noreferrer">
                         {uiMessage("communityFeedback")}
                     </a>
                 )}

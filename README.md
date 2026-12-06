@@ -45,12 +45,12 @@ Chrome 已安装用户可以用新版解压文件覆盖原目录，在原扩展�
 
 空降助手由独立社区维护，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 和 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的开源工作与署名。问题、建议和发布资料由本仓库维护。
 
-[客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://bsb.young-heart-7bbd.workers.dev/l) · [维护清单](ROADMAP.md)
+[客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://yingluom.github.io/l) · [维护清单](ROADMAP.md)
 
-[release]: https://bsb.young-heart-7bbd.workers.dev/r
-[chrome]: https://bsb.young-heart-7bbd.workers.dev/d
-[demo]: https://bsb.young-heart-7bbd.workers.dev/v
-[stats]: https://bsb.young-heart-7bbd.workers.dev/s
-[site]: https://bsb.young-heart-7bbd.workers.dev/
-[status]: https://bsb.young-heart-7bbd.workers.dev/u
-[issues]: https://bsb.young-heart-7bbd.workers.dev/f
+[release]: https://yingluom.github.io/r
+[chrome]: https://yingluom.github.io/d
+[demo]: https://yingluom.github.io/v
+[stats]: https://yingluom.github.io/s
+[site]: https://yingluom.github.io/
+[status]: https://yingluom.github.io/u
+[issues]: https://yingluom.github.io/f

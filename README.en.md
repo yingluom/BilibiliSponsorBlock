@@ -4,7 +4,7 @@
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
-**[Stable release](https://bsb.young-heart-7bbd.workers.dev/r)** · [Chrome ZIP](https://bsb.young-heart-7bbd.workers.dev/d) · [MediaStorm demo](https://bsb.young-heart-7bbd.workers.dev/v) · [Service status](https://bsb.young-heart-7bbd.workers.dev/u)
+**[Stable release](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [MediaStorm demo](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u)
 
 Open the in-player popup for new stable release notices, or check manually in Settings. Firefox ZIPs on GitHub are unsigned desktop test builds. See [compatibility](COMPATIBILITY.md) for other browsers.
 
@@ -25,7 +25,7 @@ Open the in-player popup for new stable release notices, or check manually in Se
 | My contributions | Open it from the extension popup for recent submissions, the contribution calendar, and community rankings. |
 | Reupload linking | Submit the original YouTube link from the Bilibili description area. The page must contain one matching source link, and the video part and duration must match. |
 
-[Try the MediaStorm airplane video](https://bsb.young-heart-7bbd.workers.dev/v). With default settings, start at 47 seconds and playback should skip from around 51 to 65 seconds.
+[Try the MediaStorm airplane video](https://yingluom.github.io/v). With default settings, start at 47 seconds and playback should skip from around 51 to 65 seconds.
 
 During rate limiting or a temporary outage, playback can use markers saved on this device within the past hour for the same video part. The popup labels cached markers, and the setting can be turned off.
 
@@ -45,6 +45,6 @@ With Node.js 20+, run `npm ci` and `npm run build:chrome` to build into `dist/`;
 
 Unofficial community fork — [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock). Historical segments are being restored in batches. Old accounts are not migrated.
 
-[GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://bsb.young-heart-7bbd.workers.dev/l) · [SponsorBlock](https://sponsor.ajay.app/database)
+[GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://yingluom.github.io/l) · [SponsorBlock](https://sponsor.ajay.app/database)
 
-[issues]: https://bsb.young-heart-7bbd.workers.dev/f
+[issues]: https://yingluom.github.io/f

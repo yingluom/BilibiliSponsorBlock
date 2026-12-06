@@ -4,7 +4,7 @@
 
 Bilibili の動画で、コミュニティが登録したスポンサー区間を自動でスキップします。
 
-**[安定版](https://bsb.young-heart-7bbd.workers.dev/r)** · [Chrome ZIP](https://bsb.young-heart-7bbd.workers.dev/d) · [デモ動画](https://bsb.young-heart-7bbd.workers.dev/v) · [サービス状況](https://bsb.young-heart-7bbd.workers.dev/u)
+**[安定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [デモ動画](https://yingluom.github.io/v) · [サービス状況](https://yingluom.github.io/u)
 
 プレーヤー内のポップアップで更新を確認でき、設定から手動でも確認できます。GitHub の Firefox ZIP は未署名のデスクトップ向けテストビルドです。[対応状況](COMPATIBILITY.md)もご覧ください。
 
@@ -25,7 +25,7 @@ Bilibili の動画で、コミュニティが登録したスポンサー区間�
 | 自分の貢献 | 拡張機能のポップアップから、最近の投稿、貢献カレンダー、ランキングを確認できます。 |
 | 転載動画のひも付け | 動画説明欄の機能から YouTube の原典を指定します。説明欄にリンクが一意に記載され、パートと再生時間が一致する必要があります。 |
 
-[影视飓风の飛行機動画で動作を確認](https://bsb.young-heart-7bbd.workers.dev/v)。47秒から再生すると、既定の設定では約51秒から65秒へ自動で移動します。
+[影视飓风の飛行機動画で動作を確認](https://yingluom.github.io/v)。47秒から再生すると、既定の設定では約51秒から65秒へ自動で移動します。
 
 サーバーの一時障害やリクエスト制限中は、同じ動画パートについて端末に保存した直近1時間の区間を使えます。ポップアップにキャッシュ使用が表示され、設定から無効にできます。
 
@@ -45,6 +45,6 @@ Node.js 20 以上で `npm ci`、`npm run build:chrome` を実行すると `dist/
 
 非公式コミュニティ版 — [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock). 過去の区間データは順次復元しています。旧アカウントは移行しません。
 
-[GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://bsb.young-heart-7bbd.workers.dev/l) · [SponsorBlock](https://sponsor.ajay.app/database)
+[GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://yingluom.github.io/l) · [SponsorBlock](https://sponsor.ajay.app/database)
 
-[issues]: https://bsb.young-heart-7bbd.workers.dev/f
+[issues]: https://yingluom.github.io/f
