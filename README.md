@@ -10,6 +10,8 @@
 
 ## 安装与升级
 
+Chrome 应用商店的 1.0.4 版已提交，正在等待审核。现在可通过下方的 ZIP 安装。
+
 | 浏览器 | 安装包 | 使用方式 |
 | --- | --- | --- |
 | Chrome 桌面版 | [Chrome-community-stats.zip][chrome] | 解压到固定目录。在 `chrome://extensions` 开启开发者模式，加载直接包含 `manifest.json` 的目录。 |

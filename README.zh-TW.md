@@ -16,6 +16,8 @@
 
 ## 安裝與更新
 
+1.0.4 版已提交至 Chrome 線上應用程式商店，正在等候審查。目前可下載上方的 Chrome ZIP 安裝。
+
 1. 下載 **`Chrome-community-stats.zip`**，解壓縮到固定的資料夾。不要選 GitHub 自動產生的 `Source code`。
 2. 開啟 `chrome://extensions`，啟用「開發人員模式」，按「載入未封裝項目」。
 3. 選取直接含有 `manifest.json` 的資料夾。若仍裝有舊版，只啟用一個版本。不必設定伺服器。

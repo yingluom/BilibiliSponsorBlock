@@ -16,6 +16,8 @@ See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day
 
 ## Install and update
 
+Version 1.0.4 is awaiting Chrome Web Store review. Until then, use the Chrome ZIP linked above.
+
 1. Download **`Chrome-community-stats.zip`** and extract it to a permanent folder. Do not download GitHub's automatically generated `Source code` archive.
 2. Open `chrome://extensions`, turn on **Developer mode**, and click **Load unpacked**.
 3. Select the folder that directly contains `manifest.json`. Leave only one copy enabled. No server configuration is needed.
