@@ -276,7 +276,7 @@ function app() {
                 {!Config.config.cleanPopup && (
                     <header className={"sbPopupLogo"}>
                         <img
-                            src="icons/CommunityMark.svg"
+                            src="icons/IconSponsorBlocker.svg"
                             alt={uiMessage("fullName")}
                             width="40"
                             height="40"

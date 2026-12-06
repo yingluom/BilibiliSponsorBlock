@@ -140,7 +140,7 @@ select {
 	font-weight: bold;
 	user-select: none;
 	padding: 10px 0px 0px;
-	font-size: 32px;
+	font-size: 22px;
 }
 .sbPopupLogo img {
 	margin: 8px;
@@ -152,7 +152,7 @@ select {
 }
 @media (max-width: 360px) {
 	.sbPopupLogo {
-		font-size: 24px;
+		font-size: 18px;
 		padding-inline: 12px 26px;
 	}
 }
@@ -567,38 +567,43 @@ select {
  * Footer
  */
 #sbFooter {
-	padding: 8px 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	padding: 10px 0 6px;
+	border-top: 1px solid var(--sb-grey-bg-color);
+	font-size: 12px;
 }
-#sbFooter a {
-	transition: background 0.3s ease !important;
+#sbFooter a,
+#sbFooter button {
 	color: var(--sb-main-fg-color);
-	display: inline-block;
-	text-decoration: none;
-	border-radius: 4px;
-	background-color: #333;
-	padding: 4px 8px;
-	font-weight: 500;
-	margin: 2px 1px;
-}
-#sbFooter .sbFooterButton {
-	transition: background 0.3s ease !important;
-	color: var(--sb-main-fg-color);
-	display: inline-block;
-	text-decoration: none;
-	border-radius: 4px;
-	background-color: #333;
-	padding: 4px 8px;
-	font-weight: 500;
-	margin: 2px 1px;
-	border: none;
 	font: inherit;
+	text-decoration: none;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: var(--sb-grey-bg-color);
+	padding: 4px 7px;
+	max-width: 100%;
+	overflow-wrap: anywhere;
 }
-#sbFooter a:hover {
-	background-color: #444;
+#sbFooter a:hover,
+#sbFooter button:hover {
+	border-color: currentColor;
 }
-#sbFooter .sbFooterButton:hover {
-	background-color: #444;
+#sbFooter a:focus-visible,
+#sbFooter button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
 }
+#sbFooter .sbPopupUpdate {
+	flex-basis: 100%;
+}
+#sbFooter .sbPopupUpdate a {
+	display: inline-block;
+	font-weight: 650;
+}
+
 
 #sponsorTimesDonateContainer a {
 	color: var(--sb-main-fg-color);

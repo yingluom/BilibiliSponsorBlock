@@ -5,13 +5,13 @@
     "default_locale": "en",
     "description": "__MSG_Description__",
     "icons": {
-        "16": "icons/CommunityMark16.png",
-        "32": "icons/CommunityMark32.png",
-        "64": "icons/CommunityMark64.png",
-        "128": "icons/CommunityMark128.png",
-        "256": "icons/CommunityMark256.png",
-        "512": "icons/CommunityMark512.png",
-        "1024": "icons/CommunityMark1024.png"
+        "16": "icons/IconSponsorBlocker16px.png",
+        "32": "icons/IconSponsorBlocker32px.png",
+        "64": "icons/IconSponsorBlocker64px.png",
+        "128": "icons/IconSponsorBlocker128px.png",
+        "256": "icons/IconSponsorBlocker256px.png",
+        "512": "icons/IconSponsorBlocker512px.png",
+        "1024": "icons/IconSponsorBlocker1024px.png"
     },
     "options_ui": {
         "page": "options/options.html",

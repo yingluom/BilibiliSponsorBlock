@@ -344,7 +344,7 @@ function App() {
         <main>
             <header className="topbar">
                 <div className="brand">
-                    <img src="../icons/CommunityMark64.png" alt="" />
+                    <img src="../icons/IconSponsorBlocker64px.png" alt="" />
                     {ct("空降助手")}
                 </div>
                 <nav className="page-links" aria-label={ct("页面导航")}>

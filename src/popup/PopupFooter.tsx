@@ -34,28 +34,29 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
         return (
             <footer id="sbFooter">
                 <CommunityUpdateLink />
-                <a onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
+                <button type="button" onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
                     {uiMessage("help")}
                 </a>
                 <a href="https://bsb.young-heart-7bbd.workers.dev/" target="_blank" rel="noopener noreferrer">
                     {uiMessage("website")}
                 </a>
-                <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats" target="_blank" rel="noopener noreferrer">
+                <a href="https://bsb.young-heart-7bbd.workers.dev/s" target="_blank" rel="noopener noreferrer">
                     {uiMessage("viewLeaderboard")}
                 </a>
                 <br />
-                <a href="https://github.com/yingluom/BilibiliSponsorBlock" target="_blank" rel="noopener noreferrer">
+                <a href="https://bsb.young-heart-7bbd.workers.dev/g" target="_blank" rel="noopener noreferrer">
                     {uiMessage("projectRepo")}
                 </a>
-                <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready" target="_blank" rel="noopener noreferrer">
+                <a href="https://bsb.young-heart-7bbd.workers.dev/u" target="_blank" rel="noopener noreferrer">
                     {uiMessage("serverStatus")}
                 </a>
                 {showDonationLink() && (
-                    <a href="https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose" target="_blank" rel="noopener noreferrer">
+                    <a href="https://bsb.young-heart-7bbd.workers.dev/f" target="_blank" rel="noopener noreferrer">
                         {uiMessage("communityFeedback")}
                     </a>
                 )}
                 <button
+                    type="button"
                     className="sbFooterButton"
                     onClick={() => void this.props.copyPageLogs()}
                 >
@@ -64,6 +65,7 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
 
                 {/* if the don't show notice again variable is true, an option to disable should be available */}
                 <button
+                    type="button"
                     style={Config.config.dontShowNotice ? {} : { display: "none" }}
                     onClick={(e) => {
                         (e.target as HTMLElement).style.display = "none";

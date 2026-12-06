@@ -45,12 +45,12 @@ Chrome 已安装用户可以用新版解压文件覆盖原目录，在原扩展�
 
 空降助手由独立社区维护，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 和 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的开源工作与署名。问题、建议和发布资料由本仓库维护。
 
-[客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [维护清单](ROADMAP.md)
+[客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://bsb.young-heart-7bbd.workers.dev/l) · [维护清单](ROADMAP.md)
 
-[release]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest
-[chrome]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest/download/Chrome-community-stats.zip
-[demo]: https://www.bilibili.com/video/BV1fVySYpEtH/?t=47
-[stats]: https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats
-[site]: https://bsb.young-heart-7bbd.workers.dev/zh-CN
-[status]: https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready
-[issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose
+[release]: https://bsb.young-heart-7bbd.workers.dev/r
+[chrome]: https://bsb.young-heart-7bbd.workers.dev/d
+[demo]: https://bsb.young-heart-7bbd.workers.dev/v
+[stats]: https://bsb.young-heart-7bbd.workers.dev/s
+[site]: https://bsb.young-heart-7bbd.workers.dev/
+[status]: https://bsb.young-heart-7bbd.workers.dev/u
+[issues]: https://bsb.young-heart-7bbd.workers.dev/f
