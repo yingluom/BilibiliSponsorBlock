@@ -71,6 +71,10 @@ function app() {
     // For loading video info from the page
     let loadRetryCount = 0;
     function onTabs(tabs, updating: boolean): void {
+        if (tabs[0]?.id == null) {
+            displayNoVideo();
+            return;
+        }
         messageHandler.sendMessage(tabs[0].id, { message: "getVideoID" }, function (result) {
             if (result !== undefined && result.videoID) {
                 setCurrentVideoID(result.videoID);
@@ -106,7 +110,7 @@ function app() {
         // End any loading animation
         videoInfoRef.current.stopLoading();
 
-        if (chrome.runtime.lastError || request.found == undefined) {
+        if (chrome.runtime.lastError || request?.found == undefined) {
             // This page doesn't have the injected content script, or at least not yet
             // or if request is undefined, then the page currently being browsed is not Bilibili
             displayNoVideo();
@@ -125,7 +129,7 @@ function app() {
         const response = (await sendTabMessageAsync({
             message: "isChannelWhitelisted",
         })) as IsChannelWhitelistedResponse;
-        controlMenuRef.current.setState({ hasWhiteListed: response.value });
+        if (response) controlMenuRef.current.setState({ hasWhiteListed: response.value });
     }
 
     //display the video times from the array at the top, in a different section
@@ -139,6 +143,7 @@ function app() {
 
     /** this is not a Bilibili video page */
     function displayNoVideo() {
+        controlMenuRef.current.setState({ hasVideo: false, hasWhiteListed: false });
         videoInfoRef.current.displayNoVideo();
         submitBoxRef.current?.hideSubmitBox();
         portVideoRef.current?.displayNoVideo();

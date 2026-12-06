@@ -13,4 +13,12 @@
 | Firefox 桌面版 | GitHub 提供未签名测试 ZIP，需临时加载。商店版本以 Mozilla 后台状态为准。 |
 | Edge、Firefox Android 和 Safari | 渠道和对应设备还需验证。 |
 
+## 历史附件怎么选
+
+日常安装 Chrome 请用[稳定版下载](https://yingluom.github.io/d)。1.0.0 至 1.0.2 的发布页分别提供 Chrome 安装包、Firefox 未签名测试包、对应源码和 SHA256SUMS.txt。核对下载时请使用同一个发布页的校验文件。
+
+0.18.0-r2 额外附带自动构建的 Edge、Firefox、Safari 和 ChromeExtension.zip。该版本留存的 Chrome 升级验收使用 Chrome-community-stats.zip。Edge 和 Safari 的这些历史附件尚无正式版浏览器验收记录。0.18.0 的附件只有 Chrome 社区包、源码与校验文件。
+
+data-2026-11-22 提供匿名跳过标注和校验文件，供离线使用。
+
 [最新发布](https://github.com/yingluom/BilibiliSponsorBlock/releases/latest) · [维护清单](ROADMAP.md)

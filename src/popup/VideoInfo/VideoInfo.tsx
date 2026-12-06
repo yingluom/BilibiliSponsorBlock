@@ -67,7 +67,7 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
 
     displayNoVideo() {
         // 无法找到视频，不是播放页面
-        this.setState(prev => ({...prev, videoFound: false}));
+        this.setState({ videoFound: false, downloadedTimes: [], currentTime: 0, importInputOpen: false });
         this.stopLoading();
     }
 
@@ -158,9 +158,9 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
         return (
             <div style={Config.config.cleanPopup ? { marginTop: 20 } : {}}>
                 {/* Loading text */}
-                <p className="u-mZ grey-text">{this.computeIndicatorText()}</p>
+                <p role="status" className="u-mZ grey-text">{this.computeIndicatorText()}</p>
                 <p className="videoListDisclaimer">{uiMessage("disclaimer")}</p>
-                <Button id="refreshSegmentsButton" shape="circle" type="text" onClick={this.refreshSegments.bind(this)}>
+                <Button id="refreshSegmentsButton" aria-label={uiMessage("refreshSegments")} title={uiMessage("refreshSegments")} shape="circle" type="text" onClick={this.refreshSegments.bind(this)}>
                     <RefreshIcon spin={this.state.loading} style={{ fontSize: 16, padding: 1 }} />
                 </Button>
 
