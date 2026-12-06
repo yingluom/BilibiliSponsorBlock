@@ -4,9 +4,11 @@
 
 自動跳過 B 站影片中由社群標記的贊助片段。
 
-**[下載穩定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [影視颶風試播](https://yingluom.github.io/v) · [服務狀態](https://yingluom.github.io/u)
+**[下載穩定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [試播](https://yingluom.github.io/v) · [服務狀態](https://yingluom.github.io/u)
 
 播放頁的擴充功能彈窗會顯示可用更新，也可以在設定中手動檢查。GitHub 的 Firefox ZIP 是未簽名桌面測試包，其他平台請參閱[相容性](COMPATIBILITY.md)。
+
+查看[社群數據](https://yingluom.github.io/zh-TW/c/)中的累計、7／14 天趨勢與分類分布。
 
 ## 安裝與更新
 
@@ -25,7 +27,7 @@
 | 我的貢獻 | 從擴充功能彈出視窗查看近期提交、貢獻日曆與社群排行榜。 |
 | 轉載綁定 | 在影片簡介區提交 YouTube 原片。來源連結必須唯一相符，分 P 與片長也要符合。 |
 
-[試播影視颶風的飛機影片](https://yingluom.github.io/v)。從 47 秒開始播放，預設設定下會在約 51 秒處跳到 65 秒。
+[試播影片](https://yingluom.github.io/v)。從 47 秒開始播放，預設設定下會在約 51 秒處跳到 65 秒。
 
 標記服務限流或暫時故障時，可沿用本機最近一小時儲存的同一分 P 標記。彈窗會提示目前使用的是快取，可在設定中停用。
 

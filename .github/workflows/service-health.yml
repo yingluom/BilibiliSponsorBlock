@@ -1,0 +1,22 @@
+name: Service health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17,47 * * * *"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public read endpoints
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {checkServices} from "./site/health-check.mjs";
+          const results=await checkServices();
+          console.table(results);
+          if(results.some(r=>!r.ok)) process.exitCode=1;
+          JS

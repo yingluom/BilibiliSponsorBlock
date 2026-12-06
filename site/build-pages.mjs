@@ -22,7 +22,7 @@ for (const slug of ["","p",...Object.keys(pages)]) {
 }
 fs.copyFileSync(new URL("./community-stats.js", import.meta.url), path.join(output,"community-stats.js"));
 fs.writeFileSync(path.join(output,"icon.png"),Buffer.from(await call("o").arrayBuffer()));
-const labels = {d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表",u:"服务状态"};
+const labels = {d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表"};
 const escape = value => value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;");
 for (const [slug,name] of Object.entries(labels)) {
     const response=call(slug);
@@ -31,6 +31,8 @@ for (const [slug,name] of Object.entries(labels)) {
     const url=escape(target);
     write(slug,'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+name+'</title><meta http-equiv="refresh" content="0; url='+url+'"><link rel="canonical" href="'+url+'"></head><body><a href="'+url+'">'+name+'</a></body></html>\n');
 }
+write("u",fs.readFileSync(new URL("./status.html",import.meta.url),"utf8"));
+fs.copyFileSync(new URL("./health-check.mjs",import.meta.url),path.join(output,"health-check.mjs"));
 fs.writeFileSync(path.join(output,".nojekyll"),"");
 fs.writeFileSync(path.join(output,"404.html"),'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>页面未找到</title><p><a href="/">返回空降助手首页</a></p></html>');
 fs.writeFileSync(path.join(output,"README.md"),"# 空降助手 · 社区版网站\n\n这是官网的公开静态站点。站点源码与扩展维护在 [yingluom/BilibiliSponsorBlock](https://github.com/yingluom/BilibiliSponsorBlock) 的 site 目录。\n");

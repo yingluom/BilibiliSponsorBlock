@@ -4,9 +4,11 @@
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
-**[Stable release](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [MediaStorm demo](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u)
+**[Stable release](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [Try a video](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u)
 
 Open the in-player popup for new stable release notices, or check manually in Settings. Firefox ZIPs on GitHub are unsigned desktop test builds. See [compatibility](COMPATIBILITY.md) for other browsers.
+
+See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day trends, and the segment category breakdown.
 
 ## Install and update
 
@@ -25,7 +27,7 @@ Open the in-player popup for new stable release notices, or check manually in Se
 | My contributions | Open it from the extension popup for recent submissions, the contribution calendar, and community rankings. |
 | Reupload linking | Submit the original YouTube link from the Bilibili description area. The page must contain one matching source link, and the video part and duration must match. |
 
-[Try the MediaStorm airplane video](https://yingluom.github.io/v). With default settings, start at 47 seconds and playback should skip from around 51 to 65 seconds.
+[Try the sample video](https://yingluom.github.io/v). With default settings, start at 47 seconds and playback should skip from around 51 to 65 seconds.
 
 During rate limiting or a temporary outage, playback can use markers saved on this device within the past hour for the same video part. The popup labels cached markers, and the setting can be turned off.
 
