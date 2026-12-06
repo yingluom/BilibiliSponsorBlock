@@ -2,7 +2,7 @@ import { getRuleRuntime, isRuleEngineEnabled } from "./skipRules/bridge";
 import Config from "../config";
 import { isSkipSeek } from "./skipSeek";
 import SkipNotice, { SkipNoticeUpdate } from "../render/SkipNotice";
-import { SponsorTime } from "../types";
+import { ActionType, SponsorSourceType, SponsorTime } from "../types";
 import { getContentApp } from "./app";
 import { CONTENT_EVENTS } from "./app/events";
 import { contentState } from "./state";
@@ -78,10 +78,29 @@ function dontShowNoticeAgain(): void {
     closeSkipNotices(true);
 }
 
+// Multiple community submissions may represent the same sponsor break.
+function collapseOverlappingSkipNotices(segments: SponsorTime[]): SponsorTime[] {
+    const duration = (entry: SponsorTime) => entry.segment[1] - entry.segment[0];
+    const isPublicSkip = (entry: SponsorTime) => entry.actionType === ActionType.Skip &&
+        entry.source === SponsorSourceType.Server;
+    const longestFirst = [...segments].sort((a, b) => duration(b) - duration(a) || a.segment[0] - b.segment[0]);
+    const visible: SponsorTime[] = [];
+    for (const segment of longestFirst) {
+        if (isPublicSkip(segment) && visible.some(other => {
+            if (!isPublicSkip(other) || other.category !== segment.category || other.cid !== segment.cid) return false;
+            const overlap = Math.min(other.segment[1], segment.segment[1]) - Math.max(other.segment[0], segment.segment[0]);
+            return overlap > 0 && overlap >= duration(segment) * 0.9;
+        })) continue;
+        visible.push(segment);
+    }
+    return visible;
+}
+
 function showNotice(update: SkipNoticeUpdate, updateOnly = false): void {
     const { segments: skippingSegments, autoSkip, upcoming, ruleCard } = update;
     if (skippingSegments.length > 1) {
-        for (const segment of [...skippingSegments].sort((a, b) => a.segment[0] - b.segment[0])) {
+        const visible = autoSkip && !upcoming && !ruleCard ? collapseOverlappingSkipNotices(skippingSegments) : [...skippingSegments];
+        for (const segment of visible.sort((a, b) => a.segment[0] - b.segment[0])) {
             showNotice({ ...update, segments: [segment] }, updateOnly);
         }
         return;

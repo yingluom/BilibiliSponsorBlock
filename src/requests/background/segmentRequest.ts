@@ -39,49 +39,105 @@ async function fetchSegmentsByHash(
     return response;
 }
 
+async function parseExactSegments(
+    body: string, bvId: BVID, cid: CID, community: boolean
+): Promise<SponsorTime[] | null> {
+    const rows: unknown = JSON.parse(body);
+    if (!Array.isArray(rows)) return null;
+    const segments = await Promise.all(rows.map(async (row): Promise<SponsorTime | null> => {
+        if (!row || row.videoID !== bvId || typeof row.category !== "string" || !/^[a-z_]{1,32}$/.test(row.category) ||
+            typeof row.startTime !== "number" || typeof row.endTime !== "number" || !Number.isFinite(row.startTime) ||
+            !Number.isFinite(row.endTime) || row.startTime < 0) return null;
+        const action = community ? row.actionType as ActionType : ActionType.Skip;
+        if (!Object.values(ActionType).includes(action) ||
+            ((action === ActionType.Poi || action === ActionType.Full) ? row.startTime !== row.endTime : row.endTime <= row.startTime)) return null;
+        if (community && (typeof row.UUID !== "string" || !/^[A-Za-z0-9_-]{12,220}$/.test(row.UUID))) return null;
+        return {
+            category: row.category as Category,
+            segment: action === ActionType.Poi ? [row.startTime] : [row.startTime, row.endTime],
+            actionType: action,
+            cid,
+            UUID: (community ? row.UUID : await getVideoIDHash(JSON.stringify([bvId, cid, row.startTime, row.endTime, row.category]))) as SegmentUUID,
+            source: SponsorSourceType.Server,
+        };
+    }));
+    const valid = segments.filter((row): row is SponsorTime => row !== null);
+    return rows.length && !valid.length ? null : valid;
+}
+
+function exactSegmentResult(
+    rawSegments: SponsorTime[], categories: string[], status: number, usingCachedSegments = false
+): SegmentResponse {
+    const actions = getEnabledActionTypes();
+    const segments = rawSegments
+        .filter(segment => categories.includes(segment.category) && actions.includes(segment.actionType))
+        .sort((a, b) => a.segment[0] - b.segment[0]);
+    return { status, rawSegments, segments, usingCachedSegments };
+}
+
 async function fetchReadOnlySegments(
-    address: string, bvId: BVID, cid: CID, categories: string[], ignoreCache: boolean, portSource?:string, playerDuration?:number
+    address: string, bvId: BVID, cid: CID, categories: string[], ignoreCache: boolean,
+    portSource?: string, playerDuration?: number, privateTab = false
 ): Promise<SegmentResponse> {
+    const community = address.endsWith("/community");
+    const url = new URL(address + "/api/segments");
+    url.search = new URLSearchParams({ bv: bvId, cid }).toString();
+    if (community && /^[A-Za-z0-9_-]{11}$/.test(portSource || "") && Number.isFinite(playerDuration) && playerDuration > 0) {
+        url.searchParams.set("source", portSource);
+        url.searchParams.set("duration", String(playerDuration));
+    }
+
+    // Isolate servers, video parts and confirmed reupload matching inputs.
+    const key = privateTab || !Config.config.enableCache ? null : "exact:" + await getVideoIDHash(url.href);
+    let status: number;
     try {
-        const url = new URL(address + "/api/segments");
-        url.search = new URLSearchParams({ bv: bvId, cid }).toString();
-        if(address.endsWith("/community") && /^[A-Za-z0-9_-]{11}$/.test(portSource||"") && Number.isFinite(playerDuration) && playerDuration>0){url.searchParams.set("source",portSource);url.searchParams.set("duration",String(playerDuration));}
         const response = await fetch(url, {
             credentials: "omit",
             referrerPolicy: "no-referrer",
             redirect: "error",
-            cache: ignoreCache ? "reload" : "default",
+            cache: privateTab ? "no-store" : ignoreCache ? "reload" : "default",
             signal: AbortSignal.timeout(6000),
         });
-        if (!response.ok) return { segments: null, status: response.status };
-        const rows: unknown = JSON.parse(await readResponseText(response, 128 * 1024));
-        if (!Array.isArray(rows)) return { segments: null, status: 502 };
-        const community = address.endsWith("/community");
-        const rawSegments = (await Promise.all(rows.map(async (row): Promise<SponsorTime | null> => {
-            if (!row || row.videoID !== bvId || typeof row.category !== "string" || !/^[a-z_]{1,32}$/.test(row.category) ||
-                typeof row.startTime !== "number" || typeof row.endTime !== "number" || !Number.isFinite(row.startTime) ||
-                !Number.isFinite(row.endTime) || row.startTime < 0) return null;
-            const action = community ? row.actionType as ActionType : ActionType.Skip;
-            if (!Object.values(ActionType).includes(action) ||
-                ((action === ActionType.Poi || action === ActionType.Full) ? row.startTime !== row.endTime : row.endTime <= row.startTime)) return null;
-            if (community && (typeof row.UUID !== "string" || !/^[A-Za-z0-9_-]{12,220}$/.test(row.UUID))) return null;
-            return { category: row.category as Category,
-                segment: action === ActionType.Poi ? [row.startTime] : [row.startTime, row.endTime],
-                actionType: action, cid,
-                UUID: (community ? row.UUID : await getVideoIDHash(JSON.stringify([bvId, cid, row.startTime, row.endTime, row.category]))) as SegmentUUID,
-                source: SponsorSourceType.Server };
-        }))).filter((row): row is SponsorTime => row !== null);
-        return { status: rawSegments.length ? 200 : 404, rawSegments,
-            segments: rawSegments.filter(segment => categories.includes(segment.category) && getEnabledActionTypes().includes(segment.actionType))
-                .sort((a, b) => a.segment[0] - b.segment[0]) };
+        status = response.status;
+        if (response.ok) {
+            const body = await readResponseText(response, 128 * 1024);
+            const raw = await parseExactSegments(body, bvId, cid, community);
+            if (raw) {
+                if (key) {
+                    if (raw.length) {
+                        await segmentsCache.set(key, { responseText: body, status: 200, ok: true });
+                    } else {
+                        await segmentsCache.delete(key);
+                    }
+                }
+                return exactSegmentResult(raw, categories, raw.length ? 200 : 404);
+            }
+            status = 502;
+        }
     } catch {
-        return { segments: null, status: 502 };
+        status = 502;
     }
+
+    if (key && (status === 404 || status === 401 || status === 403)) {
+        await segmentsCache.delete(key);
+    }
+    if (key && !ignoreCache && (status === 429 || (status >= 500 && status <= 599))) {
+        const snapshot = await segmentsCache.get(key, true);
+        if (snapshot) {
+            try {
+                const raw = await parseExactSegments(snapshot.responseText, bvId, cid, community);
+                if (raw?.length) return exactSegmentResult(raw, categories, status, true);
+            } catch {
+                await segmentsCache.delete(key);
+            }
+        }
+    }
+    return { segments: null, status };
 }
 
 export async function getSegmentsBackground(
     videoID: NewVideoID,
-    ignoreCache: boolean = false, portSource?:string, playerDuration?:number
+    ignoreCache = false, portSource?: string, playerDuration?: number, privateTab = false
 ): Promise<SegmentResponse> {
     const { bvId, cid } = parseBvidAndCidFromVideoId(videoID);
     if (!bvId) {
@@ -90,7 +146,7 @@ export async function getSegmentsBackground(
 
     const categories: string[] = Config.config.categorySelections.filter(isCategoryEnabled).map((category) => category.name);
     const address = await getReadOnlyServerAddress();
-    if (address) return cid ? fetchReadOnlySegments(address, bvId, cid, categories, ignoreCache, portSource, playerDuration) : { segments: null, status: 404 };
+    if (address) return cid ? fetchReadOnlySegments(address, bvId, cid, categories, ignoreCache, portSource, playerDuration, privateTab) : { segments: null, status: 404 };
     const hashPrefix = (await getVideoIDHash(bvId)).slice(0, 4);
     const response = await fetchSegmentsByHash(hashPrefix, ignoreCache);
 

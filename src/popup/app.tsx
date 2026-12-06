@@ -119,7 +119,7 @@ function app() {
 
         displayDownloadedSponsorTimes(request.sponsorTimes ?? [], request.time);
         displayPortVideo(request.portVideo);
-        videoInfoRef.current.displayVideoWithMessage(uiMessage(segmentStatusMessage(request.found, request.status)));
+        videoInfoRef.current.displayVideoWithMessage(uiMessage(segmentStatusMessage(request.found, request.status, request.usingCachedSegments)));
 
         // update whitelist status
         const response = (await sendTabMessageAsync({

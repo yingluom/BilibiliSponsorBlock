@@ -164,6 +164,7 @@ function resetValues() {
     contentState.rawSegments = undefined;
     resetSponsorSkipped();
     contentState.lastResponseStatus = 0;
+    contentState.usingCachedSegments = false;
     contentState.shownSegmentFailedToFetchWarning = false;
 
     contentState.videoInfo = null;

@@ -290,7 +290,8 @@ function setupBackgroundRequestProxy() {
                 request.videoID as NewVideoID,
                 Boolean(request.ignoreCache),
                 typeof request.portSource === "string" ? request.portSource : undefined,
-                typeof request.playerDuration === "number" ? request.playerDuration : undefined
+                typeof request.playerDuration === "number" ? request.playerDuration : undefined,
+                sender.tab?.incognito === true
             )
                 .then((response) => callback({ response }))
                 .catch(() => callback({ response: { segments: null, status: -1 } }));

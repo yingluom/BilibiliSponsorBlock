@@ -492,7 +492,7 @@ export async function sponsorsLookup(keepOldSubmissions = true, ignoreServerCach
 
     contentState.lastResponseStatus = segmentResponse?.status;
 
-    if (segmentResponse.status === 200) {
+    if (segmentResponse.status === 200 || segmentResponse.usingCachedSegments) {
         let receivedSegments: SponsorTime[] = segmentResponse.segments?.filter(segment => segment.cid === cid);
         const raw = (segmentResponse.rawSegments ?? segmentResponse.segments ?? []).filter(segment => segment.cid === cid);
 
@@ -534,10 +534,18 @@ export async function sponsorsLookup(keepOldSubmissions = true, ignoreServerCach
             refreshMinimumDuration(receivedSegments, Config.config.minDuration);
             if (videoID !== getVideoID()) return;
             // Publish only after all candidates have inherited user exclusions.
+            contentState.usingCachedSegments = Boolean(segmentResponse.usingCachedSegments);
             contentState.rawSegments = raw;
             contentState.sponsorTimes = receivedSegments;
             contentState.sponsorDataFound = receivedSegments.length > 0;
         }
+    } else if (segmentResponse.status === 404) {
+        contentState.rawSegments = [];
+        contentState.sponsorTimes = keepOldSubmissions
+            ? (contentState.sponsorTimes ?? []).filter(segment => segment.source === SponsorSourceType.Local)
+            : [];
+        contentState.sponsorDataFound = contentState.sponsorTimes.length > 0;
+        contentState.usingCachedSegments = false;
     }
     emitSegmentsLoaded("segmentSubmission.sponsorsLookup");
     if (segmentResponse.status === 200 && videoID === getVideoID()) {

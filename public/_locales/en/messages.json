@@ -9,6 +9,8 @@
     "communityUpdateError": { "message": "Could not verify the latest release. Try again later." },
     "communityUpdateDownload": { "message": "Download Chrome ZIP" },
     "communityUpdateHelp": { "message": "Unzip into the existing extension folder, then click Reload on its card in chrome://extensions and refresh any open Bilibili tabs." },
+    "segmentCachedRateLimited": { "message": "The service is rate limited. Showing recent local markers." },
+    "segmentCachedUnavailable": { "message": "The service is temporarily unavailable. Showing recent local markers." },
     "segmentRateLimited": { "message": "Too many requests. Please try again shortly." },
     "segmentServiceUnavailable": { "message": "The segment service is temporarily unavailable. Playback can continue." },
     "publicNickname": { "message": "Public leaderboard nickname" },
@@ -76,14 +78,14 @@
         "message": "展开堆叠的提示"
     },
     "fullName": {
-        "message": "BilibiliSponsorBlock Community",
+        "message": "Segment Navigator for Bilibili",
         "description": "Name of the extension."
     },
     "shortName": {
-        "message": "BSB Community"
+        "message": "Segment Navigator"
     },
     "Description": {
-        "message": "Skip community-marked sponsor segments on Bilibili. An unofficial community fork.",
+        "message": "Skip or review community-marked segments on Bilibili. Independently maintained.",
         "description": "Description of the extension."
     },
     "confirm": {

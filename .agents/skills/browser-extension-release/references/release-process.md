@@ -6,10 +6,10 @@
 
 ```bash
 git status --short --branch
-git fetch origin master --tags
+git ls-remote --heads --tags https://github.com/yingluom/BilibiliSponsorBlock.git
 git log --oneline --decorate -20
 git tag --sort=-version:refname | head -15
-gh api 'repos/hanydd/BilibiliSponsorBlock/releases?per_page=10' \
+gh api 'repos/yingluom/BilibiliSponsorBlock/releases?per_page=10' \
   --jq '.[] | {tag_name,name,published_at,html_url,assets:[.assets[].name]}'
 ```
 
@@ -52,7 +52,7 @@ version='X.Y.Z'
 bump_commit="$(git rev-parse HEAD)"
 ```
 
-提交前运行 `git diff --check`。如果远端 `master` 已前进，fetch 后审查新增提交并 rebase；解决冲突时同时保留远端的新行为和目标版本号。
+提交前运行 `git diff --check`。如果社区远端 `community-maintained` 已前进，从社区仓库 fetch 后审查新增提交并 rebase；解决冲突时同时保留远端的新行为和目标版本号。
 
 ## 本地与 GitHub CI 验证
 
@@ -70,7 +70,7 @@ npm run test
 需要验证发布流水线但不触碰商店时：
 
 ```bash
-gh workflow run publish-stores.yml --ref master \
+gh workflow run publish-stores.yml --repo yingluom/BilibiliSponsorBlock --ref community-maintained \
   -f chrome=false -f firefox=false -f edge=false
 ```
 
@@ -82,7 +82,7 @@ gh workflow run publish-stores.yml --ref master \
 
 ```bash
 for tag in 0.13.1 0.13.0 0.12.1; do
-  gh api "repos/hanydd/BilibiliSponsorBlock/releases/tags/$tag" \
+  gh api "repos/yingluom/BilibiliSponsorBlock/releases/tags/$tag" \
     --jq '{tag_name,body}'
 done
 ```
@@ -114,8 +114,8 @@ done
 ```bash
 version='X.Y.Z'
 bump_commit="$(git rev-parse HEAD)"
-git push origin master
-gh release create "$version" \
+git push https://github.com/yingluom/BilibiliSponsorBlock.git HEAD:refs/heads/community-maintained
+gh release create "community-$version" --repo yingluom/BilibiliSponsorBlock \
   --target "$bump_commit" \
   --title "$version" \
   --notes-file /path/to/release-notes.md
@@ -126,15 +126,15 @@ gh release create "$version" \
 创建后可以核对 tag 与 bump commit 的 SHA：
 
 ```bash
-git fetch origin "tag" "$version"
-tag_commit="$(git rev-parse "$version^{commit}")"
+git fetch https://github.com/yingluom/BilibiliSponsorBlock.git tag "community-$version"
+tag_commit="$(git rev-parse "community-$version^{commit}")"
 echo "bump=$bump_commit tag=$tag_commit"
 ```
 
-发布 Release 会触发 `.github/workflows/release.yml` 的 `Upload Release Build`，该 workflow 应上传：
+社区 Release 由已验收的社区构建提供附件。发布工作流在社区仓库不会自动附加安装包。Chrome 使用 `Chrome-community-stats.zip` 兼容已安装扩展的更新查询。其他平台只附已验收的安装包：
 
 ```text
-ChromeExtension.zip
+Chrome-community-stats.zip
 FirefoxExtension.zip
 EdgeExtension.zip
 SafariExtension.zip

@@ -19,9 +19,6 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                 <a href="https://bsb.young-heart-7bbd.workers.dev/" target="_blank" rel="noopener noreferrer">
                     {uiMessage("website")}
                 </a>
-                <a href="https://github.com/hanydd/BilibiliSponsorBlock/wiki" target="_blank" rel="noopener noreferrer">
-                    {uiMessage("upstreamWiki")}
-                </a>
                 <a href="https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/stats" target="_blank" rel="noopener noreferrer">
                     {uiMessage("viewLeaderboard")}
                 </a>

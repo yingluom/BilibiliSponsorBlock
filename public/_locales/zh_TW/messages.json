@@ -9,6 +9,8 @@
     "communityUpdateError": { "message": "無法確認最新版本，請稍後再試。" },
     "communityUpdateDownload": { "message": "下載 Chrome 安裝包" },
     "communityUpdateHelp": { "message": "解壓縮並覆蓋原擴充功能資料夾，在 chrome://extensions 點這張卡片上的重新載入，再重新整理已開啟的 B 站分頁。" },
+    "segmentCachedRateLimited": { "message": "請求受限，正在使用本機最近儲存的片段。" },
+    "segmentCachedUnavailable": { "message": "標記服務暫時無法使用，正在使用本機最近儲存的片段。" },
     "segmentRateLimited": { "message": "請求過於頻繁，請稍後再試。" },
     "segmentServiceUnavailable": { "message": "標記服務暫時無法使用，影片仍可播放。" },
     "publicNickname": { "message": "排行榜公開暱稱" },
@@ -76,14 +78,14 @@
         "message": "展開堆疊的提示"
     },
     "fullName": {
-        "message": "空降助手 · 社群版",
+        "message": "片段導航｜B 站社群版",
         "description": "Name of the extension."
     },
     "shortName": {
-        "message": "空降助手社群版"
+        "message": "片段導航"
     },
     "Description": {
-        "message": "自動跳過 B 站影片中由社群標記的贊助片段。非官方社群維護版。",
+        "message": "跳過或查看 B 站影片中由社群標記的片段。由獨立社群維護。",
         "description": "Description of the extension."
     },
     "confirm": {

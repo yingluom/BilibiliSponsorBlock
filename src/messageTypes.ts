@@ -112,6 +112,7 @@ export type Message = BaseMessage &
 export interface IsInfoFoundMessageResponse {
     found: boolean;
     status: number;
+    usingCachedSegments?: boolean;
     sponsorTimes: SponsorTime[];
     portVideo: PortVideo;
     time: number;

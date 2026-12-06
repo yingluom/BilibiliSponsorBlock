@@ -1,7 +1,8 @@
 import { uiMessage } from "../utils/uiLocale";
 
-// Bump this alongside each community release tag, independently of manifest.version.
-export const communityReleaseTag = "community-0.18.0-r3";
+import { version } from "../../manifest/manifest.json";
+
+export const communityReleaseTag = `community-${version}`;
 const repository = "yingluom/BilibiliSponsorBlock";
 const assetName = "Chrome-community-stats.zip";
 export const latestReleaseApi = `https://api.github.com/repos/${repository}/releases/latest`;

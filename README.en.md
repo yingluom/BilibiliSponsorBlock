@@ -1,6 +1,6 @@
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · **English** · [日本語](README.ja.md)
 
-# BilibiliSponsorBlock
+# Segment Navigator for Bilibili
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
@@ -23,7 +23,9 @@ Automatically skip sponsor segments marked by the Bilibili community.
 | My contributions | Open it from the extension popup for recent submissions, the contribution calendar, and community rankings. |
 | Reupload linking | Submit the original YouTube link from the Bilibili description area. The page must contain one matching source link, and the video part and duration must match. |
 
-[Try this video](https://www.bilibili.com/video/BV1eBCKYWEc9/?t=38). With default settings, playback should jump from about 40 seconds to about 52 seconds.
+[Try the MediaStorm airplane video](https://www.bilibili.com/video/BV1fVySYpEtH/?t=47). With default settings, start at 47 seconds and playback should skip from around 51 to 65 seconds.
+
+During rate limiting or a temporary outage, playback can use markers saved on this device within the past hour for the same video part. The popup labels cached markers, and the setting can be turned off.
 
 ## Troubleshooting
 

@@ -9,8 +9,8 @@
 | Variable | 用途 |
 | --- | --- |
 | `CHROME_PUBLISHER_ID` | Chrome Web Store 的 Publisher ID |
-| `CHROME_ITEM_ID` | Chrome 扩展 ID；未配置时使用当前扩展的 `eaoelafamejbnggahofapllmfhlhajdd` |
-| `FIREFOX_ADDON_ID` | AMO Add-on ID；未配置时使用当前扩展的 `{f10c197e-c2a4-43b6-a982-7e186f7c63d9}` |
+| `CHROME_ITEM_ID` | 本项目自己的 Chrome 扩展 ID |
+| `FIREFOX_ADDON_ID` | 本项目的 AMO Add-on ID `bilibili-sponsorblock-community@yingluom.github.io` |
 | `EDGE_PRODUCT_ID` | Partner Center 中的 Edge Product ID |
 
 把凭据保存为 environment secrets：
@@ -54,7 +54,7 @@ node --test scripts/check-chrome-credentials.test.mjs
 1. 修改 `manifest/manifest.json` 中的版本号并提交。商店不接受重复或降低的版本号。
 2. 确认准备发布的 commit 已推送到 GitHub。
 3. 打开仓库的 `Actions > Publish extension stores > Run workflow`。
-4. 选择要发布的 branch 或 tag。三个商店默认全部选中，也可以暂时关闭其中一个。
+4. 选择要发布的 branch 或 tag。所有商店默认关闭。只勾选已验收且配置了本项目独立商店 ID 的目标。
 5. 点击 `Run workflow`。
 
 工作流先运行 lint、测试和三种构建，并确认三个 ZIP 中的版本号一致。通过后，三个商店提交任务并行运行：

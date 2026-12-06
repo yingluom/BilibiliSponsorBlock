@@ -1074,7 +1074,7 @@ export function recordSkippedSegments(
             counted = true;
         }
 
-        if (fullSkip) reportViewedSponsorTime(segment.UUID);
+        if (fullSkip && !contentState.usingCachedSegments) reportViewedSponsorTime(segment.UUID);
     }
 }
 

@@ -39,6 +39,7 @@ let channelWhitelisted = false;
 let sponsorTimesSubmitting: SponsorTime[] = [];
 
 let lastResponseStatus: number;
+let usingCachedSegments = false;
 
 let pageLoaded = false;
 let pageType = PageType.Unknown;
@@ -60,6 +61,7 @@ function buildContentStateSnapshot(): ContentAppState {
         channelWhitelisted,
         sponsorTimesSubmitting,
         lastResponseStatus: lastResponseStatus ?? 0,
+        usingCachedSegments,
         pageLoaded,
         pageType,
         pageUrl,
@@ -161,6 +163,12 @@ export const contentState = {
     set lastResponseStatus(v: number) {
         lastResponseStatus = v;
         syncContentStateStore("contentState.lastResponseStatus");
+    },
+
+    get usingCachedSegments() { return usingCachedSegments; },
+    set usingCachedSegments(value: boolean) {
+        usingCachedSegments = value;
+        syncContentStateStore("contentState.usingCachedSegments");
     },
 
     get pageLoaded() { return pageLoaded; },

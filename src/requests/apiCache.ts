@@ -200,6 +200,7 @@ export class PersistentTTLCache<K extends string, V> {
     async delete(key: K): Promise<void> {
         return this.queueOperation(async () => {
             await this.ensureLoaded();
+            if (!this.cache[key]) return;
             this.removeKey(key);
             this.persist();
         });

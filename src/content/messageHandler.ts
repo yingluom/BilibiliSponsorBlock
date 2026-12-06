@@ -49,6 +49,7 @@ export function handleContentMessage(
             sendResponse({
                 found: contentState.sponsorDataFound,
                 status: contentState.lastResponseStatus,
+                usingCachedSegments: contentState.usingCachedSegments,
                 sponsorTimes: isRuleEngineEnabled() ? contentState.sponsorTimes.map(segment =>
                     getRuleRuntime().isExcluded(segment.UUID) ? { ...segment, hidden: SponsorHideType.Hidden } : segment
                 ) : contentState.sponsorTimes,

@@ -42,6 +42,7 @@ export interface ContentAppState {
     channelWhitelisted: boolean;
     sponsorTimesSubmitting: SponsorTime[];
     lastResponseStatus: number;
+    usingCachedSegments?: boolean;
     pageLoaded: boolean;
     pageType: PageType;
     pageUrl: string;
