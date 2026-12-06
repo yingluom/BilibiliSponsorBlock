@@ -32,9 +32,11 @@ jobs:
           backup="$(mktemp -d)"
           cp config.json "$backup/config.json"
           cp ota/servers.json "$backup/servers.json"
-          trap 'cp "$backup/config.json" config.json; cp "$backup/servers.json" ota/servers.json' EXIT
+          cp manifest/chrome-manifest-extra.json "$backup/chrome-manifest-extra.json"
+          trap 'cp "$backup/config.json" config.json; cp "$backup/servers.json" ota/servers.json; cp "$backup/chrome-manifest-extra.json" manifest/chrome-manifest-extra.json' EXIT
           cp config.json.example config.json
           git show 24ece0749f4684726935ae8d26684736c8176a11:ota/servers.json > ota/servers.json
+          git show 24ece0749f4684726935ae8d26684736c8176a11:manifest/chrome-manifest-extra.json > manifest/chrome-manifest-extra.json
           npm run test:e2e
 
       - name: Upload results on fail
