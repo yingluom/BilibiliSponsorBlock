@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { dashboard, labels as dashboardLabels } from "./dashboard.mjs";
 import site, { pages } from "./home.mjs";
 const output = process.argv[2];
 if (!output) throw Error('Usage: node site/build-pages.mjs <output-folder>');
@@ -13,8 +14,13 @@ for (const slug of ["","p",...Object.keys(pages)]) {
     const response = call(slug);
     if (!response.ok) throw Error("Invalid source page "+slug);
     const html = (await response.text()).replaceAll('href="/o"', 'href="/icon.png"').replaceAll('src="/o"', 'src="/icon.png"');
-    write(slug, html);
+    const locale = slug || "zh-CN";
+    const entry = dashboardLabels[locale];
+    const statsPath = locale === "zh-CN" ? "c" : locale + "/c";
+    write(slug, entry ? html.replace("</nav>", '<a href="/'+statsPath+'/">'+entry[0]+'</a></nav>') : html);
+    if (entry) write(statsPath, dashboard(locale));
 }
+fs.copyFileSync(new URL("./community-stats.js", import.meta.url), path.join(output,"community-stats.js"));
 fs.writeFileSync(path.join(output,"icon.png"),Buffer.from(await call("o").arrayBuffer()));
 const labels = {d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表",u:"服务状态"};
 const escape = value => value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;");
