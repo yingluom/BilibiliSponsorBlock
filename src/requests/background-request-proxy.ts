@@ -135,8 +135,9 @@ async function forwardCommunityRequest(base: string, type: string, endpoint: str
     const board = type === "GET" && route === "/api/communityStats";
     const lookup = type === "GET" && /^\/api\/portVideo\/[a-f0-9]{4}$/.test(route);
     const port = type === "POST" && route === "/api/portVideo";
+    const refresh = type === "POST" && route === "/api/updatePortedSegments";
     const hit = route === "/api/viewedVideoSponsorTime";
-    if (!nickname && !lookup && !port && !personal && !board && !(type === "POST" && (hit || route === "/api/skipSegments" || route === "/api/voteOnSponsorTime"))) return deny;
+    if (!nickname && !lookup && !port && !refresh && !personal && !board && !(type === "POST" && (hit || route === "/api/skipSegments" || route === "/api/voteOnSponsorTime"))) return deny;
     const needsToken = !board && !hit && !lookup;
     if (needsToken && !await hasFirefoxDataPermission("authenticationInfo")) {
         return { status: 403, ok: false, responseText: "" };
@@ -149,6 +150,7 @@ async function forwardCommunityRequest(base: string, type: string, endpoint: str
         let body: Record<string, unknown> | undefined;
         if (personal) body = {token, year: payload.year, ...(payload.fields === "calendar" ? {fields:"calendar"} : {})};
         else if (nickname) body = {token,operation:payload.operation,...(payload.operation==="publish"?{nickname:payload.nickname}:{})};
+        else if (refresh) body = {token,bvID:payload.videoID,cid:payload.cid,UUID:payload.UUID,biliDuration:payload.biliDuration,pageSource:payload.pageSource};
         else if (port) body = {token,bvID:payload.bvID,cid:payload.cid,ytbID:payload.ytbID,biliDuration:payload.biliDuration,pageSource:payload.pageSource};
         else if (board || lookup) body = undefined;
         else if (hit) body = {UUID: new URLSearchParams(query).get("UUID")};

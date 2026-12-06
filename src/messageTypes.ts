@@ -170,6 +170,7 @@ export type MessageResponse =
     | Record<string, never> // empty object response {}
     | VoteResponse
     | ImportSegmentsResponse
+    | { ok: boolean }
     | RefreshSegmentsResponse
     | PageLogsResponse
     | PortVideo;

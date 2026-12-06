@@ -92,7 +92,7 @@ export default {
   if(request.method==='GET'&&/^\/api\/portVideo\/[a-f0-9]{4}$/.test(path)){
     const rows=await db.prepare('SELECT bvID,cid,ytbID,UUID,0 AS votes,0 AS locked FROM port_links WHERE prefix=? UNION ALL SELECT bv,cid,yt,uuid,0,0 FROM page_ports WHERE prefix=? LIMIT 256').bind(path.slice(-4),path.slice(-4)).all();return out(rows.results);
   }
-  if(request.method!=='POST'||!['/api/publicNickname','/api/portVideo','/api/skipSegments','/api/voteOnSponsorTime','/api/contributionStats','/api/viewedVideoSponsorTime'].includes(path))return failure(405,'unsupported_operation');
+  if(request.method!=='POST'||!['/api/publicNickname','/api/updatePortedSegments','/api/portVideo','/api/skipSegments','/api/voteOnSponsorTime','/api/contributionStats','/api/viewedVideoSponsorTime'].includes(path))return failure(405,'unsupported_operation');
   let p;
   try{p=await readJSON(request);}catch{return failure(400,'invalid_body');}
   if(path==='/api/viewedVideoSponsorTime'){
@@ -118,17 +118,27 @@ export default {
    else await db.prepare('DELETE FROM public_nicknames WHERE actor=?').bind(actor).run();
    return out({nickname});
   }
-  if(path==='/api/portVideo'){
-   const {bvID,cid,ytbID,biliDuration}=p;
+  const refresh=path==='/api/updatePortedSegments';
+  if(refresh||path==='/api/portVideo'){
+   const {bvID,cid,biliDuration}=p;
+   if(!validVideo(bvID,cid))return failure(400,'invalid_video');
+   const binding=refresh && typeof p.UUID==='string' ? await db.prepare('SELECT yt,duration,spans FROM page_ports WHERE bv=? AND cid=? AND uuid=?').bind(bvID,cid,p.UUID).first() : null;
+   if(refresh&&!binding)return failure(404,'binding_not_found');
+   const ytbID=refresh?binding.yt:p.ytbID;
    if(!validVideo(bvID,cid)||typeof ytbID!=='string'||!/^[-a-zA-Z0-9_]{11}$/.test(ytbID)||!num(biliDuration)||!biliDuration)return failure(400,'invalid_binding');
+   if(p.pageSource!==ytbID || (refresh && Math.abs(binding.duration-biliDuration)>=2))return failure(422,'source_or_duration_mismatch');
    if(!await takeBudget(db,actor))return failure(429,'daily_capacity');
    try{
     const json=async u=>{const r=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error(new URL(u).hostname+':'+r.status);return r.json()};
-    if(p.pageSource!==ytbID)return failure(422,'简介中没有唯一匹配的 YouTube 原视频链接');
     const segments=await json('https://sponsor.ajay.app/api/skipSegments?videoID='+ytbID);
     const dur=biliDuration;
     const usable=Array.isArray(segments)?segments.filter(x=>x.category==='sponsor'&&x.actionType==='skip'&&validMark(x.segment?.[0],x.segment?.[1],'sponsor','skip')&&x.segment[1]<=dur&&Math.max(x.videoDuration,biliDuration,dur)-Math.min(x.videoDuration,biliDuration,dur)<2):[];
-    if(!usable.length||usable.length>20)return failure(422,'no_matching_segments');
+    if(!Array.isArray(segments)||!usable.length||usable.length>20)return failure(422,'no_matching_segments');
+    if(refresh){
+      const spans=JSON.stringify(usable.map(x=>[x.segment[0],x.segment[1],x.videoDuration]));
+      const result=await db.prepare('UPDATE page_ports SET spans=? WHERE bv=? AND cid=? AND uuid=? AND spans=?').bind(spans,bvID,cid,p.UUID,binding.spans).run();
+      return result.meta.changes?out({ok:true}):failure(409,'binding_changed');
+    }
     const UUID=crypto.randomUUID(),prefix=(await digest(bvID)).slice(0,4);
     const result=await db.prepare("INSERT INTO page_ports(bv,cid,yt,uuid,actor,prefix,duration,spans) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(bv,cid,yt) DO NOTHING RETURNING uuid").bind(bvID,cid,ytbID,UUID,actor,prefix,dur,JSON.stringify(usable.map(x=>[x.segment[0],x.segment[1],x.videoDuration]))).first();
     if(!result)return failure(409,'已绑定相同来源，不重复计数');

@@ -232,8 +232,9 @@ export function handleContentMessage(
             void app.commands.execute("port/voteVideo", { UUID: request.UUID, vote: request.vote });
             break;
         case "updatePortedSegments":
-            void app.commands.execute("port/updateSegments", { UUID: request.UUID });
-            break;
+            Promise.resolve(app.commands.execute("port/updateSegments", { UUID: request.UUID }))
+                .then(response => sendResponse({ ok: response.ok }), () => sendResponse({ ok: false }));
+            return true;
     }
 
     sendResponse({});

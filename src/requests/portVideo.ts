@@ -59,7 +59,7 @@ export async function postPortVideoVote(UUID: string, bvID: NewVideoID, voteType
     }
 }
 
-export async function updatePortedSegments(videoID: NewVideoID, UUID: string): Promise<FetchResponse> {
+export async function updatePortedSegments(videoID: NewVideoID, UUID: string, biliDuration: number): Promise<FetchResponse> {
     const { bvId, cid } = parseBvidAndCidFromVideoId(videoID);
-    return asyncRequestToServer("POST", "/api/updatePortedSegments", { videoID: bvId, UUID: UUID, cid: cid });
+    return asyncRequestToServer("POST", "/api/updatePortedSegments", { videoID: bvId, UUID, cid, biliDuration, pageSource: pagePortSource() });
 }

@@ -84,10 +84,12 @@ export class PortVideoSection extends React.Component<PortVideoProps, PortVideoS
     }
 
     private async updatePortedSegments(): Promise<void> {
-        await this.props.sendTabMessageAsync({
+        const result = await this.props.sendTabMessageAsync({
             message: "updatePortedSegments",
             UUID: this.state.portVideo.UUID,
-        });
+        }) as { ok: boolean };
+        if (result?.ok) this.props.messageApi.success(uiMessage("refreshSuccess"));
+        else this.props.messageApi.error(uiMessage("refreshFailed"));
     }
 
     render() {
@@ -120,13 +122,13 @@ export class PortVideoSection extends React.Component<PortVideoProps, PortVideoS
                                     src={chrome.runtime.getURL("icons/thumbs_down.svg")}
                                     onClick={() => this.vote(0)}
                                 ></img>
-                                <div
+                                <button type="button"
                                     className="voteButton"
                                     title={uiMessage("refreshPortedSegments")}
                                     onClick={() => this.updatePortedSegments()}
                                 >
                                     <RefreshIcon style={{ height: 19, width: 19 }} />
-                                </div>
+                                </button>
                             </>
                         ) : (
                             <>

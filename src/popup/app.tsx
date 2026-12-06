@@ -208,6 +208,10 @@ function app() {
                 currentWindow: true,
             },
             (tabs) => {
+                if (tabs[0]?.id == null) {
+                    callback?.();
+                    return;
+                }
                 messageHandler.sendMessage(tabs[0].id, data, callback);
             }
         );

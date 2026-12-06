@@ -702,3 +702,26 @@ select {
 	cursor: pointer;
 }
 .sbContributionHint .sbContributionDismiss:hover { text-decoration: underline; }
+
+#mainControls {
+	border-width: 1px;
+	border-radius: 12px;
+	padding: 12px 14px;
+	background: color-mix(in srgb, var(--sb-main-bg-color) 78%, var(--sb-grey-bg-color));
+}
+#mainControls .sbMediumButton {
+	border-radius: 8px;
+	background-color: #086a89;
+	color: white;
+	line-height: 1.35;
+}
+#mainControls .sbMediumButton:hover { background-color: #075570; }
+.sbControlsMenu-item { border-radius: 8px; }
+#sbFooter { row-gap: 6px; }
+#sponsorblockPopup :is(button, a):focus-visible {
+	outline: 2px solid var(--sb-red-bg-color);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.sbControlsMenu-item, #mainControls .sbMediumButton { transition: background-color 120ms ease; }
+}

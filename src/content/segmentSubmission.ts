@@ -433,6 +433,7 @@ export async function updatePortVideoElements(newPortVideo: PortVideo): Promise<
 
 export async function getPortVideo(videoId: NewVideoID, bypassCache = false): Promise<void> {
     const newPortVideo = await getPortVideoByHash(videoId, { bypassCache });
+    if (videoId !== getVideoID()) return;
     if(newPortVideo?.UUID && getVideoID()===videoId){
         void waitFor(()=>getVideoID()!==videoId || (pagePortSource()===newPortVideo.ytbID && Number.isFinite(getVideo()?.duration) && getVideo().duration>0),20000,150)
           .then(()=>{if(getVideoID()===videoId)void sponsorsLookup(true,true,true);}).catch(()=>{});
@@ -457,9 +458,10 @@ export async function portVideoVote(UUID: string, voteType: number): Promise<voi
 }
 
 export async function updateSegments(UUID: string): Promise<FetchResponse> {
-    const response = await updatePortedSegments(getVideoID(), UUID);
-    if (response.ok) {
-        sponsorsLookup(true, true, true);
+    const videoID = getVideoID();
+    const response = await updatePortedSegments(videoID, UUID, getVideo()?.duration);
+    if (response.ok && videoID === getVideoID()) {
+        await sponsorsLookup(true, true, true);
     }
     return response;
 }

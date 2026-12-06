@@ -76,8 +76,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, callback) {
                     currentWindow: true,
                 },
                 (tabs) => {
+                    if (tabs[0]?.id == null) {
+                        callback(undefined);
+                        return;
+                    }
                     chrome.tabs.sendMessage(tabs[0].id, request.data, (response) => {
-                        callback(response);
+                        callback(chrome.runtime.lastError ? undefined : response);
                     });
                 }
             );

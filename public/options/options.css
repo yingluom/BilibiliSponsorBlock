@@ -1297,3 +1297,47 @@ svg {
 }
 
 .community-language{display:flex;align-items:center;justify-content:center;gap:.5rem 1rem;flex-wrap:wrap;margin:.75rem 1rem;text-align:center}.community-language select{color:inherit;background:transparent;font:inherit;border:1px solid currentColor;border-radius:.35rem;padding:.25rem}.community-language option{color:CanvasText;background:Canvas}.community-language small{flex-basis:100%;opacity:.82}
+
+/* Keep the navigation and group headings distinct in both themes. */
+:root {
+	--background: #192129;
+	--menu-background: #222d37;
+	--tab-color: #2c3944;
+	--title: #f2f6fa;
+	--border-color: #43515d;
+}
+[data-theme="light"] {
+	--background: #f5f8fa;
+	--menu-background: #fff;
+	--tab-color: #edf3f6;
+	--title: #182e3a;
+	--border-color: #d3dfe5;
+}
+#menubar { border: 1px solid var(--border-color); }
+.tab-heading {
+	border: 0;
+	font-family: inherit;
+	font-weight: 500;
+	border-radius: 9px;
+}
+.tab-heading.selected { background-color: #086a89; color: white; font-weight: 700; }
+#options-container :focus-visible { outline: 2px solid var(--server-node-active); outline-offset: 2px; }
+.option-group > div.section {
+	border: 1px solid var(--border-color);
+	border-image: none;
+	border-radius: 12px;
+	padding: 0 clamp(12px, 2vw, 24px);
+	background: var(--menu-background);
+}
+.option-group > div.section > h3 {
+	margin: 0;
+	padding: 16px 0 4px;
+	background: transparent;
+}
+.option-group > div.section + div.section { margin-top: 20px; }
+@media (max-width: 640px) {
+	#options { padding: 0 12px; }
+	#options > div { width: 100%; max-width: 100%; }
+	#navigation { gap: 4px; }
+	.tab-heading { font-size: 14px; }
+}
