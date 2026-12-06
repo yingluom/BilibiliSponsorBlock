@@ -10,6 +10,10 @@ Bilibili の動画で、コミュニティが登録したスポンサー区間�
 
 [コミュニティ統計](https://yingluom.github.io/ja/c/)では累計、7日・14日の推移、区間の分類を確認できます。
 
+## 操作例
+
+[操作動画を見る (MP4)](https://yingluom.github.io/demo.mp4) · [プレーヤーのポップアップと区間一覧](docs/media/popup.png) · [設定画面とカテゴリ別ルール](docs/media/settings.png)
+
 ## インストールと更新
 
 1. **`Chrome-community-stats.zip`** をダウンロードし、残しておけるフォルダに解凍します。GitHub が自動生成する `Source code` ではありません。

@@ -10,6 +10,10 @@
 
 查看[社群數據](https://yingluom.github.io/zh-TW/c/)中的累計、7／14 天趨勢與分類分布。
 
+## 實際操作
+
+[觀看操作錄影 (MP4)](https://yingluom.github.io/demo.mp4) · [播放器彈窗與標註區間](docs/media/popup.png) · [設定頁與分類規則](docs/media/settings.png)
+
 ## 安裝與更新
 
 1. 下載 **`Chrome-community-stats.zip`**，解壓縮到固定的資料夾。不要選 GitHub 自動產生的 `Source code`。

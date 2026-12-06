@@ -10,6 +10,10 @@ Open the in-player popup for new stable release notices, or check manually in Se
 
 See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day trends, and the segment category breakdown.
 
+## See it in use
+
+[Watch the screen recording (MP4)](https://yingluom.github.io/demo.mp4) · [Player popup and segment times](docs/media/popup.png) · [Settings and category rules](docs/media/settings.png)
+
 ## Install and update
 
 1. Download **`Chrome-community-stats.zip`** and extract it to a permanent folder. Do not download GitHub's automatically generated `Source code` archive.
