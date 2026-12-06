@@ -18,7 +18,7 @@ jobs:
           node-version: '20'
       - run: npm ci
       - name: Copy configuration
-        run: cp config.json.example config.json
+        run: test -f config.json || cp config.json.example config.json
 
       - name: Validate OTA configuration
         run: npx ts-node scripts/validate-ota.ts

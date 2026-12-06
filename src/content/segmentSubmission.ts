@@ -55,7 +55,6 @@ import { contentState, syncContentStateStore } from "./state";
 const utils = new Utils();
 
 let lookupWaiting = false;
-let portReadinessVideo: string | undefined;
 
 let loadedPreloadedSegment = false;
 function getUIState() {
