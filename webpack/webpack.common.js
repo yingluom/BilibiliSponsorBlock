@@ -28,6 +28,7 @@ const edgeLanguages = [
 
 
 module.exports = env => {
+    const firefox = env.browser.toLowerCase() === 'firefox';
     const documentScriptBuild = webpack({
         entry: {
             document: path.join(__dirname, srcDir + 'document/document.ts')
@@ -92,6 +93,7 @@ module.exports = env => {
     }
 
     return {
+        ...(firefox && { node: { global: false } }),
         entry: {
             contributions: path.join(__dirname, srcDir + "contributions/index.tsx"),
             popup: path.join(__dirname, srcDir + 'popup/popupRender.tsx'),
@@ -129,9 +131,11 @@ module.exports = env => {
         },
         resolve: {
             extensions: ['.ts', '.tsx', '.js'],
-            symlinks: false
+            symlinks: false,
+            ...(firefox && { alias: { 'resize-observer-polyfill$': path.join(__dirname, 'nativeResizeObserver.js') } })
         },
         plugins: [
+            ...(firefox ? [new webpack.DefinePlugin({ global: 'globalThis' })] : []),
             // Prehook to start building document script before normal build
             new DocumentScriptCompiler(),
             // fork TS checker

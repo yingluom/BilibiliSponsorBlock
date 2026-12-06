@@ -1,4 +1,6 @@
 {
+    "firefoxEnableCommunity": {"message": "Enable community contributions"},
+    "firefoxCommunityPrivacy": {"message": "Allow a random contributor token to be sent to the selected server when you vote, submit segments or view your contributions."},
     "communityUpdateCheck": { "message": "Check for updates" },
     "communityUpdateChecking": { "message": "Checking GitHub…" },
     "communityUpdateAvailable": { "message": "Available: $release$", "placeholders": { "release": { "content": "$1" } } },

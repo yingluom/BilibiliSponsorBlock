@@ -3,7 +3,8 @@ import Config from "../config";
 import { getEffectiveServers } from "../config/serverPreferences";
 import { SERVER_ROUTER_STORAGE_KEY } from "../config/serverConfig";
 import { readResponseText } from "./readResponseText";
-import { objectToURI } from "../utils/";
+import { isFirefox, objectToURI } from "../utils/";
+import { hasFirefoxDataPermission } from "../utils/firefoxDataPermissions";
 import { ServerRouter } from "./serverRouter";
 import type { ServerRouterState } from "./serverRouter";
 import type { RequestClientOptions } from "./type/requestType";
@@ -136,8 +137,15 @@ async function forwardCommunityRequest(base: string, type: string, endpoint: str
     const port = type === "POST" && route === "/api/portVideo";
     const hit = route === "/api/viewedVideoSponsorTime";
     if (!nickname && !lookup && !port && !personal && !board && !(type === "POST" && (hit || route === "/api/skipSegments" || route === "/api/voteOnSponsorTime"))) return deny;
+    const needsToken = !board && !hit && !lookup;
+    if (needsToken && !await hasFirefoxDataPermission("authenticationInfo")) {
+        return { status: 403, ok: false, responseText: "" };
+    }
+    if (nickname && payload.operation === "publish" && !await hasFirefoxDataPermission("personallyIdentifyingInfo")) {
+        return { status: 403, ok: false, responseText: "" };
+    }
     try {
-        const token = board || hit || lookup ? undefined : await getCommunityToken(base);
+        const token = needsToken ? await getCommunityToken(base) : undefined;
         let body: Record<string, unknown> | undefined;
         if (personal) body = {token, year: payload.year, ...(payload.fields === "calendar" ? {fields:"calendar"} : {})};
         else if (nickname) body = {token,operation:payload.operation,...(payload.operation==="publish"?{nickname:payload.nickname}:{})};
@@ -172,7 +180,16 @@ export async function callAPI(
     headers: Record<string, string> = {},
     clientOptions: RequestClientOptions = {}
 ): Promise<FetchResponse> {
+    const isSkipReport = endpoint.split("?")[0] === "/api/viewedVideoSponsorTime";
+    if (isSkipReport && !await hasFirefoxDataPermission("technicalAndInteraction")) {
+        return { status: 403, ok: false, responseText: "" };
+    }
     const bridge = await getReadOnlyServerAddress();
+    if (!bridge && isFirefox() && !isSkipReport &&
+        (type !== "GET" || Object.prototype.hasOwnProperty.call(extraRequestData, "userID") || new URLSearchParams(endpoint.split("?")[1]).has("userID")) &&
+        !await hasFirefoxDataPermission("authenticationInfo")) {
+        return { status: 403, ok: false, responseText: "" };
+    }
     if (bridge) return forwardCommunityRequest(bridge, type, endpoint, extraRequestData);
     if (skipServerCache) {
         headers = { ...headers };

@@ -30,7 +30,7 @@ import WhitelistManager from "./render/WhitelistManager";
 import { asyncRequestToServer } from "./requests/requests";
 import type { ServerAddressCheckResult, ServerRouterStatus } from "./requests/serverRouter";
 import { CacheStats } from "./types";
-import { waitFor } from "./utils/";
+import { isFirefox, waitFor } from "./utils/";
 import { getHash } from "./utils/hash";
 import { localizeHtmlPage } from "./utils/setup";
 import { applyFadeOut, clamp01 } from "./utils/soundFade";
@@ -38,6 +38,7 @@ import { applyFadeOut, clamp01 } from "./utils/soundFade";
 import { refreshNoticeAppearance, setupNoticeAppearance } from "./options/noticeAppearance";
 import { mountRulesPage } from "./options/rules/RulesPage";
 import { setupGitHubUpdate } from "./options/githubUpdate";
+import { hasFirefoxDataPermission, requestFirefoxDataPermission } from "./utils/firefoxDataPermissions";
 
 let embed = false;
 
@@ -58,7 +59,26 @@ async function init() {
 
     const language = await initUiLocale();
     localizeHtmlPage();
-    setupGitHubUpdate();
+    if (isFirefox()) {
+        document.getElementById("communityGitHubUpdate").style.display = "none";
+        const consent = document.getElementById("firefoxCommunityConsent");
+        const button = document.querySelector<HTMLButtonElement>("#firefoxEnableCommunity");
+        const refreshConsent = async () => { consent.hidden = await hasFirefoxDataPermission("authenticationInfo"); };
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                await requestFirefoxDataPermission("authenticationInfo");
+                await refreshConsent();
+            } finally {
+                button.disabled = false;
+            }
+        });
+        chrome.permissions.onAdded.addListener(refreshConsent);
+        chrome.permissions.onRemoved.addListener(refreshConsent);
+        await refreshConsent();
+    } else {
+        setupGitHubUpdate();
+    }
     const select = document.querySelector<HTMLSelectElement>("#communityUiLanguage");
     select.value = language;
     select.addEventListener("change", async () => {

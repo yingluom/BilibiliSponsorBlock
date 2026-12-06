@@ -1,6 +1,7 @@
 import * as React from "react";
 import { asyncRequestToServer } from "../requests/requests";
 import { uiMessage } from "../utils/uiLocale";
+import { requestFirefoxDataPermission } from "../utils/firefoxDataPermissions";
 
 export default function PublicNickname({ onUpdated }:{onUpdated:()=>void}) {
     const [value,setValue]=React.useState("");
@@ -21,6 +22,7 @@ export default function PublicNickname({ onUpdated }:{onUpdated:()=>void}) {
     const update=async(remove:boolean)=>{
         setBusy(true);setError(false);
         try {
+            if (!remove && !await requestFirefoxDataPermission("personallyIdentifyingInfo")) return;
             const result=await asyncRequestToServer("POST","/api/publicNickname",
                 remove ? {operation:"remove"} : {operation:"publish",nickname:value.trim()});
             if(!result.ok)throw Error("nickname");
