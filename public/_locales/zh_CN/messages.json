@@ -1,4 +1,11 @@
 {
+    "segmentRateLimited": { "message": "请求太频繁，请稍后再试。" },
+    "segmentServiceUnavailable": { "message": "标注服务暂时不可用，视频可继续播放。" },
+    "publicNickname": { "message": "排行榜公开昵称" },
+    "publishNickname": { "message": "公开昵称" },
+    "withdrawNickname": { "message": "恢复匿名代号" },
+    "nicknameNotice": { "message": "昵称将公开。请勿填写真实姓名、电话或其他个人信息。" },
+    "nicknameFailed": { "message": "昵称暂时无法更新，请稍后重试。" },
     "upstreamCredit": { "message": "原版项目" },
     "communityMaintainedBy": { "message": "社区维护版" },
     "languageHelp": { "message": "切换后请重新打开弹窗，并刷新已打开的 B 站标签页。部分页面仍保留原有语言。" },

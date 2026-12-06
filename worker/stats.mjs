@@ -1,3 +1,4 @@
+import {publicNames,rankingName} from './nicknames.mjs';
 const date=t=>new Date(t).toISOString().slice(0,10);
 export const day=()=>date(Date.now()+28800000);
 const label=id=>"贡献者 "+id.slice(0,8);
@@ -13,7 +14,8 @@ export async function stats(db,actor,year,calendar,person){
  q("SELECT id,n skips,ms savedMs FROM hits WHERE day=? ORDER BY n DESC,id LIMIT 10",today),
  q("SELECT coalesce(sum(n),0) skips,coalesce(sum(ms),0) savedMs FROM hits WHERE day=?",today),
  q("SELECT count(DISTINCT actor) contributors FROM credits WHERE day=?",today)]);
- const users=rows=>rows.map(({actor,...v})=>({publicUserID:actor,userName:label(actor),...v}));
+ const names=await publicNames(db,[...new Set([...top,...save].map(row=>row.actor))]);
+ const users=rows=>rows.map(({actor,...v})=>({publicUserID:actor,userName:rankingName(actor,names),...v}));
  return {...base,totals:{...total,...people},topSaved:users(save),topSubmissions:users(top),topSegments:segments.map(segment)};
  }
  const submissions=await q("SELECT day date,count(*) count FROM credits WHERE actor=? AND day BETWEEN ? AND ? GROUP BY day",actor,year+"-01-01",year+"-12-31");

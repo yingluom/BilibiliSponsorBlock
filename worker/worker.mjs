@@ -1,3 +1,4 @@
+import { normalizeNickname } from './nicknames.mjs';
 import {leaderboard} from './rank.mjs';
 import home from './site.mjs';
 import {stats,day} from './stats.mjs';
@@ -91,7 +92,7 @@ export default {
   if(request.method==='GET'&&/^\/api\/portVideo\/[a-f0-9]{4}$/.test(path)){
     const rows=await db.prepare('SELECT bvID,cid,ytbID,UUID,0 AS votes,0 AS locked FROM port_links WHERE prefix=? UNION ALL SELECT bv,cid,yt,uuid,0,0 FROM page_ports WHERE prefix=? LIMIT 256').bind(path.slice(-4),path.slice(-4)).all();return out(rows.results);
   }
-  if(request.method!=='POST'||!['/api/portVideo','/api/skipSegments','/api/voteOnSponsorTime','/api/contributionStats','/api/viewedVideoSponsorTime'].includes(path))return failure(405,'unsupported_operation');
+  if(request.method!=='POST'||!['/api/publicNickname','/api/portVideo','/api/skipSegments','/api/voteOnSponsorTime','/api/contributionStats','/api/viewedVideoSponsorTime'].includes(path))return failure(405,'unsupported_operation');
   let p;
   try{p=await readJSON(request);}catch{return failure(400,'invalid_body');}
   if(path==='/api/viewedVideoSponsorTime'){
@@ -103,6 +104,20 @@ export default {
   }
   if(!p||typeof p!=='object'||typeof p.token!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(p.token))return failure(400,'invalid_install_token');
   const actor=await digest('community-pilot-v1:'+p.token);
+  if(path==='/api/publicNickname'){
+   if(p.operation==='get'){
+    const row=await db.prepare('SELECT nickname FROM public_nicknames WHERE actor=?').bind(actor).first();
+    return out({nickname:row?.nickname??null});
+   }
+   if(p.operation!=='publish'&&p.operation!=='remove')return failure(400,'invalid_operation');
+   const nickname=p.operation==='publish'?normalizeNickname(p.nickname):null;
+   if(p.operation==='publish'&&!nickname)return failure(400,'invalid_nickname');
+   // Withdrawal remains available when the community write limiter is full.
+   if(nickname&&!await takeBudget(db,actor))return failure(429,'daily_capacity');
+   if(nickname)await db.prepare('INSERT INTO public_nicknames VALUES (?,?) ON CONFLICT(actor) DO UPDATE SET nickname=excluded.nickname').bind(actor,nickname).run();
+   else await db.prepare('DELETE FROM public_nicknames WHERE actor=?').bind(actor).run();
+   return out({nickname});
+  }
   if(path==='/api/portVideo'){
    const {bvID,cid,ytbID,biliDuration}=p;
    if(!validVideo(bvID,cid)||typeof ytbID!=='string'||!/^[-a-zA-Z0-9_]{11}$/.test(ytbID)||!num(biliDuration)||!biliDuration)return failure(400,'invalid_binding');

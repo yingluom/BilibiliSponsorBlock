@@ -57,7 +57,8 @@ test("contribution discovery dot supports hover, keyboard and permanent dismissa
     await expect(entry).toBeVisible();
 });
 
-test("options and contributions link to each other in the same tab", async ({ extensionPage: page, extensionId }) => {
+test("options and contributions link to each other in the same tab", async ({ extensionPage: page, extensionId, extensionServiceWorker }) => {
+    await extensionServiceWorker.evaluate(()=>chrome.storage.local.set({communityUiLanguage:"zh-CN"}));
     const base = `chrome-extension://${extensionId}`;
     await page.setViewportSize({ width: 390, height: 760 });
     await page.goto(`${base}/options/options.html`);
@@ -68,7 +69,7 @@ test("options and contributions link to each other in the same tab", async ({ ex
     const nav = page.getByRole("navigation", { name: "页面导航" });
     const website = nav.getByRole("link", { name: "官网" });
     await expect(website).toBeInViewport();
-    await expect(website).toHaveAttribute("href", "https://bsbsb.top/");
+    await expect(website).toHaveAttribute("href", "https://bsb.young-heart-7bbd.workers.dev/");
     await expect(website).toHaveAttribute("target", "_blank");
     await nav.getByRole("link", { name: "设置" }).click();
     await expect(page).toHaveURL(`${base}/options/options.html`);

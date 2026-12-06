@@ -1,4 +1,11 @@
 {
+    "segmentRateLimited": { "message": "Too many requests. Please try again shortly." },
+    "segmentServiceUnavailable": { "message": "The segment service is temporarily unavailable. Playback can continue." },
+    "publicNickname": { "message": "Public leaderboard nickname" },
+    "publishNickname": { "message": "Publish nickname" },
+    "withdrawNickname": { "message": "Return to an anonymous alias" },
+    "nicknameNotice": { "message": "This nickname will appear on the public leaderboard. Never use personal information." },
+    "nicknameFailed": { "message": "Could not update the nickname. Try again later." },
     "upstreamCredit": { "message": "Original project" },
     "communityMaintainedBy": { "message": "Community fork" },
     "languageHelp": { "message": "Reopen the popup and refresh Bilibili tabs after switching. Some screens still use their original language." },

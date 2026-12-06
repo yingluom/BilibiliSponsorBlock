@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS public_nicknames (
+  actor TEXT PRIMARY KEY NOT NULL,
+  nickname TEXT NOT NULL
+) WITHOUT ROWID;

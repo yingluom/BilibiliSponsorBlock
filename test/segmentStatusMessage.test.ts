@@ -1,0 +1,2 @@
+import { segmentStatusMessage } from "../src/popup/VideoInfo/segmentStatusMessage";
+test.each([[true,200,"sponsorFound"],[false,200,"sponsor404"],[false,404,"sponsor404"],[false,429,"segmentRateLimited"],[true,429,"segmentRateLimited"],[false,503,"segmentServiceUnavailable"],[true,502,"segmentServiceUnavailable"],[false,-1,"segmentServiceUnavailable"],[false,0,"segmentsStillLoading"]] as const)("classifies found=%s and status=%s", (found,status,key)=>expect(segmentStatusMessage(found,status)).toBe(key));

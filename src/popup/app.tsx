@@ -1,3 +1,4 @@
+import { segmentStatusMessage } from "./VideoInfo/segmentStatusMessage";
 import { uiMessage } from "../utils/uiLocale";
 import { ConfigProvider, message, theme } from "antd";
 import * as React from "react";
@@ -118,19 +119,7 @@ function app() {
 
         displayDownloadedSponsorTimes(request.sponsorTimes ?? [], request.time);
         displayPortVideo(request.portVideo);
-        if (request.found) {
-            videoInfoRef.current.displayVideoWithMessage();
-        } else if (request.status == 404 || request.status == 200) {
-            videoInfoRef.current.displayVideoWithMessage(uiMessage("sponsor404"));
-        } else {
-            if (request.status) {
-                videoInfoRef.current.displayVideoWithMessage(
-                    uiMessage("connectionError") + request.status
-                );
-            } else {
-                videoInfoRef.current.displayVideoWithMessage(uiMessage("segmentsStillLoading"));
-            }
-        }
+        videoInfoRef.current.displayVideoWithMessage(uiMessage(segmentStatusMessage(request.found, request.status)));
 
         // update whitelist status
         const response = (await sendTabMessageAsync({

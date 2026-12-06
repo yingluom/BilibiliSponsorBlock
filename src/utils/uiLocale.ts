@@ -25,7 +25,7 @@ export async function initUiLocale(): Promise<UiLocale> {
 }
 
 export function getUiLanguage(): string {
-    return selected === "auto" ? chrome.i18n.getUILanguage() : selected;
+    return selected === "auto" ? (typeof chrome === "undefined" ? "zh-CN" : chrome.i18n?.getUILanguage?.() ?? "zh-CN") : selected;
 }
 
 export function formatUiMessage(entry: Entry, substitutions?: string | string[]): string {

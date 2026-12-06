@@ -1,3 +1,4 @@
+import { ct } from "./contributionLocale";
 export interface TopSegment {
     uuid: string;
     videoID: string;
@@ -67,9 +68,9 @@ export interface ContributionStats {
 }
 export const number = (value: number): string => value.toLocaleString("zh-CN");
 export function duration(ms: number): string {
-    if (ms < 60000) return `${Math.round(ms / 1000)} 秒`;
-    if (ms < 3600000) return `${Math.round(ms / 60000)} 分钟`;
-    return `${(ms / 3600000).toLocaleString("zh-CN", { maximumFractionDigits: 1 })} 小时`;
+    if (ms < 60000) return ct("{0} 秒",Math.round(ms / 1000));
+    if (ms < 3600000) return ct("{0} 分钟",Math.round(ms / 60000));
+    return ct("{0} 小时",(ms / 3600000).toLocaleString("zh-CN", { maximumFractionDigits: 1 }));
 }
 export function calendarDates(year: number): string[] {
     const days: string[] = [];
@@ -94,7 +95,7 @@ export function calendarRangeLabel(dates: string[]): string {
     const last = dates[dates.length - 1];
     if (!first || !last) return "";
     const year = first.slice(0, 4);
-    return first === `${year}-01-01` && last === `${year}-12-31` ? `${year}年` : `${first} 至 ${last}`;
+    return first === `${year}-01-01` && last === `${year}-12-31` ? ct("{0}年",year) : ct("{0} 至 {1}",first,last);
 }
 
 export const CONTRIBUTION_DISPLAY_DEFAULTS = { todaySubmissions: 1, todaySkips: 1, todaySavedMs: 1, recentVisible: 5 };

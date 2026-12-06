@@ -5,6 +5,7 @@ import { writeSyncStorage } from "./support/extensionStorage";
 import { openSubmissionNoticeWithImportedSegment, waitForBilibiliContentScript } from "./support/submissionNotice";
 test("@local-server community submit, vote, correct and show contributions",async({extensionPage:page,extensionId,extensionContext,extensionServiceWorker,sendContentMessage})=>{
  test.setTimeout(90000);
+ await extensionServiceWorker.evaluate(()=>chrome.storage.local.set({communityUiLanguage:"zh-CN"}));
  const endpoint="http://127.0.0.1:9891/community";
  const bvid="BV1"+randomUUID().replaceAll("-","").slice(0,9),cid="123456789098";
  const found=async()=>await (await fetch(endpoint+"/api/segments?bv="+bvid+"&cid="+cid)).json();
@@ -47,6 +48,19 @@ test("@local-server community submit, vote, correct and show contributions",asyn
  await statsPage.getByLabel("社区榜单",{exact:true}).selectOption("submissions");
  await expect(statsPage.getByRole("list",{name:"今日贡献榜"})).toContainText("1 个片段");
  console.log("original contribution screen: total=1 recent=matching BV; calendar today and 2025 OK; leaderboard visible; legacy ID absent");
+ const name="Community "+randomUUID().slice(0,6);
+ await statsPage.locator("#publicNickname").fill(name);
+ await statsPage.getByRole("button",{name:"公开昵称",exact:true}).click();
+ await expect(statsPage.getByRole("button",{name:"恢复匿名代号"})).toBeVisible();
+ await expect(statsPage.getByRole("list",{name:"今日贡献榜"})).toContainText(name);
+ const rankPage=await extensionContext.newPage();
+ await rankPage.goto("http://127.0.0.1:9891/stats?sort=submissions");
+ await expect(rankPage.locator("tbody")).toContainText(name);
+ await statsPage.getByRole("button",{name:"恢复匿名代号"}).click();
+ await expect(statsPage.getByRole("button",{name:"恢复匿名代号"})).toHaveCount(0);
+ await rankPage.reload();
+ await expect(rankPage.locator("tbody")).not.toContainText(name);
+ await rankPage.close();
  await statsPage.close();
  await page.reload();
  await waitForBilibiliContentScript(page,sendContentMessage);

@@ -12,6 +12,14 @@ test("changes extension language and keeps it across extension pages", async ({e
         await expect(select).toHaveValue(lang);
         expect(await extensionServiceWorker.evaluate(async()=> (await chrome.storage.local.get("communityUiLanguage")).communityUiLanguage)).toBe(lang);
     }
+    const dashboard=await extensionContext.newPage();
+    for(const [lang,label] of [["zh-CN","我的贡献"],["zh-TW","我的貢獻"],["en","My contributions"],["ja","自分の貢献"]]){
+        await select.selectOption(lang);
+        await expect(page.locator("html")).toHaveAttribute("lang",lang);
+        await dashboard.goto("chrome-extension://"+extensionId+"/contributions/index.html");
+        await expect(dashboard.getByRole("heading",{name:label,exact:true})).toBeVisible();
+    }
+    await dashboard.close();
     const popup=await extensionContext.newPage();
     await popup.goto("chrome-extension://"+extensionId+"/popup.html");
     await expect(popup).toHaveTitle("拡張機能");

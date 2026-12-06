@@ -68,14 +68,14 @@ jobs:
           npm install --prefix "$tmp" --no-save wrangler@4.171.0
           wrangler="$tmp/node_modules/.bin/wrangler"
           config=worker/wrangler.test.json
-          for schema in schema.sql community.sql stats.sql port.sql page-port.sql; do
+          for schema in schema.sql community.sql stats.sql port.sql page-port.sql nicknames.sql; do
             "$wrangler" d1 execute SEGMENTS --local --config "$config" --persist-to "$tmp/state" --file "worker/$schema"
           done
           "$wrangler" dev --local --config "$config" --persist-to "$tmp/state" --ip 127.0.0.1 --port 9891 > worker-test.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:9891/community/api/ready
-          npx playwright test e2e/community-write.local.spec.ts --workers=1
+          npx playwright test e2e/community-write.local.spec.ts e2e/community-status.local.spec.ts --workers=1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
