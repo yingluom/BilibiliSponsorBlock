@@ -1,20 +1,14 @@
 ---
-name: 新功能建议
-about: 提交您对插件的新功能或改进的建议
-title: "[Feature] "
-labels: "新功能 Feature"
-assignees: ''
-
+name: 功能建议 / Feature request
+about: Suggest a change to the community build
+title: ""
+labels: enhancement
 ---
 
-## 功能描述  
-简要描述您希望添加的新功能或改进：
+### 遇到了什么问题？ / What problem are you trying to solve?
 
-## 使用场景  
-请描述此功能的使用场景或带来的价值：
+### 希望如何改进？ / What would you like to change?
 
-## 您的建议  
-如果可以，请提供您对功能实现的详细建议或方案：
+### 有例子吗？ / Is there an example?
 
-## 其他信息  
-补充任何相关的上下文信息或参考资料：  
+可附操作步骤或脱敏截图。 / Steps or redacted screenshots are helpful.

@@ -43,4 +43,4 @@ Node.js 20 以上で `npm ci`、`npm run build:chrome` を実行すると `dist/
 
 [GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/license) · [SponsorBlock](https://sponsor.ajay.app/database)
 
-[issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues
+[issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose
