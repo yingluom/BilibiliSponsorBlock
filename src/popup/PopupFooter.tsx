@@ -36,15 +36,14 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                 <CommunityUpdateLink />
                 <button type="button" onClick={() => chrome.runtime.sendMessage({ message: "openHelp" })}>
                     {uiMessage("help")}
-                </a>
+                </button>
                 <a href="https://bsb.young-heart-7bbd.workers.dev/" target="_blank" rel="noopener noreferrer">
                     {uiMessage("website")}
                 </a>
                 <a href="https://bsb.young-heart-7bbd.workers.dev/s" target="_blank" rel="noopener noreferrer">
                     {uiMessage("viewLeaderboard")}
                 </a>
-                <br />
-                <a href="https://bsb.young-heart-7bbd.workers.dev/g" target="_blank" rel="noopener noreferrer">
+                                <a href="https://bsb.young-heart-7bbd.workers.dev/g" target="_blank" rel="noopener noreferrer">
                     {uiMessage("projectRepo")}
                 </a>
                 <a href="https://bsb.young-heart-7bbd.workers.dev/u" target="_blank" rel="noopener noreferrer">

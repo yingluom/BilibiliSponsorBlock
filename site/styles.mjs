@@ -12,7 +12,7 @@ nav .brand img{flex:none}
 main{padding:1.5rem 0 1rem}
 .hero{background:var(--hero);border:1px solid var(--line);border-radius:1.5rem;padding:clamp(1.25rem,5vw,3rem);margin:0 0 1.75rem}
 h1,h2,h3{line-height:1.24;overflow-wrap:anywhere}
-h1{font-size:clamp(2rem,5vw,3.6rem);max-width:24ch;letter-spacing:-.032em;margin:.35em 0}
+h1{text-wrap:balance;font-size:clamp(2rem,5vw,3.6rem);max-width:24ch;letter-spacing:-.032em;margin:.35em 0}
 h2{font-size:1.22rem;margin:0 0 .65rem}
 h3{font-size:1rem;margin:0 0 .35rem}
 p{margin:.45rem 0;color:var(--muted);overflow-wrap:anywhere}
