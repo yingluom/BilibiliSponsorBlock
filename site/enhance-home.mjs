@@ -1,0 +1,15 @@
+const copy={
+    "zh-CN":["跳到正文","收录片段","社区提交者","上报跳过","节省分钟","统计暂时无法读取。","安装指南","Firefox 桌面测试包","从发布页下载 Firefox ZIP，在 about:debugging 的「此 Firefox」中临时加载。关闭浏览器后需重新加载。","查看发布附件","其他平台与兼容性"],
+    "zh-TW":["跳至正文","收錄片段","社群提交者","回報跳過","節省分鐘","暫時無法讀取統計。","安裝指南","Firefox 桌面測試包","從版本頁下載 Firefox ZIP，在 about:debugging 的「此 Firefox」中暫時載入。關閉瀏覽器後需重新載入。","版本附件","其他平台與相容性"],
+    en:["Skip to content","Indexed segments","Submitters","Reported skips","Minutes saved","Statistics are temporarily unavailable.","Installation","Firefox desktop test build","Download the Firefox ZIP from the release. Load it temporarily under This Firefox in about:debugging. Closing Firefox removes the temporary extension.","Release downloads","Other platforms and compatibility"],
+    ja:["本文へ","収録区間","投稿者","報告されたスキップ","節約した分数","統計を読み込めません。","インストール","Firefox デスクトップ版のテスト","リリースから Firefox ZIP を取得し、about:debugging の「この Firefox」で一時的に読み込みます。ブラウザー終了後は再読み込みが必要です。","リリースの添付ファイル","その他の環境と互換性"],
+};
+export function enhanceHome(html,locale,statsPath,title){
+    const [skip,...rest]=copy[locale];
+    const [segments,authors,hits,minutes,error,install,firefox,instructions,releases,platforms]=rest;
+    const stats=`<section id="overview"><h2><a href="/${statsPath}/">${title}</a></h2><dl>${[segments,authors,hits,minutes].map(k=>'<div><dt>'+k+'</dt><dd>—</dd></div>').join('')}</dl><p role="status" hidden>${error}</p></section>`;
+    return html.replace("<nav ",`<a class="skip" href="#main">${skip}</a><nav `).replace("</nav>",`<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><select id="theme"></select></nav>`)
+      .replace("<main>",'<main id="main" tabindex="-1">').replace('<section id="install"',stats+'<section id="install"')
+      .replace(/(<section id="install"[^>]*>[\s\S]*?)(<\/section>)/,`$1<details><summary>${firefox}</summary><p>${instructions} <a href="/r">${releases}</a></p></details><a href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md">${platforms}</a>$2`)
+      + '<script type="module" src="/home-controls.js"></script>';
+}

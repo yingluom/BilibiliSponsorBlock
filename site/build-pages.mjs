@@ -1,3 +1,4 @@
+import {enhanceHome} from "./enhance-home.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { dashboard, labels as dashboardLabels } from "./dashboard.mjs";
@@ -17,9 +18,10 @@ for (const slug of ["","p",...Object.keys(pages)]) {
     const locale = slug || "zh-CN";
     const entry = dashboardLabels[locale];
     const statsPath = locale === "zh-CN" ? "c" : locale + "/c";
-    write(slug, entry ? html.replace("</nav>", '<a href="/'+statsPath+'/">'+entry[0]+'</a></nav>') : html);
+    write(slug, entry ? enhanceHome(html,locale,statsPath,entry[0]) : html);
     if (entry) write(statsPath, dashboard(locale));
 }
+fs.copyFileSync(new URL("./home-controls.js", import.meta.url), path.join(output,"home-controls.js"));
 fs.copyFileSync(new URL("./community-stats.js", import.meta.url), path.join(output,"community-stats.js"));
 fs.writeFileSync(path.join(output,"icon.png"),Buffer.from(await call("o").arrayBuffer()));
 const labels = {d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表"};
