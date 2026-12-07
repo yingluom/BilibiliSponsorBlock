@@ -2,6 +2,8 @@
     "moreTools": {"message": "More tools"},
     "firefoxEnableCommunity": {"message": "Enable community contributions"},
     "firefoxCommunityPrivacy": {"message": "Allow a random contributor token to be sent to the selected server when you vote, submit segments or view your contributions."},
+    "communityStoreLink": { "message": "Chrome Web Store" },
+    "communityStoreUpdates": { "message": "Chrome updates this extension automatically." },
     "communityUpdateCheck": { "message": "Check for updates" },
     "communityUpdateChecking": { "message": "Checking GitHub…" },
     "communityUpdateAvailable": { "message": "Available: $release$", "placeholders": { "release": { "content": "$1" } } },

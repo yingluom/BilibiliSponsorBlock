@@ -4,7 +4,7 @@
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
-**[Stable release](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [Try a video](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u)
+**[Add to Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [Stable release](https://yingluom.github.io/r) · [Chrome ZIP](https://yingluom.github.io/d) · [Try a video](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u)
 
 Open the in-player popup for new stable release notices, or check manually in Settings. Firefox ZIPs on GitHub are unsigned desktop test builds. See [compatibility](COMPATIBILITY.md) for other browsers.
 
@@ -18,11 +18,13 @@ See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day
 
 Install version 1.0.4 from the [Chrome Web Store](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) or use the Chrome ZIP linked above.
 
+### Install or update a ZIP manually
+
 1. Download **`Chrome-community-stats.zip`** and extract it to a permanent folder. Do not download GitHub's automatically generated `Source code` archive.
 2. Open `chrome://extensions`, turn on **Developer mode**, and click **Load unpacked**.
 3. Select the folder that directly contains `manifest.json`. Leave only one copy enabled. No server configuration is needed.
 
-**Updating:** Replace the files in that same folder, click **Reload** on the extension card, and refresh any open Bilibili tabs. Do not uninstall first unless you want to reset local settings. This community build is not listed on the Chrome Web Store.
+**Updating:** Replace the files in that same folder, click **Reload** on the extension card, and refresh any open Bilibili tabs. Do not uninstall first unless you want to reset local settings.
 
 ## Using the extension
 

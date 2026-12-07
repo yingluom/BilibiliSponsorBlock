@@ -2,6 +2,8 @@
     "moreTools": {"message": "更多工具"},
     "firefoxEnableCommunity": {"message": "启用社区贡献"},
     "firefoxCommunityPrivacy": {"message": "投票、提交标注或查看个人贡献时，允许向所选服务器发送随机生成的贡献者令牌。"},
+    "communityStoreLink": { "message": "Chrome 应用商店" },
+    "communityStoreUpdates": { "message": "此扩展由 Chrome 自动更新。" },
     "communityUpdateCheck": { "message": "检查更新" },
     "communityUpdateChecking": { "message": "正在检查 GitHub…" },
     "communityUpdateAvailable": { "message": "发现新版：$release$", "placeholders": { "release": { "content": "$1" } } },

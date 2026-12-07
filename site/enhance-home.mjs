@@ -9,10 +9,10 @@ export function enhanceHome(html,locale,statsPath,title){
     const [segments,authors,hits,minutes,error,install,firefox,instructions,releases,platforms]=rest;
     const stats=`<section id="overview"><h2><a href="/${statsPath}/">${title}</a></h2><dl>${[segments,authors,hits,minutes].map(k=>'<div><dt>'+k+'</dt><dd>—</dd></div>').join('')}</dl><p role="status" hidden>${error}</p></section>`;
     const choices={
-        "zh-CN":["推荐下载 Chrome 稳定版","下载 Firefox 桌面测试包","查看此平台的支持状态"],
-        "zh-TW":["推薦下載 Chrome 穩定版","下載 Firefox 桌面測試包","查看平台支援狀態"],
-        en:["Download Chrome stable","Download Firefox desktop test build","Check platform support"],
-        ja:["Chrome 安定版をダウンロード","Firefox デスクトップテスト版","対応環境を確認"],
+        "zh-CN":["添加至 Chrome","下载 Firefox 桌面测试包","查看此平台的支持状态"],
+        "zh-TW":["加到 Chrome","下載 Firefox 桌面測試包","查看平台支援狀態"],
+        en:["Add to Chrome","Download Firefox desktop test build","Check platform support"],
+        ja:["Chrome に追加","Firefox デスクトップテスト版","対応環境を確認"],
     }[locale];
     const picker=`<p><a id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-other="${choices[2]}" href="/r">${releases}</a></p>`;
     return html.replace("<nav ",`<a class="skip" href="#main">${skip}</a><nav `).replace("</nav>",`<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><select id="theme"></select></nav>`)

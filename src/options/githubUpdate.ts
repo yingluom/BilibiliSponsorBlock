@@ -3,6 +3,12 @@ import { version } from "../../manifest/manifest.json";
 
 export const communityReleaseTag = `community-${version}`;
 const repository = "yingluom/BilibiliSponsorBlock";
+const storeItemId = "jknlpoolafhfiiokeflifkdkdpngmbbe";
+function isChromeStoreInstall(): boolean {
+    return typeof chrome !== "undefined" && chrome.runtime?.id === storeItemId &&
+        chrome.runtime.getManifest().update_url === "https://clients2.google.com/service/update2/crx";
+}
+
 const assetName = "Chrome-community-stats.zip";
 export const latestReleaseApi = `https://api.github.com/repos/${repository}/releases/latest`;
 
@@ -54,6 +60,7 @@ type PopupUpdate = { tag: string; releaseUrl: string };
 type StoredUpdate = { checkedAt: number; version: string; tag?: string; retry?: boolean };
 
 export async function getPopupUpdate(): Promise<PopupUpdate | null> {
+    if (isChromeStoreInstall()) return null;
     let cached: StoredUpdate | undefined;
     try {
         const storage = await chrome.storage.local.get(updateCacheKey);
@@ -82,6 +89,17 @@ export function setupGitHubUpdate(): void {
     if (!button) return;
     const status = document.querySelector<HTMLElement>("#communityUpdateStatus");
     const download = document.querySelector<HTMLAnchorElement>("#communityUpdateDownload");
+
+    if (isChromeStoreInstall()) {
+        button.hidden = true;
+        download.href = "https://chromewebstore.google.com/detail/" + storeItemId;
+        download.textContent = uiMessage("communityStoreLink");
+        download.hidden = false;
+        status.textContent = uiMessage("communityStoreUpdates");
+        const help = button.parentElement?.querySelector("details");
+        if (help) help.hidden = true;
+        return;
+    }
 
     button.addEventListener("click", async () => {
         button.disabled = true;

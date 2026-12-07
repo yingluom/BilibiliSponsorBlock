@@ -4,7 +4,7 @@
 
 自动跳过 B 站视频里由观众标注的赞助、片头片尾和互动提醒。你可以按类别选自动跳过、手动跳过、静音或只看时间轴标记。遇到误跳，可以立即撤销。
 
-[下载稳定版][release] · [试播视频][demo] · [社区数据](https://yingluom.github.io/c/) · [服务状态][status] · [项目官网][site] · [反馈问题][issues]
+**[添加至 Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [下载稳定版][release] · [试播视频][demo] · [社区数据](https://yingluom.github.io/c/) · [服务状态][status] · [项目官网][site] · [反馈问题][issues]
 
 [观看实际操作录屏（MP4，约 10.4 MiB）](https://yingluom.github.io/demo.mp4) · [下载原始录屏](docs/media/demo.mp4)
 
@@ -14,11 +14,11 @@
 
 | 浏览器 | 安装包 | 使用方式 |
 | --- | --- | --- |
-| Chrome 桌面版 | [Chrome-community-stats.zip][chrome] | 解压到固定目录。在 `chrome://extensions` 开启开发者模式，加载直接包含 `manifest.json` 的目录。 |
+| Chrome 桌面版（手动安装） | [Chrome-community-stats.zip][chrome] | 解压到固定目录。在 `chrome://extensions` 开启开发者模式，加载直接包含 `manifest.json` 的目录。 |
 | Firefox 桌面版 | [Firefox 构建与源码][release] | GitHub 上是未签名的测试包。Firefox 140+ 可在 `about:debugging#/runtime/this-firefox` 临时加载；关闭浏览器后需要重新加载。 |
 | Edge、Safari、Firefox Android | [查看兼容状态](COMPATIBILITY.md) | 各平台的验收和商店状态以兼容表为准。 |
 
-Chrome 已安装用户可以用新版解压文件覆盖原目录，在原扩展卡片上点「重新加载」，然后刷新 B 站标签页。保留安装目录有助于延续现有扩展身份和设置。Windows 的「重新加载」读取本机文件。播放器弹窗会提示可用新版，也可在扩展设置中手动检查更新。
+商店版由 Chrome 自动更新。通过 ZIP 安装的用户可以用新版解压文件覆盖原目录，在原扩展卡片上点「重新加载」，然后刷新 B 站标签页。保留安装目录有助于延续现有扩展身份和设置。Windows 的「重新加载」读取本机文件。播放器弹窗会提示可用新版，也可在扩展设置中手动检查更新。
 
 **重载后还是旧版本？** 在扩展卡片的「详细信息」中核对加载路径，将新版文件覆盖到这个目录。重载后先看卡片版本，再刷新已打开的视频页。设置页左栏也会显示版本号。
 

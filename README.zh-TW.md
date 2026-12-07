@@ -4,7 +4,7 @@
 
 自動跳過 B 站影片中由社群標記的贊助片段。
 
-**[下載穩定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [試播](https://yingluom.github.io/v) · [服務狀態](https://yingluom.github.io/u)
+**[加到 Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [下載穩定版](https://yingluom.github.io/r) · [Chrome ZIP](https://yingluom.github.io/d) · [試播](https://yingluom.github.io/v) · [服務狀態](https://yingluom.github.io/u)
 
 播放頁的擴充功能彈窗會顯示可用更新，也可以在設定中手動檢查。GitHub 的 Firefox ZIP 是未簽名桌面測試包，其他平台請參閱[相容性](COMPATIBILITY.md)。
 
@@ -18,11 +18,13 @@
 
 可從 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) 安裝 1.0.4，或下載上方的 Chrome ZIP 手動安裝。
 
+### 手動安裝或更新 ZIP
+
 1. 下載 **`Chrome-community-stats.zip`**，解壓縮到固定的資料夾。不要選 GitHub 自動產生的 `Source code`。
 2. 開啟 `chrome://extensions`，啟用「開發人員模式」，按「載入未封裝項目」。
 3. 選取直接含有 `manifest.json` 的資料夾。若仍裝有舊版，只啟用一個版本。不必設定伺服器。
 
-**更新：** 用新版檔案替換原資料夾的內容，按擴充功能卡片上的「重新載入」，再重新整理 B 站分頁。除非要重設本機設定，否則不必先移除擴充功能。社群版目前未在 Chrome 線上應用程式商店上架。
+**更新：** 用新版檔案替換原資料夾的內容，按擴充功能卡片上的「重新載入」，再重新整理 B 站分頁。除非要重設本機設定，否則不必先移除擴充功能。
 
 ## 使用方式
 

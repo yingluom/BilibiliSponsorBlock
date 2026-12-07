@@ -69,6 +69,8 @@ export const uiOverrides: Record<string, Record<string, string>> = {
         moreTools: "その他のツール",
         segmentCachedRateLimited: "リクエスト制限中です。端末に保存された区間を表示しています。",
         segmentCachedUnavailable: "区間サービスを利用できないため、端末に保存された区間を表示しています。",
+        communityStoreLink: "Chrome ウェブストア",
+        communityStoreUpdates: "この拡張機能は Chrome が自動更新します。",
         communityUpdateCheck: "更新を確認",
         communityUpdateChecking: "GitHub を確認中…",
         communityUpdateAvailable: "新しい版：$1",

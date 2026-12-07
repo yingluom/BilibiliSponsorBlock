@@ -4,7 +4,7 @@
 
 Bilibili の動画で、コミュニティが登録したスポンサー区間を自動でスキップします。
 
-**[安定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [デモ動画](https://yingluom.github.io/v) · [サービス状況](https://yingluom.github.io/u)
+**[Chrome に追加](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [安定版](https://yingluom.github.io/r) · [Chrome ZIP](https://yingluom.github.io/d) · [デモ動画](https://yingluom.github.io/v) · [サービス状況](https://yingluom.github.io/u)
 
 プレーヤー内のポップアップで更新を確認でき、設定から手動でも確認できます。GitHub の Firefox ZIP は未署名のデスクトップ向けテストビルドです。[対応状況](COMPATIBILITY.md)もご覧ください。
 
@@ -18,11 +18,13 @@ Bilibili の動画で、コミュニティが登録したスポンサー区間�
 
 バージョン 1.0.4 は [Chrome ウェブストア](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) からインストールできます。手動でインストールする場合は上記の Chrome ZIP をご利用ください。
 
+### ZIP で手動インストール・更新
+
 1. **`Chrome-community-stats.zip`** をダウンロードし、残しておけるフォルダに解凍します。GitHub が自動生成する `Source code` ではありません。
 2. `chrome://extensions` を開き、「デベロッパー モード」をオンにして「パッケージ化されていない拡張機能を読み込む」を選びます。
 3. `manifest.json` が直接入っているフォルダを選びます。旧版が入っている場合は、どちらか一方だけ有効にしてください。サーバーの設定は不要です。
 
-**更新：** 同じフォルダ内のファイルを差し替え、拡張機能カードの再読み込みボタンを押して、Bilibili のタブを更新します。ローカル設定を初期化したい場合を除き、先に削除する必要はありません。Chrome ウェブストアでは配布していません。
+**更新：** 同じフォルダ内のファイルを差し替え、拡張機能カードの再読み込みボタンを押して、Bilibili のタブを更新します。ローカル設定を初期化したい場合を除き、先に削除する必要はありません。
 
 ## 使い方
 
