@@ -16,6 +16,8 @@ Bilibili の動画で、コミュニティが登録したスポンサー区間�
 
 ## インストールと更新
 
+ストア版は Chrome が自動更新します。ZIP 版は元のフォルダーに上書きして再読み込みしてください。
+
 バージョン 1.0.4 は [Chrome ウェブストア](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) からインストールできます。手動でインストールする場合は上記の Chrome ZIP をご利用ください。
 
 ### ZIP で手動インストール・更新

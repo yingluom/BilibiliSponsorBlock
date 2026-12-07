@@ -16,6 +16,8 @@
 
 ## 安裝與更新
 
+商店版由 Chrome 自動更新。手動安裝的 ZIP 版請覆蓋原資料夾，再重新載入擴充功能。
+
 可從 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) 安裝 1.0.4，或下載上方的 Chrome ZIP 手動安裝。
 
 ### 手動安裝或更新 ZIP

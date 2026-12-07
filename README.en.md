@@ -16,6 +16,8 @@ See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day
 
 ## Install and update
 
+Chrome updates store installations automatically. For a manual ZIP installation, replace the files in the original folder and reload the extension.
+
 Install version 1.0.4 from the [Chrome Web Store](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) or use the Chrome ZIP linked above.
 
 ### Install or update a ZIP manually

@@ -1361,3 +1361,19 @@ svg {
 	}
 	.sticky #menubar { margin: 0 8px; }
 }
+
+/* Wide layouts keep navigation in one column and long forms in a readable measure. */
+@media (min-width: 1201px) and (min-height: 766px) {
+    #menubar { flex: 0 0 254px; min-width: 0; gap: 14px; margin: 16px; padding: 16px; overflow-y: auto; }
+    #menubar #title { display: grid; grid-template-columns: 38px 1fr; align-items: center; column-gap: 10px; text-align: start; }
+    #menubar #title img { width: 38px; height: 38px; grid-row: span 2; }
+    #menubar #title .title-text { font-size: 17px; line-height: 1.3; font-weight: 650; }
+    #menubar #version { font-size: 12px; }
+    #navigation { gap: 4px; }
+    #navigation .tab-heading { width: 100%; height: auto; min-height: 38px; padding: 8px 14px; line-height: 1.35; text-align: start; font-size: 15px; background: transparent; color: var(--title); }
+    #navigation .tab-heading:hover { background: var(--tab-color); }
+    #navigation .tab-heading.selected { background: #086a89; color: white; }
+    #menubar .community-language { margin: 0; padding-top: 12px; border-top: 1px solid var(--border-color); }
+    #options { flex: 1; min-width: 0; padding: 32px clamp(20px,4vw,80px); }
+    #options > .option-group { width: 100%; max-width: 1080px; margin-inline: auto; }
+}
