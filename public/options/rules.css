@@ -562,22 +562,24 @@
 .rules-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 22px;
-    border-bottom: 1px solid var(--border-color);
+    gap: 4px;
+    padding: 5px;
+    border-radius: 12px;
+    background: var(--rules-control-background);
     margin: 16px 0;
 }
 
 .rules-tabs button {
     background: none;
     border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    padding: 9px 1px;
+    border-radius: 8px;
+    padding: 8px 12px;
     font-size: var(--rules-font-subheading);
 }
 
 .rules-tabs button[aria-selected=true] {
-    border-bottom-color: var(--server-node-active);
+    background: var(--menu-background);
+    box-shadow: inset 0 0 0 1px var(--border-color);
     color: var(--server-node-active);
 }
 
@@ -591,7 +593,7 @@
 
 @media (max-width: 1350px) {
     .rules-tabs {
-        gap: 16px;
+        gap: 4px;
     }
 }
 
@@ -618,6 +620,23 @@
     margin-top: 0;
 }
 
+
+.rule-page .category-help {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.category-help summary {
+    color: var(--rules-settings-accent);
+    width: fit-content;
+}
+.rule-page > [role="tabpanel"] {
+    margin-top: 12px;
+    padding: clamp(12px, 2vw, 24px);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--rules-surface-background);
+}
 
 /* === 4. Category tables === */
 

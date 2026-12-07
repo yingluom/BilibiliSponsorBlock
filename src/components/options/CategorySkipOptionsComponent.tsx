@@ -69,7 +69,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
                     </td>
 
                     <td className="categoryInlineDescription">
-                        <div>{this.renderDescription()}</div>
+                        <details className="category-help"><summary>{uiMessage("rules_categoryDescription")}</summary>{this.renderDescription()}</details>
                     </td>
 
                     <td id={this.props.category + "SkipOption"} className="skipOption">

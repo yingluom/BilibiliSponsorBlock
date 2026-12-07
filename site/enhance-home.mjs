@@ -15,8 +15,11 @@ export function enhanceHome(html,locale,statsPath,title){
         ja:["Chrome に追加","Firefox デスクトップテスト版","対応環境を確認"],
     }[locale];
     const picker=`<p><a id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-other="${choices[2]}" href="/r">${releases}</a></p>`;
+    const previewLabel={"zh-CN":"观看操作演示","zh-TW":"觀看操作示範",en:"Watch the extension in action",ja:"操作デモを見る"}[locale];
+    const preview='<details class="demo-preview"><summary>'+previewLabel+'</summary><video controls playsinline preload="none" src="/demo.mp4"></video></details>';
     return html.replace("<nav ",`<a class="skip" href="#main">${skip}</a><nav `).replace("</nav>",`<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><select id="theme"></select></nav>`)
       .replace("<main>",'<main id="main" tabindex="-1">').replace('<section id="install"',stats+'<section id="install"')
       .replace(/(<section id="install"[^>]*>[\s\S]*?)(<\/section>)/,`$1${picker}<details><summary>${firefox}</summary><p>${instructions} <a href="/r">${releases}</a></p></details><a href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md">${platforms}</a>$2`)
+      .replace(/(<section id="demo"[^>]*>[\s\S]*?)(<\/section>)/,(_,content,end)=>content+preview+end)
       + '<script type="module" src="/home-controls.js"></script>';
 }

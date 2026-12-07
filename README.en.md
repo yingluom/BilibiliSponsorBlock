@@ -30,6 +30,8 @@ Install version 1.0.4 from the [Chrome Web Store](https://chromewebstore.google.
 
 ## Using the extension
 
+In Settings, open Behavior → Segment settings to choose a playback action. Expand a category description when you need an example. On the community dashboard, switch between 7 and 14 days and open “View daily figures” for the underlying counts.
+
 | Feature | Where to find it |
 | --- | --- |
 | Automatic skipping | Play as usual. If a matching segment exists, the extension skips it; use the skip notice to undo it. |

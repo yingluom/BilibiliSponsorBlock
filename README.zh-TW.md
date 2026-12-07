@@ -12,6 +12,8 @@
 
 ## 實際操作
 
+在設定頁選擇「行為 → 片段設定」調整播放方式，需要時再展開類別說明。社群數據頁可切換最近 7 天或 14 天，展開每日明細即可查看數值。
+
 [觀看操作錄影 (MP4)](https://yingluom.github.io/demo.mp4) · [播放器彈窗與標註區間](docs/media/popup.png) · [設定頁與分類規則](docs/media/settings.png)
 
 ## 安裝與更新
