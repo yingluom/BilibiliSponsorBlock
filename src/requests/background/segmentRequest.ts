@@ -61,7 +61,14 @@ async function parseExactSegments(
             source: SponsorSourceType.Server,
         };
     }));
-    const valid = segments.filter((row): row is SponsorTime => row !== null);
+    const seen = new Set<string>();
+    const valid = segments.filter((row): row is SponsorTime => {
+        if (!row) return false;
+        const key = JSON.stringify([row.UUID, row.category, row.actionType, row.segment]);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
     return rows.length && !valid.length ? null : valid;
 }
 

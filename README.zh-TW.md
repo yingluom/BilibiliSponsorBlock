@@ -16,7 +16,7 @@
 
 ## 安裝與更新
 
-1.0.4 版已提交至 Chrome 線上應用程式商店，正在等候審查。目前可下載上方的 Chrome ZIP 安裝。
+可從 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) 安裝 1.0.4，或下載上方的 Chrome ZIP 手動安裝。
 
 1. 下載 **`Chrome-community-stats.zip`**，解壓縮到固定的資料夾。不要選 GitHub 自動產生的 `Source code`。
 2. 開啟 `chrome://extensions`，啟用「開發人員模式」，按「載入未封裝項目」。

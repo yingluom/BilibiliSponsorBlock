@@ -16,7 +16,7 @@ Bilibili の動画で、コミュニティが登録したスポンサー区間�
 
 ## インストールと更新
 
-バージョン 1.0.4 は Chrome ウェブストアの審査待ちです。現在は上記の Chrome ZIP からインストールできます。
+バージョン 1.0.4 は [Chrome ウェブストア](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) からインストールできます。手動でインストールする場合は上記の Chrome ZIP をご利用ください。
 
 1. **`Chrome-community-stats.zip`** をダウンロードし、残しておけるフォルダに解凍します。GitHub が自動生成する `Source code` ではありません。
 2. `chrome://extensions` を開き、「デベロッパー モード」をオンにして「パッケージ化されていない拡張機能を読み込む」を選びます。

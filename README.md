@@ -10,7 +10,7 @@
 
 ## 安装与升级
 
-Chrome 应用商店的 1.0.4 版已提交，正在等待审核。现在可通过下方的 ZIP 安装。
+从 [Chrome 应用商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) 安装 1.0.4，或使用下方的 ZIP 手动安装。
 
 | 浏览器 | 安装包 | 使用方式 |
 | --- | --- | --- |
