@@ -1873,6 +1873,15 @@
     "rules_segmentDescription": {
         "message": "設定各類片段的處理方式及進度條顏色。切換新舊引擎時保留這些設定。"
     },
+    "rules_categoryDescription": {
+        "message": "類別說明"
+    },
+    "rules_matrixExamples": {
+        "message": "行為對照範例"
+    },
+    "rules_simulatorExamples": {
+        "message": "操作測試範例"
+    },
     "rules_previewSwitch": {
         "message": "提前顯示提醒弹窗"
     },
