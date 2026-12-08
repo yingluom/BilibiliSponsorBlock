@@ -151,7 +151,7 @@
         "js/document.js"
       ],
       "matches": [
-        "*://*/*"
+        "https://*.bilibili.com/*"
       ]
     }
   ]

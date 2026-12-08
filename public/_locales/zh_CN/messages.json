@@ -86,7 +86,7 @@
         "message": "空降助手社区版"
     },
     "Description": {
-        "message": "跳过或查看 B 站视频里由社区标注的片段。由独立社区维护。",
+        "message": "自动跳过 B 站视频中观众标注的赞助、片头片尾与互动提醒片段，可按类别设置跳过方式。社区维护，免费开源。",
         "description": "Description of the extension."
     },
     "confirm": {

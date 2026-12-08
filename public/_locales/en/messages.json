@@ -83,10 +83,10 @@
         "description": "Name of the extension."
     },
     "shortName": {
-        "message": "BSB Community"
+        "message": "BSB"
     },
     "Description": {
-        "message": "Skip or review community-marked segments on Bilibili. Independently maintained.",
+        "message": "Skip crowd-sourced sponsor, intro, outro and reminder segments on Bilibili, with per-category controls. Free and open source.",
         "description": "Description of the extension."
     },
     "confirm": {
