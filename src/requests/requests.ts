@@ -48,23 +48,3 @@ export async function asyncRequestToServer(
     return await asyncRequestToCustomServer(type, address, data, headers);
 }
 
-/**
- * Sends a request to the SponsorBlock server with address added as a query
- *
- * @param type The request type. "GET", "POST", etc.
- * @param address The address to add to the SponsorBlock server address
- * @param callback
- */
-export function sendRequestToServer(type: string, address: string, callback?: (response: FetchResponse) => void): void {
-    // Ask the background script to do the work
-    chrome.runtime.sendMessage(
-        {
-            message: "sendRequest",
-            type,
-            endpoint: address,
-        },
-        (response) => {
-            callback(response);
-        }
-    );
-}

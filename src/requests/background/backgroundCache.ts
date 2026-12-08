@@ -20,7 +20,8 @@ class ConfigAwareCacheWrapper<K extends string, V> {
         return this.cache.set(key, value);
     }
     async merge(key: K, mergeFn: (oldValue: V | undefined) => V): Promise<V> {
-        if (!Config.config.enableCache) return undefined;
+        // Cache off: still produce the merged value, just don't store it.
+        if (!Config.config.enableCache) return mergeFn(undefined);
         return this.cache.merge(key, mergeFn);
     }
     async delete(key: K): Promise<void> {
