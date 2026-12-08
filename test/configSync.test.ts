@@ -32,10 +32,27 @@ async function setup() {
     return { config, writes, finish, persisted, external: (values: Partial<Settings>) => {
         Object.assign(persisted, values);
         onChanged(Object.fromEntries(Object.entries(values).map(([key, newValue]) => [key, { newValue }])), 'sync');
+    }, externalLocal: (values: Record<string, unknown>) => {
+        onChanged(Object.fromEntries(Object.entries(values).map(([key, newValue]) => [key, { newValue }])), 'local');
     } };
 }
 
 afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
+
+test('local storage changes reach local listeners only, never sync listeners', async () => {
+    const { config, externalLocal } = await setup();
+    const localObserved = jest.fn();
+    const syncObserved = jest.fn();
+    config.configLocalListeners.push(localObserved);
+    config.configSyncListeners.push(syncObserved);
+    // unsubmittedSegments lives in local storage; the popup refresh depends on this dispatch.
+    externalLocal({ unsubmittedSegments: { BV1test: [] } });
+    expect(localObserved).toHaveBeenCalledTimes(1);
+    expect(localObserved).toHaveBeenCalledWith(expect.objectContaining({
+        unsubmittedSegments: { newValue: { BV1test: [] } },
+    }));
+    expect(syncObserved).not.toHaveBeenCalled();
+});
 
 test('an earlier storage echo cannot erase queued category edits or later edits based on them', async () => {
     const { config, writes, finish, persisted } = await setup();
