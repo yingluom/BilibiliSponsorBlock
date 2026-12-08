@@ -34,6 +34,9 @@ import { isFirefox, waitFor } from "./utils/";
 import { getHash } from "./utils/hash";
 import { localizeHtmlPage } from "./utils/setup";
 import { applyFadeOut, clamp01 } from "./utils/soundFade";
+import {
+    attachCommunityIdentity, extractCommunityIdentity, readCommunityIdentity,
+} from "./utils/communityIdentity";
 
 import { refreshNoticeAppearance, setupNoticeAppearance } from "./options/noticeAppearance";
 import { mountRulesPage } from "./options/rules/RulesPage";
@@ -685,7 +688,21 @@ async function setTextOption(option: string, element: HTMLElement, value: string
         switch (option) {
             case "*":
                 try {
-                    const newConfig = JSON.parse(value);
+                    const parsed = JSON.parse(value);
+                    // Local exports may carry the community identity (install
+                    // token + display name); hand it to the background, which
+                    // owns those storage keys.
+                    let newConfig = parsed;
+                    if (optionType === "local") {
+                        const extracted = extractCommunityIdentity(parsed);
+                        newConfig = extracted.config;
+                        if (Object.keys(extracted.identity).length > 0) {
+                            chrome.runtime.sendMessage({
+                                message: "importCommunityIdentity",
+                                identity: extracted.identity,
+                            });
+                        }
+                    }
                     for (const key in newConfig) {
                         if (optionType === "local") {
                             Config.local[key] = newConfig[key];
@@ -708,13 +725,18 @@ async function setTextOption(option: string, element: HTMLElement, value: string
     }
 }
 
-function downloadConfig(element: Element) {
+async function downloadConfig(element: Element) {
     const optionType = element.getAttribute("data-sync-type");
 
     const file = document.createElement("a");
-    const jsonData = JSON.parse(
+    let jsonData = JSON.parse(
         JSON.stringify(optionType === "local" ? Config.cachedLocalStorage : Config.cachedSyncConfig)
     );
+    if (optionType === "local") {
+        // The community identity lives outside Config.local; without it a
+        // reinstall + import would mint a new token and lose the name.
+        jsonData = attachCommunityIdentity(jsonData, await readCommunityIdentity());
+    }
     const dateTimeString = new Date().toJSON().replace("T", "_").replace(/:/g, ".").replace(/.\d+Z/g, "");
     file.setAttribute("href", `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(jsonData))}`);
     file.setAttribute(

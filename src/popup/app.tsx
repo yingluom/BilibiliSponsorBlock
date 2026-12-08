@@ -62,8 +62,8 @@ function app() {
 
     getSegmentsFromContentScript(false);
 
-    if (!Config.configSyncListeners.includes(contentConfigUpdateListener)) {
-        Config.configSyncListeners.push(contentConfigUpdateListener);
+    if (!Config.configLocalListeners.includes(contentConfigUpdateListener)) {
+        Config.configLocalListeners.push(contentConfigUpdateListener);
     }
 
     setupComPort();
@@ -221,7 +221,6 @@ function app() {
         return new Promise((resolve) => sendTabMessage(data, (response) => resolve(response)));
     }
 
-    // TODO: the method is never triggered. Because the listener is not listening changes of child properties.
     function contentConfigUpdateListener(changes: StorageChangesObject) {
         for (const key in changes) {
             switch (key) {

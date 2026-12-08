@@ -88,7 +88,7 @@
         "message": "空降助手社群版"
     },
     "Description": {
-        "message": "跳過或查看 B 站影片中由社群標記的片段。由獨立社群維護。",
+        "message": "自動跳過 B 站影片中觀眾標註的贊助、片頭片尾與互動提醒片段，可依類別設定跳過方式。社群維護，免費開源。",
         "description": "Description of the extension."
     },
     "confirm": {
@@ -1874,6 +1874,15 @@
     },
     "rules_segmentDescription": {
         "message": "設定各類片段的處理方式及進度條顏色。切換新舊引擎時保留這些設定。"
+    },
+    "rules_categoryDescription": {
+        "message": "類別說明"
+    },
+    "rules_matrixExamples": {
+        "message": "行為對照範例"
+    },
+    "rules_simulatorExamples": {
+        "message": "操作測試範例"
     },
     "rules_previewSwitch": {
         "message": "提前顯示提醒弹窗"

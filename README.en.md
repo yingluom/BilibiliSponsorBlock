@@ -4,7 +4,7 @@
 
 Automatically skip sponsor segments marked by the Bilibili community.
 
-**[Add to Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [Stable release](https://yingluom.github.io/r) · [Chrome ZIP](https://yingluom.github.io/d) · [Try a video](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u)
+**[Add to Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [Stable release](https://yingluom.github.io/r) · [Chrome ZIP](https://yingluom.github.io/d) · [Try a video](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u) · [Telegram channel](https://t.me/bilibiliadskip)
 
 Open the in-player popup for new stable release notices, or check manually in Settings. Firefox ZIPs on GitHub are unsigned desktop test builds. See [compatibility](COMPATIBILITY.md) for other browsers.
 

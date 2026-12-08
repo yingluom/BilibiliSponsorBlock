@@ -48,6 +48,10 @@ export class SkipRulesRuntime implements RuleRuntime {
 
     constructor(private ports: RuntimePorts) {}
 
+    // True once attach() has bound a video and identity; the steady-state
+    // poll can then back off to a slow safety net.
+    get bound(): boolean { return this.selected && this.video !== undefined && this.identity !== ''; }
+
     attach(): void {
         if (!Config.isReady()) return;
         const configured = Config.config.skipEngineMode;
@@ -323,5 +327,13 @@ export function registerSkipRules(ports: RuntimePorts): void {
     app.bus.on(CONTENT_EVENTS.CHANNEL_WHITELIST_CHANGED, () => runtime.observe());
     app.bus.on(CONTENT_EVENTS.VIDEO_ELEMENT_CHANGED, () => runtime.attach());
     // Detection only; actual rule deadlines use video time and a single owned timer.
-    setInterval(() => runtime.attach(), 250);
+    // Poll fast while unbound; once bound, element/config/segment events drive
+    // attach() and a 1s safety net covers any drift they miss. Hidden tabs
+    // skip ticks entirely (the next visible tick catches up).
+    let boundTicks = 0;
+    setInterval(() => {
+        if (document.hidden) return;
+        if (runtime.bound && ++boundTicks % 4 !== 0) return;
+        runtime.attach();
+    }, 250);
 }

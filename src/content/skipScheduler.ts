@@ -613,7 +613,9 @@ export async function startSponsorSchedule(
             logDebug(`Starting setInterval skipping ${getVideo().currentTime} to skip at ${skipTime[0]}`);
 
             if (currentSkipInterval !== null) clearInterval(currentSkipInterval);
-            currentSkipInterval = setInterval(() => {
+            // Sleep until the skip is due instead of spinning on a 0ms
+            // interval; waking at most 16ms late is well inside skipBuffer.
+            const checkSkipDue = () => {
                 if (
                     isFirefoxOrSafari() &&
                     !lastKnownVideoTime.fromPause &&
@@ -627,7 +629,7 @@ export async function startSponsorSchedule(
 
                 const intervalDuration = performance.now() - startIntervalTime;
                 if (intervalDuration + skipBuffer * 1000 >= delayTime || getVideo().currentTime >= skipTime[0]) {
-                    clearInterval(currentSkipInterval);
+                    currentSkipInterval = null;
                     if (!isFirefoxOrSafari() && !getVideo().muted && !inMuteSegment(getVideo().currentTime, true)) {
                         getVideo().muted = true;
                         getVideo().muted = false;
@@ -639,8 +641,13 @@ export async function startSponsorSchedule(
                             startVideoTime + (getVideo().playbackRate * Math.max(delayTime, intervalDuration)) / 1000
                         )
                     );
+                    return;
                 }
-            }, 0);
+
+                const remaining = delayTime - skipBuffer * 1000 - intervalDuration;
+                currentSkipInterval = setTimeout(checkSkipDue, Math.min(16, Math.max(0, remaining)));
+            };
+            currentSkipInterval = setTimeout(checkSkipDue, 0);
         } else {
             logDebug(`Starting timeout to skip ${getVideo().currentTime} to skip at ${skipTime[0]}`);
 
@@ -689,7 +696,7 @@ function waitForNextTimeChange(): Promise<DOMHighResTimeStamp | null> {
     return new Promise((resolve) => {
         // 视频不变（暂停/卡住）时 timeupdate 永不到来：超时兜底，避免 promise 永久 pending 与监听器泄漏
         const timeout = setTimeout(() => {
-            getVideo().removeEventListener("timeupdate", onTimeUpdate);
+            getVideo()?.removeEventListener("timeupdate", onTimeUpdate);
             resolve(null);
         }, 1000);
         const onTimeUpdate = () => {
@@ -759,7 +766,9 @@ export function updateVirtualTime(): void {
             }
 
             lastPerformanceTime = performance.now();
-        }, 1);
+        // 16ms is plenty to spot time changes (they land on frame
+        // boundaries); the old 1ms interval just burned CPU.
+        }, 16);
     }
 }
 

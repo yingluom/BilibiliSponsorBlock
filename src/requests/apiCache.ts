@@ -12,6 +12,15 @@ type StoredData<K extends string, V> = {
     stats: DailyCacheStats;
 };
 
+// Local calendar date as YYYY-MM-DD. Day-of-month alone would keep stale
+// stats alive across months that share the same day number.
+function todayKey(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
 /**
  * Small persistent TTL cache built on chrome.storage.local.
  * - Values are stored under a single storage key as a map from key -> { maxAge, value }
@@ -34,7 +43,7 @@ export class PersistentTTLCache<K extends string, V> {
 
     private cache: Record<K, TimestampedValue<V>> = {} as Record<K, TimestampedValue<V>>;
     private dailyStats: DailyCacheStats = {
-        date: new Date().getDate().toString(),
+        date: todayKey(),
         hits: 0,
         sizeBytes: 0,
     };
@@ -105,7 +114,7 @@ export class PersistentTTLCache<K extends string, V> {
     }
 
     private checkAndResetDailyStats(): void {
-        const today = new Date().getDate().toString();
+        const today = todayKey();
         if (this.dailyStats.date !== today) {
             this.dailyStats = {
                 date: today,
@@ -235,7 +244,7 @@ export class PersistentTTLCache<K extends string, V> {
 
     private resetDailyStats(): void {
         this.dailyStats = {
-            date: new Date().getDate().toString(),
+            date: todayKey(),
             hits: 0,
             sizeBytes: 0,
         };
@@ -341,8 +350,9 @@ export class PersistentTTLCache<K extends string, V> {
         const entryCount = Object.keys(this.cache).length;
         const sizeBytes = this.totalSizeBytes;
 
+        // Reading stats must not schedule a storage write; a daily reset
+        // here is persisted by the next cache mutation.
         this.checkAndResetDailyStats();
-        this.persist();
 
         return {
             entryCount,

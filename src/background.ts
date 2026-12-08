@@ -4,9 +4,9 @@ import "content-scripts-register-polyfill";
 import Config from "./config";
 import { reportCidReplacement } from "./requests/background/cidReplacement";
 import { checkSponsorRegexConfigUpdate } from "./requests/background/sponsorRegexConfigUpdate";
-import { callAPI, serverRouter } from "./requests/background-request-proxy";
+import { callAPI, importCommunityIdentity, serverRouter } from "./requests/background-request-proxy";
 import { clearAllCacheBackground, segmentsCache, videoLabelCache } from "./requests/background/backgroundCache";
-import { getSegmentsBackground } from "./requests/background/segmentRequest";
+import { clearSegmentsCacheBackground, getSegmentsBackground } from "./requests/background/segmentRequest";
 import { getVideoLabelBackground } from "./requests/background/videoLabelRequest";
 import { submitVote } from "./requests/background/voteRequest";
 import { CacheStats, NewVideoID, Registration } from "./types";
@@ -69,6 +69,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, callback) {
         case "unregisterContentScript":
             unregisterFirefoxContentScript(request.id);
             return false;
+        case "importCommunityIdentity":
+            importCommunityIdentity(request.identity).then(
+                (applied) => callback(applied),
+                () => callback(false)
+            );
+            return true;
         case "tabs": {
             chrome.tabs.query(
                 {
@@ -319,6 +325,13 @@ function setupBackgroundRequestProxy() {
             clearAllCacheBackground()
                 .then(() => callback({ ok: true }))
                 .catch((error: Error) => callback({ ok: false, error: error.message }));
+            return true;
+        }
+
+        if (request.message === "clearSegmentsCache") {
+            clearSegmentsCacheBackground(typeof request.videoID === "string" ? request.videoID : undefined)
+                .then(() => callback({ ok: true }))
+                .catch(() => callback({ ok: false }));
             return true;
         }
 

@@ -8,6 +8,12 @@ import { readResponseText } from "../readResponseText";
 import { FetchResponse, SegmentResponse } from "../type/requestType";
 import { segmentsCache } from "./backgroundCache";
 
+// Exact-segment cache entries carry their fetch time so fresh entries can be
+// served without a network round trip; older entries without it are treated
+// as stale and refreshed (the 429/5xx fallback below can still use them).
+type CachedExactResponse = FetchResponse & { fetchedAt?: number };
+const EXACT_CACHE_FRESH_MS = 5 * 60 * 1000;
+
 function getEnabledActionTypes(forceFullVideo = false): ActionType[] {
     const actionTypes = [ActionType.Skip, ActionType.Poi];
     if (Config.config.muteSegments) {
@@ -96,6 +102,21 @@ async function fetchReadOnlySegments(
 
     // Isolate servers, video parts and confirmed reupload matching inputs.
     const key = privateTab || !Config.config.enableCache ? null : "exact:" + await getVideoIDHash(url.href);
+
+    // Serve fresh cache entries directly: SPA back/forward and multi-tab
+    // viewing shouldn't re-hit the worker for the same video part.
+    if (key && !ignoreCache) {
+        const snapshot = await segmentsCache.get(key, true) as CachedExactResponse | undefined;
+        if (snapshot?.fetchedAt && Date.now() - snapshot.fetchedAt < EXACT_CACHE_FRESH_MS) {
+            try {
+                const raw = await parseExactSegments(snapshot.responseText, bvId, cid, community);
+                if (raw?.length) return exactSegmentResult(raw, categories, 200, true);
+            } catch {
+                await segmentsCache.delete(key);
+            }
+        }
+    }
+
     let status: number;
     try {
         const response = await fetch(url, {
@@ -112,7 +133,7 @@ async function fetchReadOnlySegments(
             if (raw) {
                 if (key) {
                     if (raw.length) {
-                        await segmentsCache.set(key, { responseText: body, status: 200, ok: true });
+                        await segmentsCache.set(key, { responseText: body, status: 200, ok: true, fetchedAt: Date.now() } as CachedExactResponse);
                     } else {
                         await segmentsCache.delete(key);
                     }
@@ -140,6 +161,26 @@ async function fetchReadOnlySegments(
         }
     }
     return { segments: null, status };
+}
+
+// Backs the content-side clearSegmentsCache(). With a videoID, drops that
+// video's hash bucket and its plain exact entry; exact entries keyed with
+// reupload-matching parameters can't be recomputed here and age out on
+// their own (5 min fresh window, 1 h TTL). Without a videoID, clears all.
+export async function clearSegmentsCacheBackground(videoID?: string): Promise<void> {
+    if (!videoID) {
+        await segmentsCache.clear();
+        return;
+    }
+    const { bvId, cid } = parseBvidAndCidFromVideoId(videoID as NewVideoID);
+    if (!bvId) return;
+    await segmentsCache.delete((await getVideoIDHash(bvId)).slice(0, 4));
+    const address = await getReadOnlyServerAddress();
+    if (address && cid) {
+        const url = new URL(address + "/api/segments");
+        url.search = new URLSearchParams({ bv: bvId, cid }).toString();
+        await segmentsCache.delete("exact:" + await getVideoIDHash(url.href));
+    }
 }
 
 export async function getSegmentsBackground(
