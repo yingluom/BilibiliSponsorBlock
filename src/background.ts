@@ -4,7 +4,7 @@ import "content-scripts-register-polyfill";
 import Config from "./config";
 import { reportCidReplacement } from "./requests/background/cidReplacement";
 import { checkSponsorRegexConfigUpdate } from "./requests/background/sponsorRegexConfigUpdate";
-import { callAPI, serverRouter } from "./requests/background-request-proxy";
+import { callAPI, importCommunityIdentity, serverRouter } from "./requests/background-request-proxy";
 import { clearAllCacheBackground, segmentsCache, videoLabelCache } from "./requests/background/backgroundCache";
 import { getSegmentsBackground } from "./requests/background/segmentRequest";
 import { getVideoLabelBackground } from "./requests/background/videoLabelRequest";
@@ -69,6 +69,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, callback) {
         case "unregisterContentScript":
             unregisterFirefoxContentScript(request.id);
             return false;
+        case "importCommunityIdentity":
+            importCommunityIdentity(request.identity).then(
+                (applied) => callback(applied),
+                () => callback(false)
+            );
+            return true;
         case "tabs": {
             chrome.tabs.query(
                 {
