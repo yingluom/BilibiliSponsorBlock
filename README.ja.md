@@ -4,7 +4,7 @@
 
 Bilibili の動画で、コミュニティが登録したスポンサー区間を自動でスキップします。
 
-**[安定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [デモ動画](https://yingluom.github.io/v) · [サービス状況](https://yingluom.github.io/u)
+**[安定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [デモ動画](https://yingluom.github.io/v) · [サービス状況](https://yingluom.github.io/u) · [Telegram チャンネル](https://t.me/bilibiliadskip)
 
 プレーヤー内のポップアップで更新を確認でき、設定から手動でも確認できます。GitHub の Firefox ZIP は未署名のデスクトップ向けテストビルドです。[対応状況](COMPATIBILITY.md)もご覧ください。
 

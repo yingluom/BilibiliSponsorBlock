@@ -4,7 +4,7 @@
 
 自動跳過 B 站影片中由社群標記的贊助片段。
 
-**[下載穩定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [試播](https://yingluom.github.io/v) · [服務狀態](https://yingluom.github.io/u)
+**[下載穩定版](https://yingluom.github.io/r)** · [Chrome ZIP](https://yingluom.github.io/d) · [試播](https://yingluom.github.io/v) · [服務狀態](https://yingluom.github.io/u) · [Telegram 頻道](https://t.me/bilibiliadskip)
 
 播放頁的擴充功能彈窗會顯示可用更新，也可以在設定中手動檢查。GitHub 的 Firefox ZIP 是未簽名桌面測試包，其他平台請參閱[相容性](COMPATIBILITY.md)。
 

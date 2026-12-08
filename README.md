@@ -4,7 +4,7 @@
 
 自动跳过 B 站视频里由观众标注的赞助、片头片尾和互动提醒。你可以按类别选自动跳过、手动跳过、静音或只看时间轴标记。遇到误跳，可以立即撤销。
 
-[下载稳定版][release] · [试播视频][demo] · [社区数据](https://yingluom.github.io/c/) · [服务状态][status] · [项目官网][site] · [反馈问题][issues]
+[下载稳定版][release] · [试播视频][demo] · [社区数据](https://yingluom.github.io/c/) · [服务状态][status] · [项目官网][site] · [反馈问题][issues] · [Telegram 频道](https://t.me/bilibiliadskip)
 
 [观看实际操作录屏（MP4，约 10.4 MiB）](https://yingluom.github.io/demo.mp4) · [下载原始录屏](docs/media/demo.mp4)
 
