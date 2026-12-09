@@ -5,7 +5,7 @@ import { SERVER_ROUTER_STORAGE_KEY } from "../config/serverConfig";
 import { readResponseText } from "./readResponseText";
 import { isFirefox, objectToURI } from "../utils/";
 import { hasFirefoxDataPermission } from "../utils/firefoxDataPermissions";
-import { validateCommunityIdentity } from "../utils/communityIdentity";
+import { isCommunityIdentityKey, validateCommunityIdentity } from "../utils/communityIdentity";
 import { ServerRouter } from "./serverRouter";
 import type { ServerRouterState } from "./serverRouter";
 import type { RequestClientOptions } from "./type/requestType";
@@ -107,6 +107,13 @@ const tokens = new Map<string,Promise<string>>();
 export async function importCommunityIdentity(input: unknown): Promise<boolean> {
     const identity = validateCommunityIdentity(input);
     if (Object.keys(identity).length === 0) return false;
+    const existing = await chrome.storage.local.get(null);
+    const staleKeys = Object.keys(existing ?? {}).filter(
+        (key) => isCommunityIdentityKey(key) && !Object.prototype.hasOwnProperty.call(identity, key)
+    );
+    if (staleKeys.length > 0 && typeof chrome.storage.local.remove === "function") {
+        await chrome.storage.local.remove(staleKeys);
+    }
     await chrome.storage.local.set(identity);
     tokens.clear();
     return true;

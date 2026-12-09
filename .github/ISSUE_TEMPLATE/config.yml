@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: 安装指引 / Installation guide
-    url: https://bsb.young-heart-7bbd.workers.dev/
+    url: https://yingluom.github.io/
     about: 先核对安装和更新步骤 / Check installation and update steps.
   - name: 服务状态 / Service status
     url: https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready

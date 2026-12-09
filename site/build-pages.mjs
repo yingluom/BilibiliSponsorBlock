@@ -1,3 +1,5 @@
+import {statusPage} from "./status.mjs";
+import {speedtestPage} from "./speedtest.mjs";
 import {enhanceHome} from "./enhance-home.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +21,11 @@ for (const slug of ["","p",...Object.keys(pages)]) {
     const entry = dashboardLabels[locale];
     const statsPath = locale === "zh-CN" ? "c" : locale + "/c";
     write(slug, entry ? enhanceHome(html,locale,statsPath,entry[0]) : html);
-    if (entry) write(statsPath, dashboard(locale));
+    if (entry) {
+        write(statsPath, dashboard(locale));
+        write(locale === "zh-CN" ? "u" : locale + "/u", statusPage(locale));
+        write(locale === "zh-CN" ? "n" : locale + "/n", speedtestPage(locale));
+    }
 }
 fs.copyFileSync(new URL("./home-controls.js", import.meta.url), path.join(output,"home-controls.js"));
 fs.copyFileSync(new URL("./community-stats.js", import.meta.url), path.join(output,"community-stats.js"));
@@ -33,7 +39,9 @@ for (const [slug,name] of Object.entries(labels)) {
     const url=escape(target);
     write(slug,'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+name+'</title><meta http-equiv="refresh" content="0; url='+url+'"><link rel="canonical" href="'+url+'"></head><body><a href="'+url+'">'+name+'</a></body></html>\n');
 }
-write("u",fs.readFileSync(new URL("./status.html",import.meta.url),"utf8"));
+for (const asset of ["theme.js","service-status.js","speedtest.js"]) {
+    fs.copyFileSync(new URL("./"+asset,import.meta.url),path.join(output,asset));
+}
 fs.copyFileSync(new URL("./health-check.mjs",import.meta.url),path.join(output,"health-check.mjs"));
 fs.copyFileSync(new URL("../docs/media/demo.mp4",import.meta.url),path.join(output,"demo.mp4"));
 fs.writeFileSync(path.join(output,".nojekyll"),"");

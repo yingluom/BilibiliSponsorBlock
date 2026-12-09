@@ -52,6 +52,11 @@ test("loads the options page and keeps tab navigation in the URL", async ({ exte
     await expect(extensionPage.locator("#interface")).toBeVisible();
     await expect(extensionPage.locator("#behavior")).toBeHidden();
 
+    await extensionPage.goBack();
+    await expect(extensionPage.locator("[data-for='behavior']")).toHaveAttribute("aria-current", "page");
+    await expect(extensionPage.locator("#behavior")).toBeVisible();
+    await extensionPage.goForward();
+    await expect(extensionPage.locator("[data-for='interface']")).toHaveAttribute("aria-current", "page");
     await extensionPage.reload();
     await expect(extensionPage.locator("[data-for='interface']")).toHaveClass(/selected/);
     await expect(extensionPage.locator("#interface")).toBeVisible();

@@ -4,7 +4,7 @@ import { openRealBilibiliPage } from "./support/realBilibili";
 import { waitForBilibiliContentScript } from "./support/submissionNotice";
 
 for (const mode of ["legacy", "rules"] as const) {
-    test("@real skips the MediaStorm sponsor break with one notice in " + mode + " mode", async ({
+    test("@real skips the sample sponsor break with one notice in " + mode + " mode", async ({
         extensionPage: page, extensionServiceWorker: worker, sendContentMessage,
     }, testInfo) => {
         testInfo.setTimeout(90_000);

@@ -103,11 +103,12 @@ test("adds and removes the current channel from the whitelist", async ({
     extensionServiceWorker,
 }) => {
     const popup = await openEmbeddedPopup(extensionPage);
-    const whitelistControl = popup.locator(".sbControlsMenu > label.sbControlsMenu-item").first();
+    const whitelistControl = popup.locator(".sbControlsMenu button[aria-pressed]");
     const whitelistIcon = whitelistControl.locator(".SBWhitelistIcon");
     await expect(whitelistControl).toBeVisible();
 
-    await whitelistControl.click();
+    await whitelistControl.focus();
+    await whitelistControl.press("Enter");
     await expect(whitelistIcon).toHaveClass(/rotated/);
     await expect
         .poll(() => readSyncStorage<Array<{ id: string; name: string }>>(extensionServiceWorker, "whitelistedChannels"))

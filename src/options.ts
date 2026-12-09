@@ -28,6 +28,7 @@ import { setMessageNotice, showMessage } from "./render/MessageNotice";
 import UnsubmittedVideos from "./render/UnsubmittedVideos";
 import WhitelistManager from "./render/WhitelistManager";
 import { asyncRequestToServer } from "./requests/requests";
+import { setupNodeComparison } from "./options/nodeComparison";
 import type { ServerAddressCheckResult, ServerRouterStatus } from "./requests/serverRouter";
 import { CacheStats } from "./types";
 import { isFirefox, waitFor } from "./utils/";
@@ -107,15 +108,10 @@ async function init() {
     // The public rollout switch has exactly two states. Shadow remains an internal diagnostic mode.
     if (Config.config.skipEngineMode === "shadow") Config.config.skipEngineMode = "legacy";
     updateBehaviorMode();
-    // selected tab
-    if (location.hash != "") {
-        const substr = location.hash.slice(1);
-        let menuItem = document.querySelector(`[data-for='${substr}']`);
-        if (menuItem == null) menuItem = document.querySelector(`[data-for='behavior']`);
-        menuItem.classList.add("selected");
-    } else {
-        document.querySelector(`[data-for='behavior']`).classList.add("selected");
-    }
+    const navigationTools = document.querySelector<HTMLDetailsElement>("#navigation-tools");
+    const narrowScreen = window.matchMedia("(max-width: 640px)");
+    navigationTools.open = !narrowScreen.matches;
+    narrowScreen.addEventListener("change", (event) => { navigationTools.open = !event.matches; });
 
     document.getElementById("version").innerText = "v. " + chrome.runtime.getManifest().version;
 
@@ -425,29 +421,26 @@ async function init() {
     }
 
     mountRulesPage(document.getElementById("skip-rules-root"), document.getElementById("category-type"));
-    // Tab interaction
-    const tabElements = document.getElementsByClassName("tab-heading");
-    for (let i = 0; i < tabElements.length; i++) {
-        const tabFor = tabElements[i].getAttribute("data-for");
-
-        if (tabElements[i].classList.contains("selected")) document.getElementById(tabFor).classList.remove("hidden");
-
-        tabElements[i].addEventListener("click", () => {
-            if (!embed) location.hash = tabFor;
-
+    const sections = document.querySelectorAll<HTMLButtonElement>("#navigation [data-for]");
+    function selectSection(section: string) {
+        const current = Array.from(sections).find((button) => button.dataset.for === section) ?? sections[0];
+        for (const button of sections) {
+            const active = button === current;
+            button.classList.toggle("selected", active);
+            if (active) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+            document.getElementById(button.dataset.for).classList.toggle("hidden", !active);
+        }
+    }
+    for (const button of sections) {
+        button.addEventListener("click", () => {
+            selectSection(button.dataset.for);
+            if (!embed) location.hash = button.dataset.for;
             createStickyHeader();
-
-            document.querySelectorAll(".tab-heading").forEach((element) => {
-                element.classList.remove("selected");
-            });
-            optionsContainer.querySelectorAll(".option-group").forEach((element) => {
-                element.classList.add("hidden");
-            });
-
-            tabElements[i].classList.add("selected");
-            document.getElementById(tabFor).classList.remove("hidden");
         });
     }
+    window.addEventListener("hashchange", () => selectSection(location.hash.slice(1)));
+    selectSection(location.hash.slice(1));
 
     window.addEventListener("scroll", () => createStickyHeader());
 
@@ -608,12 +601,20 @@ function updateDisplayElement(element: HTMLElement) {
     element.innerText = displayText;
 }
 
+async function buildExportConfig(optionType: string | null): Promise<Record<string, unknown>> {
+    const source = optionType === "local" ? Config.cachedLocalStorage : Config.cachedSyncConfig;
+    const jsonData = JSON.parse(JSON.stringify(source)) as Record<string, unknown>;
+    // Carry the community identity in both sync and local exports so importing
+    // the primary settings file also keeps the user's install token and local name.
+    return attachCommunityIdentity(jsonData, await readCommunityIdentity());
+}
+
 /**
  * Will trigger the textbox to appear to be able to change an option's text.
  *
  * @param element
  */
-function activatePrivateTextChange(element: HTMLElement) {
+async function activatePrivateTextChange(element: HTMLElement) {
     const button = element.querySelector(".trigger-button");
     if (button.classList.contains("disabled")) return;
 
@@ -634,11 +635,7 @@ function activatePrivateTextChange(element: HTMLElement) {
     // See if anything extra must be done
     switch (option) {
         case "*": {
-            if (optionType === "local") {
-                result = JSON.stringify(Config.cachedLocalStorage);
-            } else {
-                result = JSON.stringify(Config.cachedSyncConfig);
-            }
+            result = JSON.stringify(await buildExportConfig(optionType));
             break;
         }
     }
@@ -647,7 +644,7 @@ function activatePrivateTextChange(element: HTMLElement) {
 
     const setButton = element.querySelector(".text-change-set");
     setButton.addEventListener("click", async () => {
-        setTextOption(option, element, textBox.value);
+        await setTextOption(option, element, textBox.value);
     });
 
     // See if anything extra must be done
@@ -671,6 +668,21 @@ function activatePrivateTextChange(element: HTMLElement) {
     element.querySelector(".option-hidden-section").classList.remove("hidden");
 }
 
+async function importCommunityIdentityToBackground(identity: Record<string, string>): Promise<boolean> {
+    if (Object.keys(identity).length === 0) return true;
+    return new Promise<boolean>((resolve) => {
+        chrome.runtime.sendMessage(
+            {
+                message: "importCommunityIdentity",
+                identity,
+            },
+            (applied) => {
+                resolve(!chrome.runtime.lastError && applied === true);
+            }
+        );
+    });
+}
+
 /**
  * Function to run when a textbox change is submitted
  *
@@ -689,18 +701,15 @@ async function setTextOption(option: string, element: HTMLElement, value: string
             case "*":
                 try {
                     const parsed = JSON.parse(value);
-                    // Local exports may carry the community identity (install
-                    // token + display name); hand it to the background, which
-                    // owns those storage keys.
-                    let newConfig = parsed;
-                    if (optionType === "local") {
-                        const extracted = extractCommunityIdentity(parsed);
-                        newConfig = extracted.config;
-                        if (Object.keys(extracted.identity).length > 0) {
-                            chrome.runtime.sendMessage({
-                                message: "importCommunityIdentity",
-                                identity: extracted.identity,
-                            });
+                    // Both sync ("Config") and local ("OtherData") exports may carry
+                    // the community identity; await the background write before reloading.
+                    const extracted = extractCommunityIdentity(parsed);
+                    const newConfig = extracted.config;
+                    if (Object.keys(extracted.identity).length > 0) {
+                        const imported = await importCommunityIdentityToBackground(extracted.identity);
+                        if (!imported) {
+                            showMessage(uiMessage("incorrectlyFormattedOptions", "error"));
+                            return;
                         }
                     }
                     for (const key in newConfig) {
@@ -729,14 +738,7 @@ async function downloadConfig(element: Element) {
     const optionType = element.getAttribute("data-sync-type");
 
     const file = document.createElement("a");
-    let jsonData = JSON.parse(
-        JSON.stringify(optionType === "local" ? Config.cachedLocalStorage : Config.cachedSyncConfig)
-    );
-    if (optionType === "local") {
-        // The community identity lives outside Config.local; without it a
-        // reinstall + import would mint a new token and lose the name.
-        jsonData = attachCommunityIdentity(jsonData, await readCommunityIdentity());
-    }
+    const jsonData = await buildExportConfig(optionType);
     const dateTimeString = new Date().toJSON().replace("T", "_").replace(/:/g, ".").replace(/.\d+Z/g, "");
     file.setAttribute("href", `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(jsonData))}`);
     file.setAttribute(
@@ -754,7 +756,7 @@ function uploadConfig(e: Event, element: HTMLElement) {
         const file = target.files[0];
         const reader = new FileReader();
         reader.onload = function (ev) {
-            setTextOption("*", element, ev.target.result as string, () => {
+            void setTextOption("*", element, ev.target.result as string, () => {
                 target.value = null;
             });
         };
@@ -796,6 +798,20 @@ async function requestServerPermissions(addresses: string[]): Promise<boolean> {
     ];
     if (origins.length === 0) return true;
 
+    // Firefox requires permissions.request() inside a synchronous user-input handler;
+    // awaiting permissions.contains() first drops the gesture token and fails the prompt.
+    if (isFirefox()) {
+        return new Promise<boolean>((resolve) => {
+            try {
+                chrome.permissions.request({ origins, permissions: [] }, (granted) => {
+                    resolve(!chrome.runtime.lastError && Boolean(granted));
+                });
+            } catch {
+                resolve(false);
+            }
+        });
+    }
+
     const hasPermissions = await new Promise<boolean>((resolve) => {
         chrome.permissions.contains({ origins, permissions: [] }, resolve);
     });
@@ -814,6 +830,21 @@ function setupServerList(element: HTMLElement): void {
     const toggleButton = element.querySelector("#serverMirrorToggle") as HTMLButtonElement;
     const toggleCaret = toggleButton.querySelector(".server-mirror-caret") as HTMLElement;
     const mirrorContent = element.querySelector("#serverMirrorContent") as HTMLElement;
+
+    setupNodeComparison(
+        element.querySelector("#compareServerNodes"),
+        element.querySelector("#nodeTimingResults"),
+        async (address) => {
+            if (!(await requestServerPermissions([address]))) return false;
+            setPrimaryServer(address);
+            const primaryInput = document.querySelector<HTMLInputElement>("#primaryServerRow .server-address-input");
+            const saveButton = document.querySelector<HTMLButtonElement>("#primaryServerRow .text-change-set");
+            if (primaryInput) primaryInput.value = getEffectiveServers().primary;
+            if (primaryInput && saveButton) updatePrimaryServerSaveButton(primaryInput, saveButton);
+            refreshServerStatus();
+            return true;
+        }
+    );
 
     const addServer = async (): Promise<void> => {
         const address = validateServerAddress(input.value);

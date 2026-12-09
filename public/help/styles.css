@@ -1,27 +1,31 @@
 :root {
 	--color-scheme: dark;
-	--background: #333333;
-	--header-color: #212121;
-	--dialog-background: #181818;
-	--dialog-border: white;
-	--text: #c4c4c4;
-	--title: #dad8d8;
-	--disabled: #08495e;
-	--black: black;
-	--white: white;
+	--background: #263c41;
+	--header-color: #304b50;
+	--dialog-background: #304b50;
+	--dialog-border: #abc8bf;
+	--text: #cfe0da;
+	--title: #f1f7ed;
+	--disabled: #435f63;
+	--black: #263c41;
+	--white: #f1f7ed;
+	--accent: #a8dfce;
+	--accent-ink: #213d38;
 }
 
 [data-theme="light"] {
 	--color-scheme: light;
-	--background: #f9f9f9;
-	--header-color: white;
-	--dialog-background: #f9f9f9;
-	--dialog-border: #282828;
-	--text: #262626;
-	--title: #707070;
-	--disabled: #08495e;
-	--black: white;
-	--white: black;
+	--background: #f0f6ee;
+	--header-color: #fcfcf5;
+	--dialog-background: #fcfcf5;
+	--dialog-border: #758d81;
+	--text: #49605a;
+	--title: #213d38;
+	--disabled: #dbe9dc;
+	--black: #fcfcf5;
+	--white: #213d38;
+	--accent: #316c60;
+	--accent-ink: #fcfcf5;
 }
 
 html {
@@ -46,8 +50,9 @@ body {
 }
 
 .container {
-	max-width: 60%;
-	margin: auto;
+	max-width: min(92%, 860px);
+	margin: 0 auto;
+	padding: 0 12px 36px;
 }
 
 .projectPreview {
@@ -78,40 +83,33 @@ body {
 }
 
 #title {
-	background-color: #636363;
+	background-color: var(--header-color);
+	border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
 
 	text-align: center;
 	vertical-align: middle;
 
-	font-size: 50px;
-	color: var(--header-color);
+	font-size: clamp(28px, 4vw, 40px);
+	color: var(--title);
 
 	padding: 20px;
+	margin: 16px auto 12px;
+	max-width: min(92%, 860px);
 
 	text-decoration: none;
 
-	border-radius: 15px;
-
-	transition: font-size 1s;
+	border-radius: 16px;
 }
 
 .subtitle {
-	font-size: 40px;
-	color: #dad8d8;
+	font-size: 32px;
+	color: var(--title);
 
 	padding-top: 10px;
-
-	transition: font-size 0.4s;
-}
-
-.subtitle:hover {
-	font-size: 45px;
-
-	transition: font-size 0.4s;
 }
 
 .profilepic {
-	background-color: #636363 !important;
+	background-color: transparent !important;
 	vertical-align: middle;
 }
 
@@ -132,19 +130,17 @@ a {
 
 	height: 80px;
 
-	transition: height 0.2s;
+	transition: transform 0.2s ease;
 }
 
 .link:hover {
-	height: 95px;
-
-	transition: height 0.2s;
+	transform: translateY(-2px);
 }
 
 #contact,
 .smalllink {
 	font-size: 25px;
-	color: #e8e8e8;
+	color: var(--text);
 
 	text-align: center;
 
@@ -193,12 +189,12 @@ img {
 
 #recentPostTitle {
 	font-size: 30px;
-	color: #dad8d8;
+	color: var(--title);
 }
 
 #recentPostDate {
 	font-size: 15px;
-	color: #dad8d8;
+	color: var(--text);
 }
 
 h1,
@@ -324,9 +320,9 @@ svg {
 .option-button {
 	cursor: pointer;
 
-	background-color: #00a1d6;
+	background-color: var(--accent);
 	padding: 10px;
-	color: white;
+	color: var(--accent-ink);
 	border-radius: 5px;
 	font-size: 14px;
 
@@ -334,7 +330,7 @@ svg {
 }
 
 .option-button:hover:not(.disabled) {
-	background-color: #086f91;
+	background-color: color-mix(in srgb, var(--accent) 85%, var(--accent-ink));
 }
 
 .option-button.disabled {

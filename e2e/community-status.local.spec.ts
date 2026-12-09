@@ -50,17 +50,33 @@ test("@local-server uses recent local markers only until the live service confir
     };
 
     await lookup(200, true);
-    status = 429;
-    await lookup(429, true, true);
-    let popup = await openEmbeddedPopup(page);
-    await expect(popup.getByText(await worker.evaluate(() => chrome.i18n.getMessage("segmentCachedRateLimited")), { exact: true })).toBeVisible();
-    status = 503;
-    await lookup(503, true, true);
-    popup = await openEmbeddedPopup(page);
-    await expect(popup.getByText(await worker.evaluate(() => chrome.i18n.getMessage("segmentCachedUnavailable")), { exact: true })).toBeVisible();
-    status = 200;
-    rows = [];
-    await lookup(404, false);
-    status = 503;
-    await lookup(503, false);
+    // Advance the service worker clock past the 5-minute fresh-cache window (still within the 1-hour fallback TTL).
+    await worker.evaluate(() => {
+        const originalNow = Date.now;
+        (globalThis as { __origDateNow?: () => number }).__origDateNow = originalNow;
+        Date.now = () => originalNow() + 6 * 60 * 1000;
+    });
+    try {
+        status = 429;
+        await lookup(429, true, true);
+        let popup = await openEmbeddedPopup(page);
+        await expect(popup.getByText(await worker.evaluate(() => chrome.i18n.getMessage("segmentCachedRateLimited")), { exact: true })).toBeVisible();
+        status = 503;
+        await lookup(503, true, true);
+        popup = await openEmbeddedPopup(page);
+        await expect(popup.getByText(await worker.evaluate(() => chrome.i18n.getMessage("segmentCachedUnavailable")), { exact: true })).toBeVisible();
+        status = 200;
+        rows = [];
+        await lookup(404, false);
+        status = 503;
+        await lookup(503, false);
+    } finally {
+        await worker.evaluate(() => {
+            const holder = globalThis as { __origDateNow?: () => number };
+            if (holder.__origDateNow) {
+                Date.now = holder.__origDateNow;
+                delete holder.__origDateNow;
+            }
+        });
+    }
 });

@@ -1,4 +1,36 @@
 {
+    "nodeCompareTitle": {
+        "message": "本機線路測速"
+    },
+    "nodeCompareHint": {
+        "message": "從此瀏覽器測試已設定的節點，使用固定的公開查詢。兩項均通過的節點依查詢耗時排列，結果僅在此顯示。"
+    },
+    "nodeCompareStart": {
+        "message": "開始測速"
+    },
+    "nodeUnverified": {
+        "message": "未驗證"
+    },
+    "nodeFastest": {
+        "message": "最快"
+    },
+    "nodeUsePrimary": {
+        "message": "設為首選"
+    },
+    "nodeSpeedtestPage": {
+        "message": "線上節點測速"
+    },
+    "nodeTiming": {
+        "message": "就緒 $READY$ · 查詢 $LOOKUP$",
+        "placeholders": {
+            "ready": {
+                "content": "$1"
+            },
+            "lookup": {
+                "content": "$2"
+            }
+        }
+    },
     "moreTools": {"message": "更多工具"},
     "firefoxEnableCommunity": {"message": "啟用社群貢獻"},
     "firefoxCommunityPrivacy": {"message": "投票、提交標記或檢視個人貢獻時，允許向所選伺服器傳送隨機產生的貢獻者權杖。"},

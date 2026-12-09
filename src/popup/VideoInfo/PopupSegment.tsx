@@ -24,6 +24,14 @@ interface PopupSegmentState {
     hidden: SponsorHideType;
 }
 
+function SegmentAction({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+    return (
+        <button type="button" className="voteButton" aria-label={label} title={label} onClick={onClick}>
+            <img src={`/icons/${icon}.svg`} alt="" width="18" height="18" />
+        </button>
+    );
+}
+
 class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState> {
     constructor(props: PopupSegmentProps) {
         super(props);
@@ -157,38 +165,17 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
                     </summary>
 
                     <div className="sbVoteButtonsContainer">
-                        <img
-                            className="voteButton"
-                            title={uiMessage("upvote")}
-                            src="/icons/thumbs_up.svg"
-                            onClick={() => this.vote.bind(this)(1, UUID)}
-                        ></img>
-
-                        <img
-                            className="voteButton"
-                            title={uiMessage("downvote")}
-                            src={
-                                locked && Config.config.isVip ? "icons/thumbs_down_locked.svg" : "icons/thumbs_down.svg"
-                            }
-                            onClick={() => this.vote.bind(this)(0, UUID)}
-                        ></img>
-
-                        <img
-                            className="voteButton"
-                            src="/icons/clipboard.svg"
-                            title={uiMessage("copySegmentID")}
-                            onClick={this.copyUUID.bind(this)}
-                        ></img>
-
+                        <SegmentAction icon="thumbs_up" label={uiMessage("upvote")} onClick={() => this.vote(1, UUID)} />
+                        <SegmentAction
+                            icon={locked && Config.config.isVip ? "thumbs_down_locked" : "thumbs_down"}
+                            label={uiMessage("downvote")}
+                            onClick={() => this.vote(0, UUID)}
+                        />
+                        <SegmentAction icon="clipboard" label={uiMessage("copySegmentID")} onClick={() => this.copyUUID()} />
                         {this.showHideButton() && (
-                            <img
-                                className="voteButton"
-                                title={uiMessage("hideSegment")}
-                                src={
-                                    this.state.hidden === SponsorHideType.Hidden
-                                        ? "icons/not_visible.svg"
-                                        : "/icons/visible.svg"
-                                }
+                            <SegmentAction
+                                icon={this.state.hidden === SponsorHideType.Hidden ? "not_visible" : "visible"}
+                                label={uiMessage("hideSegment")}
                                 onClick={() => {
                                     if (this.state.hidden === SponsorHideType.Hidden) {
                                         this.props.segment.hidden = SponsorHideType.Visible;
@@ -203,16 +190,11 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
                                         UUID: UUID,
                                     });
                                 }}
-                            ></img>
+                            />
                         )}
 
                         {this.showSkipButton() && (
-                            <img
-                                className="voteButton"
-                                src="/icons/skip.svg"
-                                title={uiMessage("skipSegment")}
-                                onClick={this.skipSegment.bind(this)}
-                            ></img>
+                            <SegmentAction icon="skip" label={uiMessage("skipSegment")} onClick={() => this.skipSegment()} />
                         )}
                     </div>
                 </details>

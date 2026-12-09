@@ -32,6 +32,9 @@ beforeEach(() => {
                     return Object.fromEntries(list.filter((k) => k in storage).map((k) => [k, storage[k]]));
                 },
                 set: async (items: Record<string, unknown>) => { Object.assign(storage, items); },
+                remove: async (keys: string | string[]) => {
+                    for (const key of Array.isArray(keys) ? keys : [keys]) delete storage[key];
+                },
             },
         },
     };
@@ -104,4 +107,37 @@ test("export without identity stays in the old format", () => {
     const localExport = { unsubmittedSegments: {} };
     expect(attachCommunityIdentity(localExport, {})).toBe(localExport);
     expect(pickCommunityIdentity({ bsbCommunityInstallToken: "bad", other: 1 })).toEqual({});
+});
+
+test("importing a backup removes stale community identity keys from the target browser", async () => {
+    storage = {
+        bsbCommunityInstallToken: "123e4567-e89b-42d3-a456-426614174999",
+        [`communityLocalName:${BASE}`]: "旧设备昵称",
+        "communityLocalName:https://other.example/community": "其他服务器旧名",
+        unsubmittedSegments: { BV1keep: [] },
+    };
+    const nextToken = TOKEN;
+    expect(await importCommunityIdentity({ bsbCommunityInstallToken: nextToken })).toBe(true);
+    expect(storage).toEqual({
+        bsbCommunityInstallToken: nextToken,
+        unsubmittedSegments: { BV1keep: [] },
+    });
+});
+
+test("top-level raw identity keys are stripped on both attach and extract", () => {
+    const identity = { bsbCommunityInstallToken: TOKEN, [`communityLocalName:${BASE}`]: "官方名" };
+    const attached = attachCommunityIdentity(
+        { darkMode: true, bsbCommunityInstallToken: "123e4567-e89b-42d3-a456-426614174999", [`communityLocalName:${BASE}`]: "旧名" },
+        identity
+    );
+    expect(attached).toEqual({ darkMode: true, __communityIdentity: identity });
+
+    const extracted = extractCommunityIdentity({
+        darkMode: true,
+        bsbCommunityInstallToken: "123e4567-e89b-42d3-a456-426614174999",
+        [`communityLocalName:${BASE}`]: "旧名",
+        __communityIdentity: identity,
+    });
+    expect(extracted.config).toEqual({ darkMode: true });
+    expect(extracted.identity).toEqual(identity);
 });

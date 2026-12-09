@@ -161,7 +161,7 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
                 <p role="status" className="u-mZ grey-text">{this.computeIndicatorText()}</p>
                 <p className="videoListDisclaimer">{uiMessage("disclaimer")}</p>
                 <Button id="refreshSegmentsButton" aria-label={uiMessage("refreshSegments")} title={uiMessage("refreshSegments")} shape="circle" type="text" onClick={this.refreshSegments.bind(this)}>
-                    <RefreshIcon spin={this.state.loading} style={{ fontSize: 16, padding: 1 }} />
+                    <RefreshIcon color="currentColor" spin={this.state.loading} style={{ fontSize: 16, padding: 1 }} />
                 </Button>
 
                 {/* Video Segments */}

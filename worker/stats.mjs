@@ -31,7 +31,8 @@ export async function stats(db,actor,year,calendar,person){
  const [pos]=await q("SELECT count(*) positiveSegments FROM credits c WHERE c.actor=? AND "+score+">0",actor);
  const rec=await q("SELECT c.id,m.action actionType,m.created timeSubmitted,"+score+" score,(SELECT sum(n) FROM hits h WHERE h.id=c.id) skips FROM credits c JOIN mark_meta m ON m.id=c.id WHERE actor=? ORDER BY m.created DESC,c.id LIMIT 10",actor);
  const recentSubmissions=rec.map(r=>({...segment({...r,savedMs:0}),timeSubmitted:r.timeSubmitted,actionType:r.actionType,status:r.score<=-2?"hidden":"visible",positive:r.score>0}));
- return {...head,lifetime:{...counts,...usage,...pos},recentSubmissions,userName:label(actor),todaySubmissions:submissions.find(r=>r.date===today)?.count||0,detailStart:days(6),submissionBasis:"existing_segments",
+ const nickRow=await db.prepare("SELECT nickname FROM public_nicknames WHERE actor=?").bind(actor).first();
+ return {...head,lifetime:{...counts,...usage,...pos},recentSubmissions,userName:nickRow?.nickname||label(actor),todaySubmissions:submissions.find(r=>r.date===today)?.count||0,detailStart:days(6),submissionBasis:"existing_segments",
  impact:Array.from({length:90},(_,i)=>{const date=days(89-i),before=date<started.slice(0,10);return byDate.has(date)?{...byDate.get(date),status:"partial"}:{date,skips:before?null:0,savedMs:before?null:0,status:before?"unavailable":"partial"}}),
  categories:[],topSegments:await ranks(days(6)),historicalTopSegments:await ranks("0000")};
 }

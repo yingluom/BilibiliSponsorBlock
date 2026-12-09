@@ -57,6 +57,9 @@ class PopupFooter extends React.Component<PopupFooterProps, PopupFooterState> {
                         <a href="https://yingluom.github.io/u" target="_blank" rel="noopener noreferrer">
                             {uiMessage("serverStatus")}
                         </a>
+                        <a href="https://yingluom.github.io/n/" target="_blank" rel="noopener noreferrer">
+                            {uiMessage("nodeSpeedtestPage")}
+                        </a>
                         <button
                             type="button"
                             className="sbFooterButton"

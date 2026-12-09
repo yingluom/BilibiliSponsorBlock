@@ -115,7 +115,9 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
             <>
                 {/* <!-- Toggle Box --> */}
                 <div className="sbControlsMenu">
-                    <label
+                    <button
+                        type="button"
+                        aria-pressed={this.state.hasWhiteListed}
                         className={"sbControlsMenu-item" + (this.state.hasVideo ? "" : " hidden")}
                         onClick={this.toggleWhiteList.bind(this)}
                     >
@@ -136,16 +138,16 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                                 this.state.hasWhiteListed ? "removeFromWhitelist" : "whitelistChannel"
                             )}
                         </span>
-                    </label>
+                    </button>
 
                     <label htmlFor="toggleSwitch" className="toggleSwitchContainer sbControlsMenu-item">
                         <ConfigProvider
                             theme={{
                                 algorithm: theme.defaultAlgorithm,
                                 token: {
-                                    colorPrimary: "#00a205",
-                                    colorTextQuaternary: "#ccc",
-                                    colorTextTertiary: "#ddd",
+                                    colorPrimary: "#387666",
+                                    colorTextQuaternary: "#697d78",
+                                    colorTextTertiary: "#526a63",
                                 },
                                 components: { Switch: { trackMinWidth: 50, trackHeight: 23 } },
                             }}
@@ -168,7 +170,7 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                     >
                         <img
                             src="/icons/settings.svg"
-                            alt="Settings icon"
+                            alt=""
                             width="23"
                             height="23"
                             className="sbControlsMenu-itemIcon"

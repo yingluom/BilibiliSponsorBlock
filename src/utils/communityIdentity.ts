@@ -45,22 +45,33 @@ export async function readCommunityIdentity(): Promise<Record<string, string>> {
     return pickCommunityIdentity(all ?? {});
 }
 
-// Returns a copy of a local-storage export with the identity attached.
-// Exports without any identity stay byte-identical to the old format.
-export function attachCommunityIdentity(
-    localExport: Record<string, unknown>,
-    identity: Record<string, string>
-): Record<string, unknown> {
-    if (Object.keys(identity).length === 0) return localExport;
-    return { ...localExport, [COMMUNITY_IDENTITY_FIELD]: identity };
+function stripCommunityIdentityKeys(record: Record<string, unknown>): Record<string, unknown> {
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(record)) {
+        if (key !== COMMUNITY_IDENTITY_FIELD && !isCommunityIdentityKey(key)) {
+            cleaned[key] = value;
+        }
+    }
+    return cleaned;
 }
 
-// Splits an imported local config into the Config.local entries and the
-// validated identity. Old exports have no identity field and pass through.
+// Returns a copy of an export with the identity attached under one canonical field.
+// Exports without any identity stay byte-identical to the old format.
+export function attachCommunityIdentity(
+    exportData: Record<string, unknown>,
+    identity: Record<string, string>
+): Record<string, unknown> {
+    const cleaned = stripCommunityIdentityKeys(exportData);
+    if (Object.keys(identity).length === 0) return Object.keys(cleaned).length === Object.keys(exportData).length ? exportData : cleaned;
+    return { ...cleaned, [COMMUNITY_IDENTITY_FIELD]: identity };
+}
+
+// Splits an imported config into regular Config entries and the validated identity.
+// Old exports have no identity field and pass through.
 export function extractCommunityIdentity(parsed: Record<string, unknown>): {
     config: Record<string, unknown>;
     identity: Record<string, string>;
 } {
-    const { [COMMUNITY_IDENTITY_FIELD]: rawIdentity, ...config } = parsed;
-    return { config, identity: validateCommunityIdentity(rawIdentity) };
+    const rawIdentity = parsed[COMMUNITY_IDENTITY_FIELD];
+    return { config: stripCommunityIdentityKeys(parsed), identity: validateCommunityIdentity(rawIdentity) };
 }

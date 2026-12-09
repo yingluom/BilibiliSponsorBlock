@@ -31,3 +31,30 @@ test("refresh replaces only the matching binding and preserves usable data on fa
     assert.equal((await refresh()).status, 503);
     assert.equal(read(), "[[30,40,100]]");
 });
+
+test("personal contributionStats returns published nickname when present", async (t) => {
+    const sql = new DatabaseSync(":memory:");
+    t.after(() => sql.close());
+    for (const file of ["community.sql", "stats.sql", "nicknames.sql"]) sql.exec(readFileSync(new URL(file, import.meta.url), "utf8"));
+    const db = {
+        prepare: (query) => {
+            const wrap = (...args) => ({
+                first: async () => sql.prepare(query).get(...args),
+                all: async () => ({ results: sql.prepare(query).all(...args) }),
+                run: async () => ({ meta: sql.prepare(query).run(...args) }),
+            });
+            return { ...wrap(), bind: (...args) => wrap(...args) };
+        },
+    };
+    const token = crypto.randomUUID();
+    const res = (path, body) => worker.fetch(new Request("https://example.test/community" + path, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    }), { SEGMENTS: db, COMMUNITY_ENABLED: "true" });
+
+    const before = await (await res("/api/contributionStats", { token, year: 2026 })).json();
+    assert.match(before.userName, /^贡献者 [a-f0-9]{8}$/);
+
+    assert.equal((await res("/api/publicNickname", { token, operation: "publish", nickname: "测试昵称" })).status, 200);
+    const after = await (await res("/api/contributionStats", { token, year: 2026 })).json();
+    assert.equal(after.userName, "测试昵称");
+});

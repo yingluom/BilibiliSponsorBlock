@@ -14,12 +14,27 @@ export function enhanceHome(html,locale,statsPath,title){
         en:["Add to Chrome","Download Firefox desktop test build","Check platform support"],
         ja:["Chrome に追加","Firefox デスクトップテスト版","対応環境を確認"],
     }[locale];
-    const picker=`<p><a id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-other="${choices[2]}" href="/r">${releases}</a></p>`;
+    const navWords={
+        "zh-CN":["主导航","简体中文","服务状态","试播示例视频","节点测速"],
+        "zh-TW":["主選單","繁體中文","服務狀態","試播範例影片","節點測速"],
+        en:["Main navigation","English","Service status","Try a marked video","Speedtest"],
+        ja:["メインナビゲーション","日本語","稼働状況","区間付き動画で試す","速度測定"],
+    }[locale];
+    const statusPath = locale === "zh-CN" ? "/u/" : "/" + locale + "/u/";
+    const speedtestPath = locale === "zh-CN" ? "/n/" : "/" + locale + "/n/";
     const previewLabel={"zh-CN":"观看操作演示","zh-TW":"觀看操作示範",en:"Watch the extension in action",ja:"操作デモを見る"}[locale];
     const preview='<details class="demo-preview"><summary>'+previewLabel+'</summary><video controls playsinline preload="none" src="/demo.mp4"></video></details>';
-    return html.replace("<nav ",`<a class="skip" href="#main">${skip}</a><nav `).replace("</nav>",`<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><select id="theme"></select></nav>`)
-      .replace("<main>",'<main id="main" tabindex="-1">').replace('<section id="install"',stats+'<section id="install"')
-      .replace(/(<section id="install"[^>]*>[\s\S]*?)(<\/section>)/,`$1${picker}<details><summary>${firefox}</summary><p>${instructions} <a href="/r">${releases}</a></p></details><a href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md">${platforms}</a>$2`)
+    return html.replace(/<nav[^>]*>(<a class="brand".*?<\/a>)(.*?)<\/nav>/, (_,brand,languages) =>
+        `<a class="skip" href="#main">${skip}</a><nav aria-label="${navWords[0]}">${brand}<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><a href="${speedtestPath}">${navWords[4]}</a><a href="${statusPath}">${navWords[2]}</a><details class="languages"><summary>${navWords[1]}</summary><div>${languages}</div></details><select id="theme"></select></nav>`)
+      .replace('<main>','<main id="main" tabindex="-1">')
+      .replace(/<a class="download" href="([^"]+)">[^<]+<\/a>/, (_,url) =>
+        `<a class="download" id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-other="${choices[2]}" data-store="${url}" href="#install">${install}</a>`)
+      .replace(/(<a class="trial"[^>]+>[^<]+<\/a>)<a href="\/s">[^<]+<\/a>/,'$1')
+      .replace(/(<section id="install".*?<h3>Chrome<\/h3><p>.*?<\/p>)/, '$1<a href="https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe">'+choices[0]+'</a>')
+      .replace(/(<section id="install"[^>]*>[\s\S]*?)(<\/section>)/,`$1<details><summary>${firefox}</summary><p>${instructions} <a href="/r">${releases}</a></p></details><a href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md">${platforms}</a>$2`)
+      .replace(/(<section id="demo"[^>]*><h2><a href="\/v">)[^<]+/, '$1'+navWords[3])
       .replace(/(<section id="demo"[^>]*>[\s\S]*?)(<\/section>)/,(_,content,end)=>content+preview+end)
-      + '<script type="module" src="/home-controls.js"></script>';
+      .replace('<section id="support">',stats+'<section id="support">')
+      .replace(/<a href="\/u">[^<]+<\/a>/,'')
+      .replace("</html>", '<script type="module" src="/home-controls.js"></script></html>');
 }

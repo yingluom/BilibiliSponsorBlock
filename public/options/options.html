@@ -24,51 +24,54 @@
 			</div>
 
 			<nav id="navigation" aria-label="__MSG_Options__">
-				<button type="button" class="tab-heading" aria-controls="behavior" data-for="behavior">__MSG_optionsTabBehavior__</button>
+				<button type="button" class="tab-heading" aria-controls="behavior" data-for="behavior"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7h7m4 0h7M3 17h11m4 0h3M10 4v6m6 4v6"/></svg>__MSG_optionsTabBehavior__</button>
 
 
-				<button type="button" class="tab-heading" aria-controls="interface" data-for="interface">__MSG_optionsTabInterface__</button>
+				<button type="button" class="tab-heading" aria-controls="interface" data-for="interface"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg>__MSG_optionsTabInterface__</button>
 
-				<button type="button" class="tab-heading" aria-controls="keybinds" data-for="keybinds">__MSG_optionsTabKeyBinds__</button>
+				<button type="button" class="tab-heading" aria-controls="keybinds" data-for="keybinds"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M2 6h20v12H2zM6 10h1m3 0h1m3 0h1m3 0h1M8 14h8"/></svg>__MSG_optionsTabKeyBinds__</button>
 
-				<button type="button" class="tab-heading" aria-controls="import" data-for="import">__MSG_optionsTabBackup__</button>
+				<button type="button" class="tab-heading" aria-controls="import" data-for="import"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 14v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg>__MSG_optionsTabBackup__</button>
 
-				<button type="button" class="tab-heading" aria-controls="advanced" data-for="advanced">__MSG_optionsTabAdvanced__</button>
+				<button type="button" class="tab-heading" aria-controls="advanced" data-for="advanced"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 3v6m0 4v8m7-18v11m0 4v3m7-18v3m0 4v11M2 11h6m1 5h6m1-8h6"/></svg>__MSG_optionsTabAdvanced__</button>
 
-				<button type="button" class="tab-heading" aria-controls="experiment" data-for="experiment">__MSG_optionsTabExperiment__</button>
+				<button type="button" class="tab-heading" aria-controls="experiment" data-for="experiment"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 15h10"/></svg>__MSG_optionsTabExperiment__</button>
 			</nav>
 
-			<div class="community-language">
-                <label for="communityUiLanguage">__MSG_languageLabel__</label>
-                <select id="communityUiLanguage" aria-describedby="community-language-help">
-                    <option value="auto">__MSG_languageAuto__</option>
-                    <option value="zh-CN">简体中文</option>
-                    <option value="zh-TW">繁體中文</option>
-                    <option value="en">English</option>
-                    <option value="ja">日本語（プレビュー）</option>
-                </select>
-                <small id="community-language-help">__MSG_languageHelp__</small>
-            </div>
-			<div class="community-language" id="communityGitHubUpdate">
-				<button type="button" id="communityUpdateCheck">__MSG_communityUpdateCheck__</button>
-				<span id="communityUpdateStatus" role="status"></span>
-				<a id="communityUpdateDownload" target="_blank" rel="noopener noreferrer" hidden>__MSG_communityUpdateDownload__</a>
-				<details><summary>__MSG_help__</summary><small>__MSG_communityUpdateHelp__</small></details>
-			</div>
 			<div id="firefoxCommunityConsent" hidden>
 				<button type="button" id="firefoxEnableCommunity">__MSG_firefoxEnableCommunity__</button>
 				<small>__MSG_firefoxCommunityPrivacy__</small>
 			</div>
-			<div id="createdBy" class="titleBar">
-				<nav class="page-links" aria-label="__MSG_pageNavigation__">
-					<a href="../contributions/index.html">__MSG_myContributions__</a>
-					<a href="https://yingluom.github.io/" target="_blank" rel="noopener noreferrer">__MSG_website__ <span aria-hidden="true">↗</span></a>
-				</nav>
-				<div>
-					<a href="https://github.com/yingluom/BilibiliSponsorBlock">__MSG_communityMaintainedBy__</a> · <a href="https://github.com/hanydd/BilibiliSponsorBlock">__MSG_upstreamCredit__</a>
+			<details id="navigation-tools" open>
+				<summary>__MSG_moreTools__</summary>
+				<div class="community-language">
+	                <label for="communityUiLanguage">__MSG_languageLabel__</label>
+	                <select id="communityUiLanguage" aria-describedby="community-language-help">
+	                    <option value="auto">__MSG_languageAuto__</option>
+	                    <option value="zh-CN">简体中文</option>
+	                    <option value="zh-TW">繁體中文</option>
+	                    <option value="en">English</option>
+	                    <option value="ja">日本語（プレビュー）</option>
+	                </select>
+	                <details><summary>__MSG_help__</summary><small id="community-language-help">__MSG_languageHelp__</small></details>
+	            </div>
+				<div class="community-language" id="communityGitHubUpdate">
+					<button type="button" id="communityUpdateCheck">__MSG_communityUpdateCheck__</button>
+					<span id="communityUpdateStatus" role="status"></span>
+					<a id="communityUpdateDownload" target="_blank" rel="noopener noreferrer" hidden>__MSG_communityUpdateDownload__</a>
+					<details><summary>__MSG_help__</summary><small>__MSG_communityUpdateHelp__</small></details>
 				</div>
-				<a href="https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose" target="_blank" rel="noopener" id="sbDonate">(__MSG_communityFeedback__)</a>
-			</div>
+				<div id="createdBy" class="titleBar">
+					<nav class="page-links" aria-label="__MSG_pageNavigation__">
+						<a href="../contributions/index.html">__MSG_myContributions__</a>
+						<a href="https://yingluom.github.io/" target="_blank" rel="noopener noreferrer">__MSG_website__ <span aria-hidden="true">↗</span></a>
+					</nav>
+					<div>
+						<a href="https://github.com/yingluom/BilibiliSponsorBlock">__MSG_communityMaintainedBy__</a> · <a href="https://github.com/hanydd/BilibiliSponsorBlock">__MSG_upstreamCredit__</a>
+					</div>
+					<a href="https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose" target="_blank" rel="noopener" id="sbDonate">(__MSG_communityFeedback__)</a>
+				</div>
+			</details>
 		</div>
 
 		<div id="options">
@@ -909,7 +912,16 @@
 							</div>
 						</div>
 
-						<div id="serverMirrorContent" hidden>
+						<details class="server-comparison">
+                            <summary>__MSG_nodeCompareTitle__</summary>
+                            <p>__MSG_nodeCompareHint__</p>
+                            <div class="server-comparison-actions">
+                                <button class="server-node-action" id="compareServerNodes" type="button">__MSG_nodeCompareStart__</button>
+                                <a class="server-node-action" href="https://yingluom.github.io/n/" target="_blank" rel="noopener noreferrer">__MSG_nodeSpeedtestPage__ ↗</a>
+                            </div>
+                            <ol id="nodeTimingResults" aria-live="polite" style="overflow-wrap:anywhere"></ol>
+                        </details>
+                        <div id="serverMirrorContent" hidden>
 							<div id="serverNodeList"></div>
 
 							<div class="server-add-row">

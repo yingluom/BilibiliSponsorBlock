@@ -1,4 +1,36 @@
 {
+    "nodeCompareTitle": {
+        "message": "本机线路测速"
+    },
+    "nodeCompareHint": {
+        "message": "从此浏览器测试已配置节点，使用固定的公开查询。两项均通过的节点按查询耗时排列，结果仅在此显示。"
+    },
+    "nodeCompareStart": {
+        "message": "开始测速"
+    },
+    "nodeUnverified": {
+        "message": "未验证"
+    },
+    "nodeFastest": {
+        "message": "最快"
+    },
+    "nodeUsePrimary": {
+        "message": "设为首选"
+    },
+    "nodeSpeedtestPage": {
+        "message": "在线节点测速"
+    },
+    "nodeTiming": {
+        "message": "就绪 $READY$ · 查询 $LOOKUP$",
+        "placeholders": {
+            "ready": {
+                "content": "$1"
+            },
+            "lookup": {
+                "content": "$2"
+            }
+        }
+    },
     "moreTools": {"message": "更多工具"},
     "firefoxEnableCommunity": {"message": "启用社区贡献"},
     "firefoxCommunityPrivacy": {"message": "投票、提交标注或查看个人贡献时，允许向所选服务器发送随机生成的贡献者令牌。"},

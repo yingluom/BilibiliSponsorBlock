@@ -1,4 +1,36 @@
 {
+    "nodeCompareTitle": {
+        "message": "Compare connections"
+    },
+    "nodeCompareHint": {
+        "message": "Test configured servers from this browser using a fixed public lookup. Servers that pass both checks are sorted by lookup time. Results stay on this page."
+    },
+    "nodeCompareStart": {
+        "message": "Run checks"
+    },
+    "nodeUnverified": {
+        "message": "Unverified"
+    },
+    "nodeFastest": {
+        "message": "Fastest"
+    },
+    "nodeUsePrimary": {
+        "message": "Use as primary"
+    },
+    "nodeSpeedtestPage": {
+        "message": "Public speedtest"
+    },
+    "nodeTiming": {
+        "message": "Ready $READY$ · Lookup $LOOKUP$",
+        "placeholders": {
+            "ready": {
+                "content": "$1"
+            },
+            "lookup": {
+                "content": "$2"
+            }
+        }
+    },
     "moreTools": {"message": "More tools"},
     "firefoxEnableCommunity": {"message": "Enable community contributions"},
     "firefoxCommunityPrivacy": {"message": "Allow a random contributor token to be sent to the selected server when you vote, submit segments or view your contributions."},

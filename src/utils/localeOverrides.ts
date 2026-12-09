@@ -88,6 +88,9 @@ export const uiOverrides: Record<string, Record<string, string>> = {
         shortCheck:"These submissions are shorter than your minimum duration setting. They may already be submitted but ignored because of that setting. Submit anyway?"
     },
     ja: {
+        nodeCompareTitle:"接続先を比較", nodeCompareHint:"設定済みのサーバーに、このブラウザーから固定の公開クエリを送信します。両方の確認に成功したサーバーを検索時間順に表示します。結果はこのページにのみ表示されます。",
+        nodeCompareStart:"計測する", nodeUnverified:"未確認", nodeTiming:"応答 $1 · 検索 $2",
+        nodeFastest:"最速", nodeUsePrimary:"優先に設定", nodeSpeedtestPage:"公開ノード速度測定",
         moreTools: "その他のツール",
         segmentCachedRateLimited: "リクエスト制限中です。端末に保存された区間を表示しています。",
         segmentCachedUnavailable: "区間サービスを利用できないため、端末に保存された区間を表示しています。",

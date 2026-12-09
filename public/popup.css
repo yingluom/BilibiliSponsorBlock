@@ -7,6 +7,38 @@
 	--sb-red-bg-color: #00a1d6;
 }
 
+/* Scope the palette to the popup, including the embedded player sidebar. */
+#sponsorBlockPopupBody {
+    --sb-main-bg-color: #263c41;
+    --sb-main-fg-color: #f1f7ed;
+    --sb-grey-bg-color: #304b50;
+    --sb-grey-fg-color: #cfe0da;
+    --sb-red-bg-color: #a8dfce;
+    --popup-action: #d5cfef;
+    --popup-action-ink: #323654;
+    --popup-hover: #435f63;
+    --popup-line: #54706e;
+}
+
+@media (prefers-color-scheme: light) {
+    #sponsorBlockPopupBody {
+        --sb-main-bg-color: #f0f6ee;
+        --sb-main-fg-color: #213d38;
+        --sb-grey-bg-color: #fcfcf5;
+        --sb-grey-fg-color: #49605a;
+        --sb-red-bg-color: #316c60;
+        --popup-action: #e2dcf5;
+        --popup-action-ink: #413a60;
+        --popup-hover: #dbe9dc;
+        --popup-line: #c2d3c7;
+        color-scheme: light;
+    }
+
+    #sponsorblockPopup :is(.sbControlsMenu-item, #issueReporterImportExport, #setUsernameContainer, #setUsername, .sbVoteButtonsContainer, .sbCloseButton) img {
+        filter: brightness(.22);
+    }
+}
+
 body {
 	-webkit-font-smoothing: antialiased;
 }
@@ -60,7 +92,7 @@ select {
  * Main containers
  */
 #sponsorBlockPopupHTML {
-	color-scheme: dark;
+	color-scheme: light dark;
 	max-height: 600px;
 	overflow-y: auto;
 }
@@ -73,7 +105,7 @@ select {
 	font-family: var(--sb-main-font-family);
 	background-color: var(--sb-main-bg-color);
 	color: var(--sb-main-fg-color);
-	color-scheme: dark;
+	color-scheme: light dark;
 }
 
 #sponsorblockPopup {
@@ -99,8 +131,8 @@ select {
 	padding: 8px;
 	font-size: 1em;
 	font-weight: 700;
-	color: var(--sb-main-fg-color);
-	background-color: var(--sb-red-bg-color);
+	color: var(--popup-action-ink);
+	background-color: var(--popup-action);
 	cursor: pointer;
 }
 
@@ -137,13 +169,17 @@ select {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	gap: 6px;
 	font-weight: bold;
 	user-select: none;
-	padding: 10px 0px 0px;
-	font-size: 22px;
+	padding: 12px 16px 2px;
+	font-size: 18px;
+	line-height: 1.28;
 }
 .sbPopupLogo img {
-	margin: 8px;
+	width: 34px;
+	height: 34px;
+	margin: 4px 6px 4px 0;
 	flex-shrink: 0;
 }
 .sbPopupLogo p {
@@ -158,6 +194,7 @@ select {
 }
 
 #refreshSegmentsButton {
+	color: var(--sb-red-bg-color);
 	display: flex;
 	align-items: center;
 	padding: 5px;
@@ -210,14 +247,19 @@ select {
  * <details> wrapper around each segment
  */
 .votingButtons {
-	border-radius: 8px;
-	margin: 1px 16px;
+	border-radius: 10px;
+	border: 1px solid transparent;
+	margin: 2px 16px;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .votingButtons[open] {
-	padding-bottom: 5px;
+	padding-bottom: 6px;
+	border-color: var(--popup-line);
+	background-color: color-mix(in srgb, var(--sb-grey-bg-color) 65%, transparent);
 }
 .votingButtons:hover {
 	background-color: var(--sb-grey-bg-color);
+	border-color: var(--popup-line);
 }
 
 /*
@@ -242,11 +284,11 @@ select {
 }
 
 .segmentActive {
-	color: #bdfffb;
+	color: var(--sb-red-bg-color);
 }
 
 .segmentPassed {
-	color: #adadad;
+	color: var(--sb-grey-fg-color);
 }
 
 /*
@@ -270,8 +312,22 @@ select {
 }
 
 .sbVoteButtonsContainer {
-	text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 2px;
 }
+.sbVoteButtonsContainer button.voteButton {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+}
+.sbVoteButtonsContainer button.voteButton:hover { background: var(--popup-hover); }
 
 /*
  * "Voted!" text that appears after voting on a segment
@@ -284,15 +340,17 @@ select {
  * Main controls menu
  */
 .sbControlsMenu {
-	margin: 16px;
+	margin: 14px 16px;
 	margin-top: 6px;
-	border-radius: 8px;
+	border-radius: 12px;
+	border: 1px solid var(--popup-line);
 	background-color: var(--sb-grey-bg-color);
 	justify-content: space-evenly;
 	overflow: hidden;
 	display: flex;
 }
 .sbControlsMenu-item {
+	color: var(--sb-main-fg-color);
 	display: flex;
 	align-items: center;
 	flex-direction: column;
@@ -306,7 +364,7 @@ select {
 	transition: background-color 0.2s ease-in-out;
 }
 .sbControlsMenu-item:hover {
-	background-color: #444;
+	background-color: var(--popup-hover);
 }
 .sbControlsMenu-itemIcon {
 	margin-bottom: 6px;
@@ -366,7 +424,7 @@ select {
 	margin: 16px;
 	padding: 8px 14px;
 	border-radius: 8px;
-	border: 2px solid var(--sb-grey-bg-color);
+	border: 1px solid var(--popup-line);
 }
 
 .portVideoSection {
@@ -395,10 +453,10 @@ select {
 	color: var(--sb-main-fg-color);
 	border: none;
 	border-radius: 4px;
-	background-color: #333;
+	background-color: var(--sb-grey-bg-color);
 }
 .portVideoButton:hover {
-	background-color: #444;
+	background-color: var(--popup-hover);
 }
 
 /*
@@ -409,7 +467,7 @@ select {
 	padding: 8px 14px;
 	text-align: left;
 	border-radius: 8px;
-	border: 2px solid var(--sb-grey-bg-color);
+	border: 1px solid var(--popup-line);
 }
 .sponsorStartHint {
 	display: block;
@@ -435,7 +493,7 @@ select {
 }
 .sbMediumButton:hover,
 .sbMediumButton:focus {
-	background-color: #00a1d6;
+	background-color: var(--sb-red-bg-color);
 	outline: none;
 }
 .sbMediumButton:active {
@@ -453,15 +511,22 @@ select {
  * Your Work box
  */
 .sbYourWorkBox {
-	margin: 16px;
+	margin: 14px 16px;
 	margin-bottom: 8px;
-	border-radius: 8px;
-	border: 2px solid var(--sb-grey-bg-color);
+	border-radius: 12px;
+	border: 1px solid var(--popup-line);
+	background: color-mix(in srgb, var(--sb-main-bg-color) 72%, var(--sb-grey-bg-color));
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.sbYourWorkBox .sbHeader {
+	padding: 10px 14px 8px;
+	font-size: 16px;
+	letter-spacing: -0.01em;
 }
 .sbYourWorkCols {
 	display: flex;
-	border-top: 2px solid var(--sb-grey-bg-color);
-	border-bottom: 2px solid var(--sb-grey-bg-color);
+	border-top: 1px solid var(--popup-line);
+	border-bottom: 1px solid var(--popup-line);
 }
 
 .sbStatsSentence {
@@ -560,7 +625,7 @@ select {
 	flex: 0 0 auto;
 	min-width: max-content;
 	padding: 8px;
-	border-left: 2px solid var(--sb-grey-bg-color);
+	border-left: 1px solid var(--popup-line);
 }
 
 /*
@@ -571,7 +636,7 @@ select {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 4px 6px;
-	padding: 10px 0 6px;
+	padding: 10px 12px;
 	border-top: 1px solid var(--sb-grey-bg-color);
 	font-size: 12px;
 }
@@ -580,16 +645,18 @@ select {
 	color: var(--sb-main-fg-color);
 	font: inherit;
 	text-decoration: none;
-	border: 1px solid transparent;
-	border-radius: 6px;
+	border: 1px solid var(--popup-line);
+	border-radius: 7px;
 	background: var(--sb-grey-bg-color);
-	padding: 4px 7px;
+	padding: 4px 8px;
 	max-width: 100%;
 	overflow-wrap: anywhere;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 #sbFooter a:hover,
 #sbFooter button:hover {
-	border-color: currentColor;
+	border-color: var(--sb-red-bg-color);
+	background: var(--popup-hover);
 }
 #sbFooter a:focus-visible,
 #sbFooter button:focus-visible {
@@ -662,7 +729,7 @@ select {
 }
 /* A quiet discovery dot; dismissal stays in the popover, outside the icon. */
 .sbContributionCalendar[data-new] {
-	color: #00a1d6;
+	color: var(--sb-red-bg-color);
 }
 .sbContributionNew {
 	position: absolute;
@@ -671,7 +738,7 @@ select {
 	width: 6px;
 	height: 6px;
 	border-radius: 50%;
-	background: #00a1d6;
+	background: var(--sb-red-bg-color);
 	box-shadow: 0 0 0 2px var(--sb-main-bg-color);
 	pointer-events: none;
 }
@@ -697,7 +764,7 @@ select {
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: #00a1d6;
+	color: var(--sb-red-bg-color);
 	font: inherit;
 	cursor: pointer;
 }
@@ -711,11 +778,11 @@ select {
 }
 #mainControls .sbMediumButton {
 	border-radius: 8px;
-	background-color: #086a89;
-	color: white;
+	background-color: var(--popup-action);
+	color: var(--popup-action-ink);
 	line-height: 1.35;
 }
-#mainControls .sbMediumButton:hover { background-color: #075570; }
+#mainControls .sbMediumButton:hover { background-color: color-mix(in srgb, var(--popup-action) 85%, var(--popup-action-ink)); }
 .sbControlsMenu-item { border-radius: 8px; }
 #sbFooter { row-gap: 6px; }
 #sponsorblockPopup :is(button, a):focus-visible {
@@ -726,11 +793,21 @@ select {
 	.sbControlsMenu-item, #mainControls .sbMediumButton { transition: background-color 120ms ease; }
 }
 
+#sponsorblockPopup .ant-spin,
+#sponsorblockPopup .ant-spin-dot-item {
+	color: var(--sb-red-bg-color);
+}
 .sbFooterTools summary {
 	cursor: pointer;
-	padding: 5px 7px;
+	padding: 4px 8px;
+	border: 1px solid var(--popup-line);
 	border-radius: 6px;
+	background: var(--sb-grey-bg-color);
 	color: var(--sb-main-fg-color);
+	list-style-position: inside;
+}
+.sbFooterTools summary:hover {
+	border-color: currentColor;
 }
 .sbFooterTools summary:focus-visible {
 	outline: 2px solid var(--sb-red-bg-color);
@@ -738,3 +815,42 @@ select {
 }
 .sbFooterTools[open] { flex-basis: 100%; text-align: start; }
 .sbFooterTools > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
+
+#sbFooter > button:first-of-type::before,
+#sbFooter > a[href="https://yingluom.github.io/"]::before,
+#sbFooter > a[href$="/f"]::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-end: .3em;
+    vertical-align: -.14em;
+    background: currentColor;
+    mask: var(--footer-icon) center / contain no-repeat;
+}
+#sbFooter > button:first-of-type {
+    --footer-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zm-3-12a3%203%200%200%201%206%200c0%202-3%202-3%205m0%202v1%22/%3E%3C/svg%3E");
+}
+#sbFooter > a[href="https://yingluom.github.io/"] {
+    --footer-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zm0-18c-5%205-5%2013%200%2018%205-5%205-13%200-18zM3%2012h18%22/%3E%3C/svg%3E");
+}
+#sbFooter > a[href$="/f"] {
+    --footer-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h16v12H9l-5%204zM8%208h8m-8%204h5%22/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #sponsorblockPopup, .sbFooterTools[open] > div {
+        animation: popup-reveal 160ms ease-out;
+    }
+}
+@keyframes popup-reveal {
+    from { opacity: .65; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #sponsorblockPopup .anticon-spin,
+    #sponsorblockPopup .anticon-spin::before { animation: none; }
+    #sponsorblockPopup .SBWhitelistIcon,
+    #sponsorblockPopup .sbControlsMenu-item { transition: none; }
+}

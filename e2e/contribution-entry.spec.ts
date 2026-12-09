@@ -5,12 +5,14 @@ test("contribution discovery dot supports hover, keyboard and permanent dismissa
     await writeLocalStorage(worker,{contributionCalendarNewDismissed:false});
     await page.setViewportSize({width:400,height:650});
     await page.goto(`chrome-extension://${extensionId}/popup.html`);
+    await page.emulateMedia({colorScheme:"light"});
     const entry=page.getByRole("button",{name:"我的贡献",exact:true});
     const dot=page.locator(".sbContributionNew");
     const dismiss=page.getByRole("button",{name:"不再显示我的贡献的新功能提示"});
     await expect(dot).toBeVisible();
     await expect(page.locator(".sbYourWorkBox .ant-spin-spinning")).toHaveCount(0);
-    await expect(entry).toHaveCSS("color", "rgb(0, 161, 214)");
+    await expect(entry).toHaveCSS("color", "rgb(49, 108, 96)");
+    await expect(dot).toHaveCSS("background-color", "rgb(49, 108, 96)");
     const before=await entry.boundingBox();
     await entry.hover();
     await expect(page.getByText("查看提交记录和收获",{exact:true})).toBeVisible();
@@ -64,6 +66,8 @@ test("options and contributions link to each other in the same tab", async ({ ex
     await page.goto(`${base}/options/options.html`);
     const entry = page.locator("#createdBy nav a[href='../contributions/index.html']");
     await expect(entry).toHaveText(/我的贡献|我的貢獻/);
+    await expect(entry).toBeHidden();
+    await page.locator("#navigation-tools > summary").press("Enter");
     await entry.click();
     await expect(page).toHaveURL(`${base}/contributions/index.html`);
     const nav = page.getByRole("navigation", { name: "页面导航" });
