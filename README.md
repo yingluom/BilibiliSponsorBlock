@@ -15,7 +15,7 @@
 | --- | --- |
 | Chrome 桌面版 | 下载 [`Chrome-community-stats.zip`][chrome] 并解压到固定目录。在 `chrome://extensions` 开启「开发者模式」，点「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的目录。 |
 | Edge 桌面版 | 从[发布页][release-version]下载 `Edge-BilibiliSponsorBlock-Community-1.0.6.zip` 并解压。在 `edge://extensions` 开启「开发人员模式」后加载包含 `manifest.json` 的目录。[Edge 商店提交已暂停][edge-store]。 |
-| Firefox 桌面版（140+） | 从[发布页][release-version]下载 `Firefox-BilibiliSponsorBlock-Community-1.0.6.zip`，在 `about:debugging#/runtime/this-firefox` 选择「临时载入附加组件」，选中 ZIP。此包未签名，重启 Firefox 后需重新加载；尚无已确认的 Mozilla 附加组件商店上架。 |
+| Firefox 桌面版（140+） | 日常使用请从 [Mozilla 附加组件商店](https://addons.mozilla.org/en-US/firefox/addon/bilibilisponsorblock-community/) 安装（目前为 0.18.0）。GitHub [1.0.6 ZIP][release-version] 是未签名测试包，只能通过 `about:debugging#/runtime/this-firefox` 临时加载；重启后需重新加载。两个渠道的版本号不同，商店版不含此 PR 的备份修复。 |
 | Safari、Firefox Android | Safari 仅供[开发测试](CONTRIBUTING.md)，Firefox Android 尚未验证。另见[兼容性说明](COMPATIBILITY.md)。 |
 
 **更新 Chrome 或 Edge 的 ZIP 版：** 用新附件解压的文件覆盖原目录，在原扩展卡片上点「重新加载」，核对卡片上的版本号，再刷新已打开的 B 站标签页。无需先卸载；如果同时装了商店版和 ZIP 版，只启用一个。仍显示旧版本时，请在扩展卡片「详细信息」中核对加载路径。播放器弹窗可提示新版，也可在设置中手动检查。

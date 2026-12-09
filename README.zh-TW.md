@@ -22,7 +22,7 @@
 | --- | --- |
 | Chrome 桌面版 | 下載 [`Chrome-community-stats.zip`](https://yingluom.github.io/d) 並解壓縮到固定資料夾。到 `chrome://extensions` 啟用「開發人員模式」，按「載入未封裝項目」，選取直接含有 `manifest.json` 的資料夾。 |
 | Edge 桌面版 | 從[發行頁][release-version]下載 `Edge-BilibiliSponsorBlock-Community-1.0.6.zip` 並解壓縮。在 `edge://extensions` 啟用開發人員模式，再載入含有 `manifest.json` 的資料夾。[Edge 市集送審已暫停][edge-store]。 |
-| Firefox 桌面版（140+） | 從[發行頁][release-version]下載 `Firefox-BilibiliSponsorBlock-Community-1.0.6.zip`，到 `about:debugging#/runtime/this-firefox` 選擇暫時載入附加元件，再選取 ZIP。此套件未簽署，每次重啟 Firefox 都要重新載入；目前未確認已在 Mozilla 附加元件網站上架。 |
+| Firefox 桌面版（140+） | 日常使用請從 [Mozilla 附加元件商店](https://addons.mozilla.org/en-US/firefox/addon/bilibilisponsorblock-community/) 安裝（目前為 0.18.0）。GitHub [1.0.6 ZIP][release-version] 是未簽署的測試套件，只能透過 `about:debugging#/runtime/this-firefox` 暫時載入；重新啟動後需再次載入。兩個渠道的版本號不同，商店版不含本次的備份修正。 |
 | Safari、Firefox Android | Safari 僅供[開發測試](CONTRIBUTING.md)，Firefox Android 尚未驗證。另見[相容性說明](COMPATIBILITY.md)。 |
 
 **更新 Chrome 或 Edge 的 ZIP 版：** 用新版檔案覆蓋原資料夾，在原擴充功能卡片上按「重新載入」，確認卡片上的版本號，再重新整理已開啟的 B 站分頁。不必先移除擴充功能；若同時安裝商店版和 ZIP 版，只啟用其中一個。版本未變時，請在卡片的「詳細資料」中確認載入路徑。播放器內的彈出視窗與擴充功能設定都可以查看更新。

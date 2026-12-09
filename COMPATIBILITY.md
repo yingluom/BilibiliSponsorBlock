@@ -10,7 +10,7 @@
 | 版本更新 | Chrome 可在播放器弹窗看到更新提示，也可从设置手动检查。Firefox 商店版本的更新由 Firefox 处理。 |
 | 视频列表标签、锁定分类、分 P 替换和社区远程规则配置 | 对应服务接口还在维护清单，当前可用范围以实际客户端和服务为准。 |
 | Chrome 桌面版 | [Chrome 应用商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) 已上架 1.0.4。GitHub 提供可直接解压安装的稳定版 ZIP。 |
-| Firefox 桌面版 | GitHub 提供未签名测试 ZIP，需临时加载。商店版本以 Mozilla 后台状态为准。 |
+| Firefox 桌面版（140+） | 日常安装请用 [Mozilla 附加组件商店](https://addons.mozilla.org/en-US/firefox/addon/bilibilisponsorblock-community/)，当前为 0.18.0。GitHub 1.0.6 ZIP 是另一渠道的未签名测试包，需临时加载。 |
 | Edge、Firefox Android 和 Safari | 渠道和对应设备还需验证。 |
 
 ## 历史附件怎么选

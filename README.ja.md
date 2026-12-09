@@ -22,7 +22,7 @@ Bilibili の動画で、コミュニティが登録したスポンサー区間�
 | --- | --- |
 | Chrome デスクトップ版 | [`Chrome-community-stats.zip`](https://yingluom.github.io/d) をダウンロードし、移動や削除をしないフォルダーに展開します。`chrome://extensions` で「デベロッパー モード」をオンにし、「パッケージ化されていない拡張機能を読み込む」から `manifest.json` が入っているフォルダーを選びます。 |
 | Edge デスクトップ版 | [リリース][release-version]にある `Edge-BilibiliSponsorBlock-Community-1.0.6.zip` を展開します。`edge://extensions` で開発者モードをオンにし、`manifest.json` が入っているフォルダーを読み込みます。[Edge アドオンへの提出は見合わせています][edge-store]。 |
-| Firefox デスクトップ版（140 以降） | [リリース][release-version]にある `Firefox-BilibiliSponsorBlock-Community-1.0.6.zip` をダウンロードします。`about:debugging#/runtime/this-firefox` で「一時的なアドオンを読み込む」を選び、ZIP を指定します。署名されていないため、Firefox を再起動するたびに読み込み直してください。Mozilla のアドオンサイトでの公開は確認できていません。 |
+| Firefox デスクトップ版（140 以降） | 通常は [Mozilla アドオン](https://addons.mozilla.org/en-US/firefox/addon/bilibilisponsorblock-community/) からインストールしてください（現在は 0.18.0）。[GitHub の 1.0.6 ZIP][release-version] は未署名のテスト版です。`about:debugging#/runtime/this-firefox` から一時的に読み込み、Firefox の再起動後に読み込み直してください。配布先によってバージョン番号が異なり、ストア版には今回のバックアップ修正は含まれていません。 |
 | Safari、Firefox Android 版 | Safari は[開発・テスト用](CONTRIBUTING.md)です。Firefox Android 版は動作未確認です。[対応状況](COMPATIBILITY.md)もご覧ください。 |
 
 **Chrome または Edge の ZIP 版を更新するには：** 同じフォルダーに新しいファイルを上書きし、既存の拡張機能カードから再読み込みします。カードに表示されるバージョンを確認したら、開いている Bilibili のタブを更新してください。先にアンインストールする必要はなく、有効にするのは一つだけです。バージョンが変わらない場合は、拡張機能の詳細で読み込み先のフォルダーを確認してください。更新情報はプレーヤーのポップアップと設定画面で確認できます。
