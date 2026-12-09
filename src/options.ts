@@ -35,7 +35,7 @@ import { getHash } from "./utils/hash";
 import { localizeHtmlPage } from "./utils/setup";
 import { applyFadeOut, clamp01 } from "./utils/soundFade";
 import {
-    attachCommunityIdentity, extractCommunityIdentity, readCommunityIdentity,
+    attachCommunityIdentity, readCommunityIdentity,
 } from "./utils/communityIdentity";
 
 import { refreshNoticeAppearance, setupNoticeAppearance } from "./options/noticeAppearance";
@@ -613,7 +613,7 @@ function updateDisplayElement(element: HTMLElement) {
  *
  * @param element
  */
-function activatePrivateTextChange(element: HTMLElement) {
+async function activatePrivateTextChange(element: HTMLElement) {
     const button = element.querySelector(".trigger-button");
     if (button.classList.contains("disabled")) return;
 
@@ -635,7 +635,13 @@ function activatePrivateTextChange(element: HTMLElement) {
     switch (option) {
         case "*": {
             if (optionType === "local") {
-                result = JSON.stringify(Config.cachedLocalStorage);
+                try {
+                    result = JSON.stringify(await localBackupForExport());
+                } catch {
+                    button.classList.remove("disabled");
+                    showMessage(uiMessage("storageWriteFailed"), "error");
+                    return;
+                }
             } else {
                 result = JSON.stringify(Config.cachedSyncConfig);
             }
@@ -689,31 +695,30 @@ async function setTextOption(option: string, element: HTMLElement, value: string
             case "*":
                 try {
                     const parsed = JSON.parse(value);
-                    // Local exports may carry the community identity (install
-                    // token + display name); hand it to the background, which
-                    // owns those storage keys.
-                    let newConfig = parsed;
+                    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+                        throw new Error("Expected a backup object");
+                    }
                     if (optionType === "local") {
-                        const extracted = extractCommunityIdentity(parsed);
-                        newConfig = extracted.config;
-                        if (Object.keys(extracted.identity).length > 0) {
-                            chrome.runtime.sendMessage({
-                                message: "importCommunityIdentity",
-                                identity: extracted.identity,
+                        try {
+                            const restored = await new Promise<boolean>((resolve) => {
+                                chrome.runtime.sendMessage({ message: "restoreCommunityLocalBackup", backup: parsed }, (saved) => {
+                                    resolve(!chrome.runtime.lastError && saved === true);
+                                });
                             });
+                            if (restored !== true) throw new Error("Backup was not saved");
+                        } catch {
+                            showMessage(uiMessage("storageWriteFailed"), "error");
+                            callbackOnError?.();
+                            return;
                         }
+                        window.location.reload();
+                        return;
                     }
-                    for (const key in newConfig) {
-                        if (optionType === "local") {
-                            Config.local[key] = newConfig[key];
-                        } else {
-                            Config.config[key] = newConfig[key];
-                        }
-                    }
-
+                    for (const key in parsed) Config.config[key] = parsed[key];
                     setTimeout(() => window.location.reload(), 200);
-                } catch (e) {
-                    showMessage(uiMessage("incorrectlyFormattedOptions", "error"));
+                } catch {
+                    showMessage(uiMessage("incorrectlyFormattedOptions"), "error");
+                    callbackOnError?.();
                 }
 
                 break;
@@ -725,18 +730,15 @@ async function setTextOption(option: string, element: HTMLElement, value: string
     }
 }
 
+async function localBackupForExport() {
+    // Preserve the config cache's exclusions, but use live identity values.
+    return attachCommunityIdentity({ ...Config.cachedLocalStorage }, await readCommunityIdentity());
+}
+
 async function downloadConfig(element: Element) {
     const optionType = element.getAttribute("data-sync-type");
-
     const file = document.createElement("a");
-    let jsonData = JSON.parse(
-        JSON.stringify(optionType === "local" ? Config.cachedLocalStorage : Config.cachedSyncConfig)
-    );
-    if (optionType === "local") {
-        // The community identity lives outside Config.local; without it a
-        // reinstall + import would mint a new token and lose the name.
-        jsonData = attachCommunityIdentity(jsonData, await readCommunityIdentity());
-    }
+    const jsonData = optionType === "local" ? await localBackupForExport() : Config.cachedSyncConfig;
     const dateTimeString = new Date().toJSON().replace("T", "_").replace(/:/g, ".").replace(/.\d+Z/g, "");
     file.setAttribute("href", `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(jsonData))}`);
     file.setAttribute(

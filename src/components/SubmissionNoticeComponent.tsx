@@ -186,7 +186,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                                 {/* Guidelines button */}
                                 <button
                                     className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipNoticeRightButton"
-                                    onClick={() => window.open("https://github.com/hanydd/BilibiliSponsorBlock/wiki/Submitting%20tips")}
+                                    onClick={() => window.open(CompileConfig.wikiLinks.guidelines)}
                                 >
                                     {uiMessage(
                                         Config.config.submissionCountSinceCategories > 3

@@ -21,7 +21,7 @@
     "withdrawNickname": { "message": "Return to an anonymous alias" },
     "nicknameNotice": { "message": "This nickname will appear on the public leaderboard. Never use personal information." },
     "nicknameFailed": { "message": "Could not update the nickname. Try again later." },
-    "upstreamCredit": { "message": "Original project" },
+    "communityLicenseNotice": { "message": "License and credits" },
     "communityMaintainedBy": { "message": "Community fork" },
     "languageHelp": { "message": "Reopen the popup and refresh Bilibili tabs after switching. Some screens still use their original language." },
     "languageAuto": { "message": "System default" },

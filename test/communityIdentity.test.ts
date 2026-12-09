@@ -2,7 +2,7 @@ import {
     attachCommunityIdentity, extractCommunityIdentity, pickCommunityIdentity,
     readCommunityIdentity, validateCommunityIdentity,
 } from "../src/utils/communityIdentity";
-import { importCommunityIdentity } from "../src/requests/background-request-proxy";
+import { restoreCommunityLocalBackup } from "../src/requests/background-request-proxy";
 
 jest.mock("../src/config", () => ({ __esModule: true, default: {
     ready: Promise.resolve(), config: {}, local: {},
@@ -61,7 +61,8 @@ test("identity survives export, wipe and import", async () => {
 
     // Fresh install: storage wiped, import must restore the same identity.
     storage = {};
-    expect(await importCommunityIdentity(imported)).toBe(true);
+    expect(await restoreCommunityLocalBackup(parsed)).toBe(true);
+    expect(storage.unsubmittedSegments).toEqual({ BV1test: [] });
     expect(await readCommunityIdentity()).toEqual(identity);
 });
 
@@ -70,8 +71,8 @@ test("old exports without the identity field import cleanly", async () => {
     const { config, identity } = extractCommunityIdentity(parsed);
     expect(config).toEqual(parsed);
     expect(identity).toEqual({});
-    expect(await importCommunityIdentity(identity)).toBe(false);
-    expect(storage).toEqual({});
+    expect(await restoreCommunityLocalBackup(parsed)).toBe(true);
+    expect(storage).toEqual(parsed);
 });
 
 test("malformed identity entries are dropped, valid ones kept", async () => {
@@ -87,7 +88,7 @@ test("malformed identity entries are dropped, valid ones kept", async () => {
         [`bsbCommunityInstallToken:${BASE}`]: TOKEN,
         "communityLocalName:https://other.example/community": "正常名字",
     });
-    expect(await importCommunityIdentity(identity)).toBe(true);
+    expect(await restoreCommunityLocalBackup({ __communityIdentity: identity })).toBe(true);
     expect(storage["bsbCommunityInstallToken"]).toBeUndefined();
     expect(storage[`bsbCommunityInstallToken:${BASE}`]).toBe(TOKEN);
 });
@@ -95,13 +96,62 @@ test("malformed identity entries are dropped, valid ones kept", async () => {
 test("non-object identity input is rejected without touching storage", async () => {
     for (const bad of [null, undefined, "token", 42, [TOKEN]]) {
         expect(validateCommunityIdentity(bad)).toEqual({});
-        expect(await importCommunityIdentity(bad)).toBe(false);
+        expect(await restoreCommunityLocalBackup(bad)).toBe(false);
     }
     expect(storage).toEqual({});
 });
 
 test("export without identity stays in the old format", () => {
     const localExport = { unsubmittedSegments: {} };
-    expect(attachCommunityIdentity(localExport, {})).toBe(localExport);
+    expect(attachCommunityIdentity(localExport, {})).toEqual(localExport);
     expect(pickCommunityIdentity({ bsbCommunityInstallToken: "bad", other: 1 })).toEqual({});
+});
+
+test("exports identity once even when local storage already includes raw identity keys", () => {
+    const key = `communityLocalName:${BASE}`;
+    const raw = { bsbCommunityInstallToken: TOKEN, [key]: "旧显示名", draft: true };
+    expect(attachCommunityIdentity(raw, { bsbCommunityInstallToken: TOKEN, [key]: "新显示名" })).toEqual({
+        draft: true,
+        __communityIdentity: { bsbCommunityInstallToken: TOKEN, [key]: "新显示名" },
+    });
+});
+
+test("recognizes legacy raw identity without passing its keys to ordinary config", () => {
+    const key = `communityLocalName:${BASE}`;
+    expect(extractCommunityIdentity({
+        bsbCommunityInstallToken: TOKEN,
+        [key]: "旧显示名",
+        "bsbCommunityInstallToken:malformed": "invalid-token",
+        draft: true,
+    })).toEqual({
+        config: { draft: true },
+        identity: { bsbCommunityInstallToken: TOKEN, [key]: "旧显示名" },
+    });
+});
+
+test("valid canonical identity takes precedence over conflicting raw keys", () => {
+    const newer = "123e4567-e89b-42d3-a456-426614174002";
+    const key = `communityLocalName:${BASE}`;
+    expect(extractCommunityIdentity({
+        bsbCommunityInstallToken: TOKEN,
+        [key]: "旧显示名",
+        __communityIdentity: { bsbCommunityInstallToken: newer, [key]: "新显示名" },
+        draft: true,
+    })).toEqual({
+        config: { draft: true },
+        identity: { bsbCommunityInstallToken: newer, [key]: "新显示名" },
+    });
+});
+
+
+test("a failed storage write leaves config untouched and does not block the next restore", async () => {
+    const local = chrome.storage.local;
+    const write = local.set;
+    local.set = jest.fn().mockRejectedValueOnce(new Error("storage full")).mockImplementation(write);
+    const backup = { alreadyInstalled: true, __communityIdentity: { bsbCommunityInstallToken: TOKEN } };
+    await expect(restoreCommunityLocalBackup(backup)).rejects.toThrow("storage full");
+    expect(storage).toEqual({});
+    await expect(restoreCommunityLocalBackup(backup)).resolves.toBe(true);
+    expect(storage).toEqual({ alreadyInstalled: true, bsbCommunityInstallToken: TOKEN });
+    expect(local.set).toHaveBeenCalledTimes(2);
 });

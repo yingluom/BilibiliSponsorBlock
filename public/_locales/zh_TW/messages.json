@@ -21,7 +21,7 @@
     "withdrawNickname": { "message": "恢復匿名代號" },
     "nicknameNotice": { "message": "暱稱將公開。請勿填寫真實姓名、電話或其他個人資訊。" },
     "nicknameFailed": { "message": "暱稱暫時無法更新，請稍後再試。" },
-    "upstreamCredit": { "message": "原版專案" },
+    "communityLicenseNotice": { "message": "授權與署名" },
     "communityMaintainedBy": { "message": "社群維護版" },
     "languageHelp": { "message": "切換後請重新開啟彈出視窗，並重新整理 B 站分頁。部分頁面仍保留原有語言。" },
     "languageAuto": { "message": "跟隨瀏覽器" },

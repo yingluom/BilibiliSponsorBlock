@@ -21,7 +21,7 @@
     "withdrawNickname": { "message": "恢复匿名代号" },
     "nicknameNotice": { "message": "昵称将公开。请勿填写真实姓名、电话或其他个人信息。" },
     "nicknameFailed": { "message": "昵称暂时无法更新，请稍后重试。" },
-    "upstreamCredit": { "message": "原版项目" },
+    "communityLicenseNotice": { "message": "许可与署名" },
     "communityMaintainedBy": { "message": "社区维护版" },
     "languageHelp": { "message": "切换后请重新打开弹窗，并刷新已打开的 B 站标签页。部分页面仍保留原有语言。" },
     "languageAuto": { "message": "跟随浏览器" },

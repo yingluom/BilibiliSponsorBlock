@@ -19,19 +19,19 @@
         "jumpscare": ["mute"]
     },
     "wikiLinks": {
-        "sponsor": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Sponsor",
-        "selfpromo": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Unpaid%20Self%20Promotion",
-        "exclusive_access": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Full%20Video%20Labels#%E6%9F%94%E6%80%A7%E6%8E%A8%E5%B9%BF%E5%93%81%E7%89%8C%E5%90%88%E4%BD%9C",
-        "interaction": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Interaction%20Reminder%20(Subscribe)",
-        "intro": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Intermission%20Intro%20Animation",
-        "outro": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Endcards%20Credits%20(Outro)",
-        "preview": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Preview%20Recap%20Hook",
-        "filler": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Tangents%20Jokes",
-        "music_offtopic": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Music%20Non-Music%20Section",
-        "poi_highlight": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/HighLight",
-        "guidelines": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Submitting%20tips",
-        "mute": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Mute%20Segment",
-        "padding": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Sponsor",
-        "jumpscare": "https://github.com/hanydd/BilibiliSponsorBlock/wiki/Submitting%20tips"
+        "sponsor": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#sponsor",
+        "selfpromo": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#selfpromo",
+        "exclusive_access": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#exclusive_access",
+        "interaction": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#interaction",
+        "intro": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#intro",
+        "outro": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#outro",
+        "preview": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#preview",
+        "filler": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#filler",
+        "music_offtopic": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#music_offtopic",
+        "poi_highlight": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#poi_highlight",
+        "guidelines": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md",
+        "mute": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#mute",
+        "padding": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#padding",
+        "jumpscare": "https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/docs/segment-guidelines.md#jumpscare"
     }
 }

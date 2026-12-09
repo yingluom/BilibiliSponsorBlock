@@ -4,7 +4,7 @@ import "content-scripts-register-polyfill";
 import Config from "./config";
 import { reportCidReplacement } from "./requests/background/cidReplacement";
 import { checkSponsorRegexConfigUpdate } from "./requests/background/sponsorRegexConfigUpdate";
-import { callAPI, importCommunityIdentity, serverRouter } from "./requests/background-request-proxy";
+import { callAPI, restoreCommunityLocalBackup, serverRouter } from "./requests/background-request-proxy";
 import { clearAllCacheBackground, segmentsCache, videoLabelCache } from "./requests/background/backgroundCache";
 import { clearSegmentsCacheBackground, getSegmentsBackground } from "./requests/background/segmentRequest";
 import { getVideoLabelBackground } from "./requests/background/videoLabelRequest";
@@ -69,8 +69,12 @@ chrome.runtime.onMessage.addListener(function (request, sender, callback) {
         case "unregisterContentScript":
             unregisterFirefoxContentScript(request.id);
             return false;
-        case "importCommunityIdentity":
-            importCommunityIdentity(request.identity).then(
+        case "restoreCommunityLocalBackup":
+            if (sender.url?.split(/[?#]/, 1)[0] !== chrome.runtime.getURL("options/options.html")) {
+                callback(false);
+                return false;
+            }
+            restoreCommunityLocalBackup(request.backup).then(
                 (applied) => callback(applied),
                 () => callback(false)
             );

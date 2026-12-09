@@ -45,22 +45,25 @@ export async function readCommunityIdentity(): Promise<Record<string, string>> {
     return pickCommunityIdentity(all ?? {});
 }
 
-// Returns a copy of a local-storage export with the identity attached.
-// Exports without any identity stay byte-identical to the old format.
+// Identity is represented once, never as ordinary top-level config keys.
 export function attachCommunityIdentity(
     localExport: Record<string, unknown>,
     identity: Record<string, string>
 ): Record<string, unknown> {
-    if (Object.keys(identity).length === 0) return localExport;
-    return { ...localExport, [COMMUNITY_IDENTITY_FIELD]: identity };
+    const { config, identity: legacyIdentity } = extractCommunityIdentity(localExport);
+    const canonicalIdentity = { ...legacyIdentity, ...validateCommunityIdentity(identity) };
+    return Object.keys(canonicalIdentity).length
+        ? { ...config, [COMMUNITY_IDENTITY_FIELD]: canonicalIdentity }
+        : config;
 }
 
-// Splits an imported local config into the Config.local entries and the
-// validated identity. Old exports have no identity field and pass through.
+// Older exports may already include raw local-storage keys. Preserve valid
+// ones, but keep them out of ordinary config writes. Explicit backup data wins.
 export function extractCommunityIdentity(parsed: Record<string, unknown>): {
     config: Record<string, unknown>;
     identity: Record<string, string>;
 } {
-    const { [COMMUNITY_IDENTITY_FIELD]: rawIdentity, ...config } = parsed;
-    return { config, identity: validateCommunityIdentity(rawIdentity) };
+    const { [COMMUNITY_IDENTITY_FIELD]: rawIdentity, ...entries } = parsed;
+    const config = Object.fromEntries(Object.entries(entries).filter(([key]) => !isCommunityIdentityKey(key)));
+    return { config, identity: { ...pickCommunityIdentity(entries), ...validateCommunityIdentity(rawIdentity) } };
 }

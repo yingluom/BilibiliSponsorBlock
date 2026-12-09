@@ -4,29 +4,27 @@
 
 自动跳过 B 站视频里由观众标注的赞助、片头片尾和互动提醒。你可以按类别选自动跳过、手动跳过、静音或只看时间轴标记。遇到误跳，可以立即撤销。
 
-**[添加至 Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [下载稳定版][release] · [试播视频][demo] · [社区数据](https://yingluom.github.io/c/) · [服务状态][status] · [项目官网][site] · [反馈问题][issues]
- · [Telegram 频道](https://t.me/bilibiliadskip)
+**[添加至 Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [下载稳定版][release] · [试播视频][demo] · [社区数据](https://yingluom.github.io/c/) · [服务状态][status] · [项目官网][site] · [反馈问题][issues] · [Telegram 频道](https://t.me/bilibiliadskip)
 [观看实际操作录屏（MP4，约 10.4 MiB）](https://yingluom.github.io/demo.mp4) · [下载原始录屏](docs/media/demo.mp4)
 
 ## 安装与升级
 
-从 [Chrome 应用商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) 安装 1.0.4，或使用下方的 ZIP 手动安装。
+[Chrome 应用商店](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)目前提供 **1.0.4**，由 Chrome 自动更新。[GitHub 发布页][release-version]提供 **1.0.6** 的手动安装包。下载时请选择下列附件，不要选 GitHub 自动生成的 `Source code`。
 
-| 浏览器 | 安装包 | 使用方式 |
-| --- | --- | --- |
-| Chrome 桌面版（手动安装） | [Chrome-community-stats.zip][chrome] | 解压到固定目录。在 `chrome://extensions` 开启开发者模式，加载直接包含 `manifest.json` 的目录。 |
-| Firefox 桌面版 | [Firefox 构建与源码][release] | GitHub 上是未签名的测试包。Firefox 140+ 可在 `about:debugging#/runtime/this-firefox` 临时加载；关闭浏览器后需要重新加载。 |
-| Edge、Safari、Firefox Android | [查看兼容状态](COMPATIBILITY.md) | 各平台的验收和商店状态以兼容表为准。 |
+| 浏览器 | 安装方式 |
+| --- | --- |
+| Chrome 桌面版 | 下载 [`Chrome-community-stats.zip`][chrome] 并解压到固定目录。在 `chrome://extensions` 开启「开发者模式」，点「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的目录。 |
+| Edge 桌面版 | 从[发布页][release-version]下载 `Edge-BilibiliSponsorBlock-Community-1.0.6.zip` 并解压。在 `edge://extensions` 开启「开发人员模式」后加载包含 `manifest.json` 的目录。[Edge 商店提交已暂停][edge-store]。 |
+| Firefox 桌面版（140+） | 从[发布页][release-version]下载 `Firefox-BilibiliSponsorBlock-Community-1.0.6.zip`，在 `about:debugging#/runtime/this-firefox` 选择「临时载入附加组件」，选中 ZIP。此包未签名，重启 Firefox 后需重新加载；尚无已确认的 Mozilla 附加组件商店上架。 |
+| Safari、Firefox Android | Safari 仅供[开发测试](CONTRIBUTING.md)，Firefox Android 尚未验证。另见[兼容性说明](COMPATIBILITY.md)。 |
 
-商店版由 Chrome 自动更新。通过 ZIP 安装的用户可以用新版解压文件覆盖原目录，在原扩展卡片上点「重新加载」，然后刷新 B 站标签页。保留安装目录有助于延续现有扩展身份和设置。Windows 的「重新加载」读取本机文件。播放器弹窗会提示可用新版，也可在扩展设置中手动检查更新。
-
-**重载后还是旧版本？** 在扩展卡片的「详细信息」中核对加载路径，将新版文件覆盖到这个目录。重载后先看卡片版本，再刷新已打开的视频页。设置页左栏也会显示版本号。
+**更新 Chrome 或 Edge 的 ZIP 版：** 用新附件解压的文件覆盖原目录，在原扩展卡片上点「重新加载」，核对卡片上的版本号，再刷新已打开的 B 站标签页。无需先卸载；如果同时装了商店版和 ZIP 版，只启用一个。仍显示旧版本时，请在扩展卡片「详细信息」中核对加载路径。播放器弹窗可提示新版，也可在设置中手动检查。
 
 ## 先试播，再按需调整
 
 在设置页选择「行为 → 片段设置」，先选处理方式，再按需展开类别说明。官网统计页可以切换最近 7 天或 14 天，展开每日明细查看具体数值。
 
-打开[试播视频][demo]，从 47 秒播放。默认赞助规则下，约 51 秒时会跳到约 65 秒。同一个广告时段的重叠标注只出一条跳过提示。
+打开[试播视频][demo]，从 47 秒播放。默认赞助规则下，约 51 秒时会跳到约 65 秒；再点提示里的「撤销」验证能回到该片段。同一个广告时段的重叠标注只出一条跳过提示。
 
 ### 播放器弹窗
 
@@ -67,13 +65,22 @@
 
 默认服务用视频和分 P 标识查询时间段。新贡献使用安装时生成的社区身份。近期标注缓存可关闭或清空，原始历史库和旧用户资料不随安装包提供。客户端、[服务端](worker/)和[项目网站](site/)都可检查源码。
 
-使用 Node.js 20+ 运行 `npm ci` 和 `npm run build:chrome`，构建结果在 `dist/`。用 `npm test` 运行单元测试；浏览器用例和发布步骤见 [开发文档](CONTRIBUTING.md) 与 [发布说明](docs/publishing.md)。[稳定版附件][release]包含对应源码与 SHA-256 校验文件。
+### 换浏览器前备份社区身份
+
+1. 在原浏览器打开扩展设置 →「备份/恢复」→「导入/导出所有其他数据」，点「保存到文件」。
+2. 在新浏览器或新安装中，回到同一区域，点「从文件加载」，选中刚才的 JSON 文件。恢复后，打开「我的贡献」核对记录和昵称。
+
+「导入/导出所有选项」保存的是普通设置，不包含社区身份。「其他数据」文件含有安装凭据，能以你的身份提交或投票，请妥善保存，不要发给他人或上传到 Issues。旧备份如果没有保留社区身份，就无法用它找回旧贡献。
+
+### 构建和测试
+
+使用 Node.js 20+。运行 `npm ci` 安装依赖，`npm run build:chrome` 构建到 `dist/`，`npm test` 构建后运行单元测试。浏览器测试见 [Playwright 指南](docs/playwright-e2e.md)，构建和发布流程见 [开发文档](CONTRIBUTING.md) 与 [发布说明](docs/publishing.md)。[GitHub 发布附件][release-version]包含对应源码和 `SHA256SUMS.txt`。
 
 ## 许可与署名
 
-空降助手由独立社区维护，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 和 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的开源工作与署名。问题、建议和发布资料由本仓库维护。
+空降助手由社区独立维护。问题、建议和发布资料均在本仓库管理。
 
-[客户端 GPL-3.0](LICENSE) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://yingluom.github.io/l) · [维护清单](ROADMAP.md)
+[客户端 GPL-3.0](LICENSE) · [社区版声明与署名](COMMUNITY-NOTICE.txt) · [商店分发许可](LICENSE-APPSTORE.txt) · [服务端许可](worker/LICENSE) · [数据来源与许可](https://yingluom.github.io/l) · [维护清单](ROADMAP.md)
 
 [release]: https://yingluom.github.io/r
 [chrome]: https://yingluom.github.io/d
@@ -82,3 +89,5 @@
 [site]: https://yingluom.github.io/
 [status]: https://yingluom.github.io/u
 [issues]: https://yingluom.github.io/f
+[release-version]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.6
+[edge-store]: https://github.com/yingluom/BilibiliSponsorBlock/issues/2

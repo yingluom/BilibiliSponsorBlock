@@ -5,7 +5,7 @@ import { SERVER_ROUTER_STORAGE_KEY } from "../config/serverConfig";
 import { readResponseText } from "./readResponseText";
 import { isFirefox, objectToURI } from "../utils/";
 import { hasFirefoxDataPermission } from "../utils/firefoxDataPermissions";
-import { validateCommunityIdentity } from "../utils/communityIdentity";
+import { extractCommunityIdentity } from "../utils/communityIdentity";
 import { ServerRouter } from "./serverRouter";
 import type { ServerRouterState } from "./serverRouter";
 import type { RequestClientOptions } from "./type/requestType";
@@ -101,18 +101,26 @@ export async function getReadOnlyServerAddress(): Promise<string | null> {
 
 const tokens = new Map<string,Promise<string>>();
 
-// Applies an imported community identity (from a settings export): writes the
-// keys and drops cached token promises so the imported token is used right
-// away instead of after the next service-worker restart.
-export async function importCommunityIdentity(input: unknown): Promise<boolean> {
-    const identity = validateCommunityIdentity(input);
-    if (Object.keys(identity).length === 0) return false;
-    await chrome.storage.local.set(identity);
-    tokens.clear();
-    return true;
+// Restore local config and identity together, and wait for any earlier token
+// initialization so it cannot overwrite the restored token afterward.
+let pendingLocalRestore: Promise<unknown> = Promise.resolve();
+
+export function restoreCommunityLocalBackup(input: unknown): Promise<boolean> {
+    if (typeof input !== "object" || input === null || Array.isArray(input)) return Promise.resolve(false);
+    const { config, identity } = extractCommunityIdentity(input as Record<string, unknown>);
+    const restored = pendingLocalRestore.then(async () => {
+        const restoresIdentity = Object.keys(identity).length > 0;
+        if (restoresIdentity) await Promise.all(Array.from(tokens.values(), (token) => token.catch(() => undefined)));
+        await chrome.storage.local.set({ ...config, ...identity });
+        if (restoresIdentity) tokens.clear();
+        return true;
+    });
+    pendingLocalRestore = restored.catch(() => undefined);
+    return restored;
 }
 
-function getCommunityToken(base: string): Promise<string> {
+async function getCommunityToken(base: string): Promise<string> {
+    await pendingLocalRestore;
     if(tokens.has(base)) return tokens.get(base)!;
     const pending = (async () => {
         const key = base === "https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community" ? "bsbCommunityInstallToken" : "bsbCommunityInstallToken:" + base;

@@ -2,11 +2,9 @@
 
 # BilibiliSponsorBlock Community
 
-Automatically skip sponsor segments marked by the Bilibili community.
+Skip sponsor messages, intros, outros, and interaction reminders marked by the Bilibili community. Choose automatic skipping, manual skipping, muting, or timeline markers for each category. You can undo a skip right from the notice.
 
 **[Add to Chrome](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe)** · [Stable release](https://yingluom.github.io/r) · [Chrome ZIP](https://yingluom.github.io/d) · [Try a video](https://yingluom.github.io/v) · [Service status](https://yingluom.github.io/u) · [Telegram channel](https://t.me/bilibiliadskip)
-
-Open the in-player popup for new stable release notices, or check manually in Settings. Firefox ZIPs on GitHub are unsigned desktop test builds. See [compatibility](COMPATIBILITY.md) for other browsers.
 
 See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day trends, and the segment category breakdown.
 
@@ -16,17 +14,16 @@ See [community data](https://yingluom.github.io/en/c/) for totals, 7- and 14-day
 
 ## Install and update
 
-Chrome updates store installations automatically. For a manual ZIP installation, replace the files in the original folder and reload the extension.
+The [Chrome Web Store](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) currently offers **1.0.4** and updates it automatically. The [GitHub release][release-version] has **1.0.6** for manual installation. Download the named asset below rather than GitHub’s generated `Source code` archive.
 
-Install version 1.0.4 from the [Chrome Web Store](https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe) or use the Chrome ZIP linked above.
+| Browser | Installation |
+| --- | --- |
+| Chrome desktop | Extract [`Chrome-community-stats.zip`](https://yingluom.github.io/d) to a permanent folder. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the folder directly containing `manifest.json`. |
+| Edge desktop | Extract `Edge-BilibiliSponsorBlock-Community-1.0.6.zip` from the [release][release-version]. Turn on developer mode at `edge://extensions` and load the folder containing `manifest.json`. [Edge Add-ons submission is paused][edge-store]. |
+| Firefox desktop (140+) | Download `Firefox-BilibiliSponsorBlock-Community-1.0.6.zip` from the [release][release-version]. Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the ZIP. This build is unsigned and must be loaded again after Firefox restarts. No Mozilla Add-ons listing has been confirmed. |
+| Safari, Firefox for Android | Safari is for [development testing](CONTRIBUTING.md) only. Firefox for Android is unverified. See [compatibility](COMPATIBILITY.md). |
 
-### Install or update a ZIP manually
-
-1. Download **`Chrome-community-stats.zip`** and extract it to a permanent folder. Do not download GitHub's automatically generated `Source code` archive.
-2. Open `chrome://extensions`, turn on **Developer mode**, and click **Load unpacked**.
-3. Select the folder that directly contains `manifest.json`. Leave only one copy enabled. No server configuration is needed.
-
-**Updating:** Replace the files in that same folder, click **Reload** on the extension card, and refresh any open Bilibili tabs. Do not uninstall first unless you want to reset local settings.
+**Updating an unpacked Chrome or Edge installation:** Replace the files in the original folder, click **Reload** on the existing extension card, check its version, then refresh open Bilibili tabs. Keep only one copy enabled and don’t uninstall first. If the version hasn’t changed, check the loaded path in the extension card’s details. The player popup can notify you of new releases, and you can also check manually in Settings.
 
 ## Using the extension
 
@@ -39,7 +36,7 @@ In Settings, open Behavior → Segment settings to choose a playback action. Exp
 | My contributions | Open it from the extension popup for recent submissions, the contribution calendar, and community rankings. |
 | Reupload linking | Submit the original YouTube link from the Bilibili description area. The page must contain one matching source link, and the video part and duration must match. |
 
-[Try the sample video](https://yingluom.github.io/v). With default settings, start at 47 seconds and playback should skip from around 51 to 65 seconds.
+[Try the sample video](https://yingluom.github.io/v). With the default sponsor rule, start at 0:47 and check that playback jumps from around 0:51 to 1:05. Then use the skip notice to undo the jump.
 
 During rate limiting or a temporary outage, playback can use markers saved on this device within the past hour for the same video part. The popup labels cached markers, and the setting can be turned off.
 
@@ -53,12 +50,23 @@ When opening an [issue][issues], include browser and extension versions, the BV 
 
 Historical segments are restored in batches. Old accounts and individual rankings are not migrated. New contributions use a locally generated community identity. The repository does not contain the original historical database or production credentials.
 
-With Node.js 20+, run `npm ci` and `npm run build:chrome` to build into `dist/`; `npm test` runs the build and unit tests. Releases include corresponding source and `SHA256SUMS.txt`. See also the [backend](worker/) and [website](site/).
+### Back up your community identity before switching browsers
 
-## Upstream and licenses
+1. In the old browser, open extension Settings → **Backup/Restore** → **Import/Export All Other Data**, then click **Save to file**.
+2. In the new browser or installation, go to the same section, click **Load from file**, and select the JSON file. Open **My contributions** to check your history and display name.
 
-Unofficial community fork — [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock). Historical segments are being restored in batches. Old accounts are not migrated.
+**Import/Export All Options** backs up ordinary settings and does not include your community identity. The **Other Data** file includes an installation credential that can be used to submit or vote as you. Keep it private: don’t share it or attach it to an issue. A legacy backup without your community identity cannot restore access to earlier contributions.
 
-[GPL-3.0](LICENSE) · [Worker](worker/LICENSE) · [Data](https://yingluom.github.io/l) · [SponsorBlock](https://sponsor.ajay.app/database)
+### Build and test
+
+With Node.js 20+, run `npm ci` to install dependencies, `npm run build:chrome` to build into `dist/`, and `npm test` to build and run unit tests. See the [Playwright guide](docs/playwright-e2e.md) for browser tests, the [contributor guide](CONTRIBUTING.md) for development, and the [publishing guide](docs/publishing.md) for releases. The [GitHub release assets][release-version] include the corresponding source and `SHA256SUMS.txt`. See also the [backend](worker/) and [website](site/).
+
+## Licenses and credits
+
+The community maintains this extension independently. Use this repository for bug reports, suggestions, and release notes.
+
+[Client GPL-3.0](LICENSE) · [Community notices and credits](COMMUNITY-NOTICE.txt) · [App store licensing](LICENSE-APPSTORE.txt) · [Backend license](worker/LICENSE) · [Data provenance and licensing](https://yingluom.github.io/l) · [Public dataset notes](https://sponsor.ajay.app/database) · [Roadmap](ROADMAP.md)
 
 [issues]: https://yingluom.github.io/f
+[release-version]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.6
+[edge-store]: https://github.com/yingluom/BilibiliSponsorBlock/issues/2
