@@ -3,6 +3,8 @@ name: Publish extension stores
 run-name: Publish extension stores from ${{ github.ref_name }}
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       chrome:
@@ -31,6 +33,7 @@ concurrency:
 jobs:
   build:
     name: Test and package
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'community-')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -141,7 +144,7 @@ jobs:
 
   chrome:
     name: Publish Chrome ${{ needs.build.outputs.version }}
-    if: ${{ inputs.chrome }}
+    if: ${{ github.event_name == 'release' || inputs.chrome }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -155,8 +158,10 @@ jobs:
           path: artifacts
 
       - name: Check Chrome credentials
+        id: creds
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           WEPUB_CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
           WEPUB_CHROME_ITEM_ID: ${{ vars.CHROME_ITEM_ID }}
           WEPUB_CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
@@ -166,16 +171,25 @@ jobs:
           missing=0
           for name in WEPUB_CHROME_PUBLISHER_ID WEPUB_CHROME_ITEM_ID WEPUB_CHROME_CLIENT_ID WEPUB_CHROME_CLIENT_SECRET WEPUB_CHROME_REFRESH_TOKEN; do
             if [[ -z "${!name:-}" ]]; then
-              echo "::error::$name is not configured"
+              echo "::notice::$name is not configured"
               missing=1
             fi
           done
-          exit "$missing"
+          if [[ "$missing" -eq 1 ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              exit 1
+            fi
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install wepub
+        if: ${{ steps.creds.outputs.ready == 'true' }}
         uses: iorate/wepub/setup@d1065b044ceec042925bddc1c8b7db6884b80c26 # v1.0.3
 
       - name: Publish to Chrome Web Store
+        if: ${{ steps.creds.outputs.ready == 'true' }}
         env:
           WEPUB_CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
           WEPUB_CHROME_ITEM_ID: ${{ vars.CHROME_ITEM_ID }}
@@ -186,7 +200,7 @@ jobs:
 
   firefox:
     name: Publish Firefox ${{ needs.build.outputs.version }}
-    if: ${{ inputs.firefox }}
+    if: ${{ github.event_name == 'release' || inputs.firefox }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -200,8 +214,10 @@ jobs:
           path: artifacts
 
       - name: Check Firefox credentials
+        id: creds
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           WEPUB_FIREFOX_ADDON_ID: ${{ vars.FIREFOX_ADDON_ID }}
           WEPUB_FIREFOX_API_KEY: ${{ secrets.FIREFOX_API_KEY }}
           WEPUB_FIREFOX_API_SECRET: ${{ secrets.FIREFOX_API_SECRET }}
@@ -209,16 +225,25 @@ jobs:
           missing=0
           for name in WEPUB_FIREFOX_ADDON_ID WEPUB_FIREFOX_API_KEY WEPUB_FIREFOX_API_SECRET; do
             if [[ -z "${!name:-}" ]]; then
-              echo "::error::$name is not configured"
+              echo "::notice::$name is not configured"
               missing=1
             fi
           done
-          exit "$missing"
+          if [[ "$missing" -eq 1 ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              exit 1
+            fi
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install wepub
+        if: ${{ steps.creds.outputs.ready == 'true' }}
         uses: iorate/wepub/setup@d1065b044ceec042925bddc1c8b7db6884b80c26 # v1.0.3
 
       - name: Publish to Firefox Add-ons
+        if: ${{ steps.creds.outputs.ready == 'true' }}
         env:
           WEPUB_FIREFOX_ADDON_ID: ${{ vars.FIREFOX_ADDON_ID }}
           WEPUB_FIREFOX_API_KEY: ${{ secrets.FIREFOX_API_KEY }}
@@ -231,7 +256,7 @@ jobs:
 
   edge:
     name: Publish Edge ${{ needs.build.outputs.version }}
-    if: ${{ inputs.edge }}
+    if: ${{ github.event_name == 'release' || inputs.edge }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -245,8 +270,10 @@ jobs:
           path: artifacts
 
       - name: Check Edge credentials
+        id: creds
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           WEPUB_EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
           WEPUB_EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
           WEPUB_EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
@@ -254,20 +281,25 @@ jobs:
           missing=0
           for name in WEPUB_EDGE_PRODUCT_ID WEPUB_EDGE_CLIENT_ID WEPUB_EDGE_API_KEY; do
             if [[ -z "${!name:-}" ]]; then
-              echo "::error::$name is not configured"
+              echo "::notice::$name is not configured"
               missing=1
             fi
           done
-          exit "$missing"
+          if [[ "$missing" -eq 1 ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              exit 1
+            fi
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install wepub
+        if: ${{ steps.creds.outputs.ready == 'true' }}
         uses: iorate/wepub/setup@d1065b044ceec042925bddc1c8b7db6884b80c26 # v1.0.3
 
       - name: Publish to Microsoft Edge Add-ons
-        env:
-          WEPUB_EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
-          WEPUB_EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
-          WEPUB_EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        if: ${{ steps.creds.outputs.ready == 'true' }}
         run: |
           wepub edge artifacts/edge-extension.zip \
             --notes-file artifacts/certification-notes.txt
