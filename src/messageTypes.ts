@@ -19,7 +19,8 @@ interface DefaultMessage {
     | "submitTimes"
     | "refreshSegments"
     | "getLogs"
-    | "closePopup";
+    | "closePopup"
+    | "uploaderSkipRuleChanged";
 }
 
 interface BoolValueMessage {

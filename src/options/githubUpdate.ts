@@ -1,12 +1,19 @@
+import Config from "../config";
+import { isFirefox } from "../utils/";
 import { uiMessage } from "../utils/uiLocale";
 import { version } from "../../manifest/manifest.json";
 
 export const communityReleaseTag = `community-${version}`;
 const repository = "yingluom/BilibiliSponsorBlock";
 const storeItemId = "jknlpoolafhfiiokeflifkdkdpngmbbe";
+const firefoxStoreUrl = "https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/";
 function isChromeStoreInstall(): boolean {
     return typeof chrome !== "undefined" && chrome.runtime?.id === storeItemId &&
         chrome.runtime.getManifest().update_url === "https://clients2.google.com/service/update2/crx";
+}
+function isEdgeStoreInstall(): boolean {
+    return typeof chrome !== "undefined" &&
+        Boolean(chrome.runtime?.getManifest().update_url?.includes("edge.microsoft.com/extensionwebstorebase/v1/crx"));
 }
 
 const assetName = "Chrome-community-stats.zip";
@@ -14,8 +21,10 @@ export const latestReleaseApi = `https://api.github.com/repos/${repository}/rele
 
 function versionParts(tag: unknown): number[] | null {
     if (typeof tag !== "string") return null;
-    const match = /^community-(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:-r(\d{1,6}))?$/.exec(tag);
-    return match?.[0] === tag ? [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4] ?? 0)] : null;
+    const match = /^community-(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:\.(\d{1,6}))?(?:-r(\d{1,6}))?$/.exec(tag);
+    return match?.[0] === tag
+        ? [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4] ?? 0), Number(match[5] ?? 0)]
+        : null;
 }
 
 type Release = { tag_name?: unknown; draft?: unknown; prerelease?: unknown; assets?: unknown };
@@ -32,6 +41,7 @@ export function inspectRelease(value: unknown): Update {
     if (!release.assets.some(asset => asset?.name === assetName &&
         asset?.state === "uploaded" && asset?.browser_download_url === url)) return { kind: "error" };
     const local = versionParts(communityReleaseTag);
+    if (!local) return { kind: "error" };
     const difference = remote.map((part, i) => part - local[i]).find(part => part !== 0) ?? 0;
     if (difference > 0) return { kind: "available", tag, url };
     return { kind: difference < 0 ? "ahead" : "current" };
@@ -58,9 +68,23 @@ async function fetchGitHubUpdate(): Promise<Update> {
 
 type PopupUpdate = { tag: string; releaseUrl: string };
 type StoredUpdate = { checkedAt: number; version: string; tag?: string; retry?: boolean };
+export type UpdateCadence = "daily" | "weekly" | "off";
+
+function getUpdateCadence(): UpdateCadence {
+    const cadence = Config.config?.communityUpdateCadence;
+    return cadence === "weekly" || cadence === "off" ? cadence : "daily";
+}
+
+export function dismissPopupUpdate(tag: string): void {
+    if (Config.config) {
+        Config.config.dismissedUpdateTag = tag;
+    }
+}
 
 export async function getPopupUpdate(): Promise<PopupUpdate | null> {
-    if (isChromeStoreInstall()) return null;
+    if (isChromeStoreInstall() || isFirefox() || isEdgeStoreInstall()) return null;
+    const cadence = getUpdateCadence();
+    if (cadence === "off") return null;
     let cached: StoredUpdate | undefined;
     try {
         const storage = await chrome.storage.local.get(updateCacheKey);
@@ -71,16 +95,18 @@ export async function getPopupUpdate(): Promise<PopupUpdate | null> {
     }
 
     const now = Date.now();
+    const intervalHours = cadence === "weekly" ? 24 * 7 : 24;
     let tag = cached?.tag;
-    if (cached?.version !== version || !(cached.checkedAt <= now && now - cached.checkedAt < hour * (cached.retry ? 1 : 24))) {
+    if (cached?.version !== version || !(cached.checkedAt <= now && now - cached.checkedAt < hour * (cached.retry ? 1 : intervalHours))) {
         const update = await fetchGitHubUpdate();
         tag = update.kind === "available" ? update.tag : undefined;
         const check: StoredUpdate = { checkedAt: now, version, retry: update.kind === "error", ...(tag ? { tag } : {}) };
         await chrome.storage.local.set({ [updateCacheKey]: check }).catch(() => undefined);
     }
+    if (!tag || tag === Config.config?.dismissedUpdateTag) return null;
     const remote = versionParts(tag);
     const local = versionParts(communityReleaseTag);
-    if (!remote || (remote.map((value, i) => value - local[i]).find(delta => delta !== 0) ?? 0) <= 0) return null;
+    if (!remote || !local || (remote.map((value, i) => value - local[i]).find(delta => delta !== 0) ?? 0) <= 0) return null;
     return { tag, releaseUrl: `https://github.com/${repository}/releases/tag/${tag}` };
 }
 
@@ -89,9 +115,16 @@ export function setupGitHubUpdate(): void {
     if (!button) return;
     const status = document.querySelector<HTMLElement>("#communityUpdateStatus");
     const download = document.querySelector<HTMLAnchorElement>("#communityUpdateDownload");
+    const cadenceSelect = document.querySelector<HTMLSelectElement>("#communityUpdateCadence");
+    const cadenceLabel = cadenceSelect?.closest<HTMLElement>(".community-update-cadence");
+
+    const hideCadence = () => {
+        if (cadenceLabel) cadenceLabel.hidden = true;
+    };
 
     if (isChromeStoreInstall()) {
         button.hidden = true;
+        hideCadence();
         download.href = "https://chromewebstore.google.com/detail/" + storeItemId;
         download.textContent = uiMessage("communityStoreLink");
         download.hidden = false;
@@ -99,6 +132,37 @@ export function setupGitHubUpdate(): void {
         const help = button.parentElement?.querySelector("details");
         if (help) help.hidden = true;
         return;
+    }
+
+    if (isFirefox()) {
+        button.hidden = true;
+        hideCadence();
+        download.href = firefoxStoreUrl;
+        download.textContent = uiMessage("communityFirefoxStoreLink");
+        download.hidden = false;
+        status.textContent = uiMessage("communityFirefoxStoreUpdates");
+        const help = button.parentElement?.querySelector("details");
+        if (help) help.hidden = true;
+        return;
+    }
+
+    if (isEdgeStoreInstall()) {
+        button.hidden = true;
+        hideCadence();
+        download.hidden = true;
+        download.removeAttribute("href");
+        status.textContent = uiMessage("communityEdgeStoreUpdates");
+        const help = button.parentElement?.querySelector("details");
+        if (help) help.hidden = true;
+        return;
+    }
+
+    if (cadenceSelect && Config.config) {
+        cadenceSelect.value = getUpdateCadence();
+        cadenceSelect.addEventListener("change", () => {
+            const value = cadenceSelect.value;
+            Config.config.communityUpdateCadence = value === "weekly" || value === "off" ? value : "daily";
+        });
     }
 
     button.addEventListener("click", async () => {

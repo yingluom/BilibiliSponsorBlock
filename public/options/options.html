@@ -51,12 +51,20 @@
 	                    <option value="zh-CN">简体中文</option>
 	                    <option value="zh-TW">繁體中文</option>
 	                    <option value="en">English</option>
-	                    <option value="ja">日本語（プレビュー）</option>
+	                    <option value="ja">日本語</option>
 	                </select>
 	                <details><summary>__MSG_help__</summary><small id="community-language-help">__MSG_languageHelp__</small></details>
 	            </div>
 				<div class="community-language" id="communityGitHubUpdate">
 					<button type="button" id="communityUpdateCheck">__MSG_communityUpdateCheck__</button>
+					<div class="community-update-cadence">
+						<label for="communityUpdateCadence">__MSG_communityUpdateCadenceLabel__</label>
+						<select id="communityUpdateCadence">
+							<option value="daily">__MSG_communityUpdateCadenceDaily__</option>
+							<option value="weekly">__MSG_communityUpdateCadenceWeekly__</option>
+							<option value="off">__MSG_communityUpdateCadenceOff__</option>
+						</select>
+					</div>
 					<span id="communityUpdateStatus" role="status"></span>
 					<a id="communityUpdateDownload" target="_blank" rel="noopener noreferrer" hidden>__MSG_communityUpdateDownload__</a>
 					<details><summary>__MSG_help__</summary><small>__MSG_communityUpdateHelp__</small></details>
@@ -64,12 +72,12 @@
 				<div id="createdBy" class="titleBar">
 					<nav class="page-links" aria-label="__MSG_pageNavigation__">
 						<a href="../contributions/index.html">__MSG_myContributions__</a>
-						<a href="https://yingluom.github.io/" target="_blank" rel="noopener noreferrer">__MSG_website__ <span aria-hidden="true">↗</span></a>
+						<a href="https://bsbc.pages.dev/" target="_blank" rel="noopener noreferrer">__MSG_website__ <span aria-hidden="true">↗</span></a>
 					</nav>
 					<div>
-						<a href="https://github.com/yingluom/BilibiliSponsorBlock">__MSG_communityMaintainedBy__</a> · <a href="https://github.com/hanydd/BilibiliSponsorBlock">__MSG_upstreamCredit__</a>
+						<a href="https://bsbc.pages.dev/g">__MSG_communityMaintainedBy__</a> · <a href="https://github.com/hanydd/BilibiliSponsorBlock">__MSG_upstreamCredit__</a>
 					</div>
-					<a href="https://github.com/yingluom/BilibiliSponsorBlock/issues/new/choose" target="_blank" rel="noopener" id="sbDonate">(__MSG_communityFeedback__)</a>
+					<a href="https://bsbc.pages.dev/f" target="_blank" rel="noopener" id="sbDonate">(__MSG_communityFeedback__)</a>
 				</div>
 			</details>
 		</div>
@@ -917,7 +925,7 @@
                             <p>__MSG_nodeCompareHint__</p>
                             <div class="server-comparison-actions">
                                 <button class="server-node-action" id="compareServerNodes" type="button">__MSG_nodeCompareStart__</button>
-                                <a class="server-node-action" href="https://yingluom.github.io/n/" target="_blank" rel="noopener noreferrer">__MSG_nodeSpeedtestPage__ ↗</a>
+                                <a class="server-node-action" href="https://bsbc.pages.dev/n/" target="_blank" rel="noopener noreferrer">__MSG_nodeSpeedtestPage__ ↗</a>
                             </div>
                             <ol id="nodeTimingResults" aria-live="polite" style="overflow-wrap:anywhere"></ol>
                         </details>
@@ -932,6 +940,20 @@
 							</div>
 						</div>
 					</div>
+				</div>
+
+				<div class="server-import-wrapper" data-dependent-on="testingServer" data-dependent-on-inverted="true">
+					<details class="server-import-panel">
+						<summary>__MSG_serverBatchImportTitle__</summary>
+						<p class="small-description">__MSG_serverBatchImportHint__</p>
+						<textarea id="serverBatchInput" class="option-text-box server-batch-textarea" rows="4"
+							placeholder="__MSG_serverBatchPlaceholder__"
+							aria-label="__MSG_serverBatchImportTitle__"></textarea>
+						<div class="server-batch-actions">
+							<button id="serverBatchImport" class="option-button" type="button">__MSG_serverBatchImportButton__</button>
+							<span id="serverBatchStatus" class="server-batch-status" role="status"></span>
+						</div>
+					</details>
 				</div>
 
 			</div>
@@ -1078,6 +1100,7 @@
 				</div>
 
 				<div data-type="react-WhitelistManagerComponent"></div>
+				<div data-type="react-UploaderSkipRulesComponent"></div>
 
 			</div>
 		</div>

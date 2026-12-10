@@ -26,6 +26,34 @@ export async function routeMockSponsorSegments(
             body: JSON.stringify([{ videoID: bvid, segments }]),
         });
     });
+
+    await context.route("**/community/api/segments**", async (route) => {
+        const reqBv = new URL(route.request().url()).searchParams.get("bv");
+        if (reqBv && reqBv !== bvid) {
+            await route.fallback();
+            return;
+        }
+        const exactSegments = segments.map((item) => {
+            const sanitized = item.UUID.replace(/[^A-Za-z0-9_-]/g, "_");
+            const uuid = sanitized.length >= 12 ? sanitized.slice(0, 220) : sanitized.padEnd(12, "0");
+            const startTime = item.segment[0];
+            const endTime = item.actionType === "poi" || item.actionType === "full" ? startTime : item.segment[1];
+            return {
+                videoID: bvid,
+                startTime,
+                endTime,
+                UUID: uuid,
+                category: item.category,
+                actionType: item.actionType,
+                cid: item.cid,
+            };
+        });
+        await route.fulfill({
+            status: 200,
+            contentType: "application/json; charset=utf-8",
+            body: JSON.stringify(exactSegments),
+        });
+    });
 }
 
 export async function routeMockVideoLabels(

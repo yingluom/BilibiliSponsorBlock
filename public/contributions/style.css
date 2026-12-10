@@ -1,38 +1,38 @@
-/* Monet lake-teal & sage-green surfaces; theme follows extension settings. */
+/* Teal and sage surfaces; theme follows extension settings. */
 :root {
 	color-scheme: dark;
-	--bg: #203338;
-	--surface: #2b4448;
-	--control: #355257;
-	--text: #d7e5df;
-	--foreground: #f1f7ed;
-	--muted: #b1c7bf;
-	--line: #54706e;
-	--accent: #a8dfce;
-	--soft: #a8dfce1f;
-	--level0: #304b50;
-	--level1: #2f6058;
-	--level2: #3b7d6e;
-	--level3: #58a691;
-	--level4: #9ad8c6;
+	--bg: #0b0f14;
+	--surface: #131b26;
+	--control: #1a2433;
+	--text: #cbd5e1;
+	--foreground: #f1f5f9;
+	--muted: #94a3b8;
+	--line: #1f2937;
+	--accent: #38bdf8;
+	--soft: rgba(56, 189, 248, 0.14);
+	--level0: #18222f;
+	--level1: #0c4a6e;
+	--level2: #0369a1;
+	--level3: #0284c7;
+	--level4: #38bdf8;
 	--shadow: none;
 }
 :root[data-theme="light"] {
 	color-scheme: light;
-	--bg: #f0f6ee;
-	--surface: #fcfcf5;
-	--control: #e7efe5;
-	--text: #243e3b;
-	--foreground: #213d38;
-	--muted: #49605a;
-	--line: #c4d6c9;
-	--accent: #316c60;
-	--soft: #316c6014;
-	--level0: #e3ece1;
-	--level1: #c3e2d3;
-	--level2: #8ec7b0;
-	--level3: #4f9681;
-	--level4: #2c685a;
+	--bg: #f8fafc;
+	--surface: #ffffff;
+	--control: #f1f5f9;
+	--text: #334155;
+	--foreground: #0f172a;
+	--muted: #64748b;
+	--line: #e2e8f0;
+	--accent: #0284c7;
+	--soft: rgba(2, 132, 199, 0.10);
+	--level0: #e2e8f0;
+	--level1: #bae6fd;
+	--level2: #7dd3fc;
+	--level3: #0ea5e9;
+	--level4: #0369a1;
 }
 * {
 	box-sizing: border-box;

@@ -30,8 +30,15 @@ Variables：
 
 ```text
 CHROME_PUBLISHER_ID
+CHROME_ITEM_ID
+FIREFOX_ADDON_ID
 EDGE_PRODUCT_ID
 ```
+
+当前公开商店标识：
+
+- Chrome Web Store Item ID：`jknlpoolafhfiiokeflifkdkdpngmbbe`
+- Firefox AMO Add-on ID / Slug：`bilibili-sponsorblock-community@yingluom.github.io` / `bilibilisponsorblock-community`（[AMO 商店页](https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/)）
 
 Secrets：
 
@@ -127,7 +134,7 @@ the draft submitted, item_state="PENDING_REVIEW"
 日志应出现 new version created 和 source archive uploaded。可用公开 API 验证：
 
 ```text
-https://addons.mozilla.org/api/v5/addons/addon/bilisponsorblock/
+https://addons.mozilla.org/api/v5/addons/addon/bilibilisponsorblock-community/
 ```
 
 `current_version` 为目标版本且 `status` 为 `public` 才能报告公开上线。

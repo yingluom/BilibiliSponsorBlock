@@ -246,7 +246,7 @@ export async function whitelistCheck() {
         const channelIDFallback = channelNameCard
             // TODO: support more types of pages
             ?.getAttribute("href")
-            ?.match(/(?:space\.bilibili\.com\/)([1-9][0-9]{0,11})/)?.[1];
+            ?.match(/(?:space\.bilibili\.com\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?)([1-9][0-9]{0,11})/)?.[1];
 
         if (channelIDFallback) {
             channelIDInfo = {

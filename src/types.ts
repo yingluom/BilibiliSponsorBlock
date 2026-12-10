@@ -68,6 +68,7 @@ export enum SponsorSourceType {
     Local = 1,
     YouTube = 2,
     Danmaku = 3,
+    UploaderRule = 4,
 }
 export interface SponsorTime {
     segment: [number] | [number, number];
@@ -219,6 +220,14 @@ export interface ChannelIDInfo {
 export interface WhitelistedChannel {
     id: string;
     name: string;
+}
+
+export interface UploaderSkipRule {
+    uploaderID: string;
+    uploaderName?: string;
+    introSeconds: number;
+    outroSeconds: number;
+    enabled: boolean;
 }
 
 export interface SkipToTimeParams {

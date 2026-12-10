@@ -4,7 +4,7 @@
 
 ## 启动服务
 
-1. 下载本仓库源码以及[匿名标注发行包](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-11-22)中的 `public-skip-segments-2026-11-22.zip`，保留 ZIP 原样。
+1. 下载本仓库源码以及[匿名标注发行包](https://bsbc.pages.dev/a)中的 `public-skip-segments-2026-11-22.zip`，保留 ZIP 原样。
 2. 在包含 `scripts`、`worker` 的仓库根目录打开终端，用 Python 3 启动服务。将最后一个参数换成 ZIP 的实际路径。
 
    ```sh
@@ -12,7 +12,7 @@
    ```
 
 3. 终端显示 `389835 segments ready` 后，将 **`http://127.0.0.1:8765/readonly`** 填入扩展的「设置 → 其他 → 服务器节点」首选服务器，保存并允许访问本机地址。关闭测试服务器开关，刷新视频页。
-4. 可在浏览器打开 [就绪状态](http://127.0.0.1:8765/readonly/api/ready) 或[节点统计](http://127.0.0.1:8765/readonly/api/stats)。[示例分 P](http://127.0.0.1:8765/readonly/api/segments?bv=BV1111wBbE2a&cid=33644743260) 包含从 127.066 秒到 163.881 秒的赞助区间。也可以直接在[在线节点测速页](https://yingluom.github.io/n/)检测本机节点延迟。如果端口被占用，启动时加 `--port 8766`，并将扩展地址改为相同端口。
+4. 可在浏览器打开 [就绪状态](http://127.0.0.1:8765/readonly/api/ready) 或[节点统计](http://127.0.0.1:8765/readonly/api/stats)。[示例分 P](http://127.0.0.1:8765/readonly/api/segments?bv=BV1111wBbE2a&cid=33644743260) 包含从 127.066 秒到 163.881 秒的赞助区间。也可以直接在[在线节点测速页](https://bsbc.pages.dev/n/)检测本机节点延迟。如果端口被占用，启动时加 `--port 8766`，并将扩展地址改为相同端口。
 
 停止服务时按 **Ctrl+C**。要恢复联网贡献，使用首选服务器旁的「重置」，然后刷新视频页。
 
@@ -29,8 +29,8 @@
 
 ## Local setup / 本機使用 / ローカルでの利用
 
-**English.** Download the anonymous snapshot ZIP linked above. From the project root, run the Python command in step 2 (add `--host 0.0.0.0` for LAN/NAS sharing). Set your extension’s primary server to `http://127.0.0.1:8765/readonly` (or your LAN IP), save, and refresh the video tab. Supports `/api/ready`, `/api/stats`, `/api/segments`, and `/api/skipSegments/<prefix>`. You can also test latency on the [speedtest page](https://yingluom.github.io/en/n/). To submit or vote, reset the primary server.
+**English.** Download the anonymous snapshot ZIP linked above. From the project root, run the Python command in step 2 (add `--host 0.0.0.0` for LAN/NAS sharing). Set your extension’s primary server to `http://127.0.0.1:8765/readonly` (or your LAN IP), save, and refresh the video tab. Supports `/api/ready`, `/api/stats`, `/api/segments`, and `/api/skipSegments/<prefix>`. You can also test latency on the [speedtest page](https://bsbc.pages.dev/en/n/). To submit or vote, reset the primary server.
 
-**繁體中文。** 從上方發行頁下載匿名標註 ZIP，在專案根目錄執行步驟 2 的 Python 指令（區域網路或 NAS 可加 `--host 0.0.0.0`）。將擴充功能的首選伺服器設為 `http://127.0.0.1:8765/readonly`，儲存後重新整理影片分頁，亦可於[節點測速頁](https://yingluom.github.io/zh-TW/n/)實測延遲。支援 `/api/ready`、`/api/stats`、`/api/segments` 與 `/api/skipSegments/<prefix>`；如需提交或投票，請重設首選伺服器。
+**繁體中文。** 從上方發行頁下載匿名標註 ZIP，在專案根目錄執行步驟 2 的 Python 指令（區域網路或 NAS 可加 `--host 0.0.0.0`）。將擴充功能的首選伺服器設為 `http://127.0.0.1:8765/readonly`，儲存後重新整理影片分頁，亦可於[節點測速頁](https://bsbc.pages.dev/zh-TW/n/)實測延遲。支援 `/api/ready`、`/api/stats`、`/api/segments` 與 `/api/skipSegments/<prefix>`；如需提交或投票，請重設首選伺服器。
 
-**日本語。** 上記の配布ページから匿名データの ZIP を取得し、プロジェクトのルートで手順 2 のコマンドを実行します（LAN / NAS 共有時は `--host 0.0.0.0` を指定）。拡張機能の優先サーバーに `http://127.0.0.1:8765/readonly` を設定し、保存後に動画タブを更新してください。[ノード速度測定](https://yingluom.github.io/ja/n/)からも応答時間を確認できます。`/api/ready`、`/api/stats`、`/api/segments`、`/api/skipSegments/<prefix>` に対応しています。投稿・投票する場合は優先サーバーをリセットしてください。
+**日本語。** 上記の配布ページから匿名データの ZIP を取得し、プロジェクトのルートで手順 2 のコマンドを実行します（LAN / NAS 共有時は `--host 0.0.0.0` を指定）。拡張機能の優先サーバーに `http://127.0.0.1:8765/readonly` を設定し、保存後に動画タブを更新してください。[ノード速度測定](https://bsbc.pages.dev/ja/n/)からも応答時間を確認できます。`/api/ready`、`/api/stats`、`/api/segments`、`/api/skipSegments/<prefix>` に対応しています。投稿・投票する場合は優先サーバーをリセットしてください。

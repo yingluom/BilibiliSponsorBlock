@@ -3,7 +3,8 @@ import { ConfigProvider, Switch, theme } from "antd";
 import { MessageInstance } from "antd/es/message/interface";
 import * as React from "react";
 import Config from "../config";
-import { GetChannelIDResponse, Message } from "../messageTypes";
+import { getUploaderSkipRule, removeUploaderSkipRule, upsertUploaderSkipRule } from "../config/uploaderSkipRules";
+import { GetChannelIDResponse, GetChannelInfoResponse, Message } from "../messageTypes";
 
 interface ControlMenuProps {
     messageApi: MessageInstance;
@@ -17,6 +18,11 @@ interface ControlMenuState {
     hasVideo: boolean;
     hasWhiteListed: boolean;
     disableSkipping: boolean;
+    uploaderRuleOpen: boolean;
+    uploaderID: string;
+    uploaderName: string;
+    introSeconds: string;
+    outroSeconds: string;
 }
 
 class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
@@ -26,8 +32,72 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
             hasVideo: false,
             hasWhiteListed: false,
             disableSkipping: Config.config.disableSkipping,
+            uploaderRuleOpen: false,
+            uploaderID: "",
+            uploaderName: "",
+            introSeconds: "0",
+            outroSeconds: "0",
         };
     }
+
+    componentDidUpdate(_prevProps: ControlMenuProps, prevState: ControlMenuState): void {
+        if (!prevState.hasVideo && this.state.hasVideo) {
+            void this.refreshUploaderInfo();
+        } else if (prevState.hasVideo && !this.state.hasVideo && this.state.uploaderRuleOpen) {
+            this.setState({ uploaderRuleOpen: false, uploaderID: "", uploaderName: "" });
+        }
+    }
+
+    async refreshUploaderInfo(): Promise<void> {
+        const response = (await this.props.sendTabMessageAsync({ message: "getChannelInfo" })) as GetChannelInfoResponse | undefined;
+        const uploaderID = response?.channelID ?? "";
+        const rule = getUploaderSkipRule(Config.config.uploaderSkipRules, uploaderID);
+        this.setState({
+            uploaderID,
+            uploaderName: response?.channelName || "",
+            introSeconds: rule ? String(rule.introSeconds) : "0",
+            outroSeconds: rule ? String(rule.outroSeconds) : "0",
+        });
+    }
+
+    async toggleUploaderRulePanel(): Promise<void> {
+        if (!this.state.uploaderRuleOpen && !this.state.uploaderID) {
+            await this.refreshUploaderInfo();
+        }
+        this.setState((prev) => ({ uploaderRuleOpen: !prev.uploaderRuleOpen }));
+    }
+
+    saveUploaderRule = (): void => {
+        const { uploaderID, uploaderName } = this.state;
+        if (!uploaderID) {
+            this.props.messageApi.error(uiMessage("channelDataNotFound"));
+            return;
+        }
+        const introSeconds = Math.max(0, Number(this.state.introSeconds || 0));
+        const outroSeconds = Math.max(0, Number(this.state.outroSeconds || 0));
+        if (!Number.isFinite(introSeconds) || !Number.isFinite(outroSeconds) || (introSeconds <= 0 && outroSeconds <= 0)) {
+            this.clearUploaderRule();
+            return;
+        }
+        Config.config.uploaderSkipRules = upsertUploaderSkipRule(Config.config.uploaderSkipRules || [], {
+            uploaderID,
+            uploaderName: uploaderName || undefined,
+            introSeconds,
+            outroSeconds,
+            enabled: true,
+        });
+        this.props.sendTabMessage({ message: "uploaderSkipRuleChanged" });
+        this.props.messageApi.success(uiMessage("uploaderRuleSaved"));
+        this.setState({ uploaderRuleOpen: false });
+    };
+
+    clearUploaderRule = (): void => {
+        if (!this.state.uploaderID) return;
+        Config.config.uploaderSkipRules = removeUploaderSkipRule(Config.config.uploaderSkipRules || [], this.state.uploaderID);
+        this.props.sendTabMessage({ message: "uploaderSkipRuleChanged" });
+        this.props.messageApi.success(uiMessage("uploaderRuleCleared"));
+        this.setState({ introSeconds: "0", outroSeconds: "0", uploaderRuleOpen: false });
+    };
 
     toggleWhiteList() {
         if (this.state.hasWhiteListed) {
@@ -178,6 +248,92 @@ class ControlMenu extends React.Component<ControlMenuProps, ControlMenuState> {
                         {uiMessage("Options")}
                     </button>
                 </div>
+
+                {this.state.hasVideo && (
+                    <div className="sbUploaderRuleBar">
+                        <button
+                            id="uploaderRuleToggle"
+                            type="button"
+                            className="sbUploaderRuleToggle"
+                            aria-expanded={this.state.uploaderRuleOpen}
+                            onClick={() => void this.toggleUploaderRulePanel()}
+                        >
+                            <span>{uiMessage("uploaderRuleButton")}</span>
+                            {(() => {
+                                const activeRule = getUploaderSkipRule(Config.config.uploaderSkipRules, this.state.uploaderID);
+                                if (!activeRule || !activeRule.enabled) return null;
+                                const parts: string[] = [];
+                                if (activeRule.introSeconds > 0) parts.push(`${uiMessage("uploaderRuleIntroShort")} ${activeRule.introSeconds}s`);
+                                if (activeRule.outroSeconds > 0) parts.push(`${uiMessage("uploaderRuleOutroShort")} ${activeRule.outroSeconds}s`);
+                                return parts.length ? <span className="sbUploaderRuleBadge">{parts.join(" · ")}</span> : null;
+                            })()}
+                        </button>
+                        {this.state.uploaderRuleOpen && (
+                            <div className="sbUploaderRuleEditor" id="uploaderRuleEditor">
+                                <div className="sbUploaderRuleMeta">
+                                    <strong>{this.state.uploaderName || uiMessage("whitelistUnknownUploader")}</strong>
+                                    {this.state.uploaderID && <span>UID {this.state.uploaderID}</span>}
+                                </div>
+                                <div className="sbUploaderRuleField">
+                                    <label htmlFor="popupUploaderIntro">{uiMessage("uploaderRuleIntroSeconds")}</label>
+                                    <div className="sbUploaderRuleInputs">
+                                        <input
+                                            id="popupUploaderIntro"
+                                            type="number"
+                                            min="0"
+                                            max="3600"
+                                            step="1"
+                                            value={this.state.introSeconds}
+                                            onChange={(e) => this.setState({ introSeconds: e.target.value })}
+                                        />
+                                        {[0, 10, 15, 30].map((sec) => (
+                                            <button
+                                                key={`intro-${sec}`}
+                                                type="button"
+                                                className="sbUploaderPresetBtn"
+                                                onClick={() => this.setState({ introSeconds: String(sec) })}
+                                            >
+                                                {sec}s
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="sbUploaderRuleField">
+                                    <label htmlFor="popupUploaderOutro">{uiMessage("uploaderRuleOutroSeconds")}</label>
+                                    <div className="sbUploaderRuleInputs">
+                                        <input
+                                            id="popupUploaderOutro"
+                                            type="number"
+                                            min="0"
+                                            max="3600"
+                                            step="1"
+                                            value={this.state.outroSeconds}
+                                            onChange={(e) => this.setState({ outroSeconds: e.target.value })}
+                                        />
+                                        {[0, 10, 20, 30].map((sec) => (
+                                            <button
+                                                key={`outro-${sec}`}
+                                                type="button"
+                                                className="sbUploaderPresetBtn"
+                                                onClick={() => this.setState({ outroSeconds: String(sec) })}
+                                            >
+                                                {sec}s
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="sbUploaderRuleActions">
+                                    <button id="popupUploaderSave" type="button" className="sbMediumButton" onClick={this.saveUploaderRule}>
+                                        {uiMessage("save")}
+                                    </button>
+                                    <button id="popupUploaderClear" type="button" className="sbUploaderPresetBtn" onClick={this.clearUploaderRule}>
+                                        {uiMessage("uploaderRuleClear")}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 <a
                     id="whitelistForceCheck"

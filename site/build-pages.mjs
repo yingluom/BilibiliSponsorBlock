@@ -7,7 +7,7 @@ import { dashboard, labels as dashboardLabels } from "./dashboard.mjs";
 import site, { pages } from "./home.mjs";
 const output = process.argv[2];
 if (!output) throw Error('Usage: node site/build-pages.mjs <output-folder>');
-const call = slug => site.fetch(new Request("https://yingluom.github.io/" + slug));
+const call = slug => site.fetch(new Request("https://bsbc.pages.dev/" + slug));
 const write = (slug, html) => {
     const dir = path.join(output, slug);
     fs.mkdirSync(dir, {recursive:true});
@@ -30,15 +30,21 @@ for (const slug of ["","p",...Object.keys(pages)]) {
 fs.copyFileSync(new URL("./home-controls.js", import.meta.url), path.join(output,"home-controls.js"));
 fs.copyFileSync(new URL("./community-stats.js", import.meta.url), path.join(output,"community-stats.js"));
 fs.writeFileSync(path.join(output,"icon.png"),Buffer.from(await call("o").arrayBuffer()));
-const labels = {d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表"};
+const labels = {
+    ch:"Chrome 应用商店",fx:"Firefox 附加组件商店",tg:"Telegram 频道",m:"本机只读镜像指南",k:"浏览器兼容性说明",
+    d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表"
+};
 const escape = value => value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;");
+const cloudflareRedirects = [];
 for (const [slug,name] of Object.entries(labels)) {
     const response=call(slug);
     const target=response.headers.get("location");
     if (response.status!==302 || !target?.startsWith("https://")) throw Error("Invalid public route "+slug);
     const url=escape(target);
+    cloudflareRedirects.push(`/${slug} ${target} 302`);
     write(slug,'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+name+'</title><meta http-equiv="refresh" content="0; url='+url+'"><link rel="canonical" href="'+url+'"></head><body><a href="'+url+'">'+name+'</a></body></html>\n');
 }
+fs.writeFileSync(path.join(output,"_redirects"), cloudflareRedirects.join("\n") + "\n");
 for (const asset of ["theme.js","service-status.js","speedtest.js"]) {
     fs.copyFileSync(new URL("./"+asset,import.meta.url),path.join(output,asset));
 }

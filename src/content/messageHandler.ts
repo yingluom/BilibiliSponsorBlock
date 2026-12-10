@@ -14,6 +14,7 @@ import { getContentApp } from "./app";
 import { CONTENT_EVENTS } from "./app/events";
 import { handlePopupInfoRequest } from "./popupManager";
 import { contentState, syncContentStateStore } from "./state";
+import { refreshUploaderSkipSegments } from "./segmentSubmission";
 import { refreshMinimumDuration } from "./segmentVisibility";
 
 const utils = new Utils();
@@ -231,6 +232,9 @@ export function handleContentMessage(
         case "votePortVideo":
             void app.commands.execute("port/voteVideo", { UUID: request.UUID, vote: request.vote });
             break;
+        case "uploaderSkipRuleChanged":
+            refreshUploaderSkipSegments("messageHandler.uploaderSkipRuleChanged");
+            break;
         case "updatePortedSegments":
             Promise.resolve(app.commands.execute("port/updateSegments", { UUID: request.UUID }))
                 .then(response => sendResponse({ ok: response.ok }), () => sendResponse({ ok: false }));
@@ -261,6 +265,10 @@ function contentConfigUpdateListener(changes: StorageChangesObject) {
                 checkPageForNewThumbnails(true);
                 break;
             case "minDuration":
+                void app.commands.execute("ui/updatePreviewBar", undefined);
+                break;
+            case "uploaderSkipRules":
+                refreshUploaderSkipSegments("messageHandler.uploaderSkipRules");
                 void app.commands.execute("ui/updatePreviewBar", undefined);
                 break;
             case "barTypes":

@@ -6,7 +6,7 @@ export default {
         const key = current.pathname.replace(/^\/|\/$/g, "");
         if ((request.method === "GET" || request.method === "HEAD")
             && (!key || key === "p" || Object.hasOwn(pages, key))) {
-            const next = new URL("https://yingluom.github.io/");
+            const next = new URL("https://bsbc.pages.dev/");
             next.pathname = key === "zh-CN" ? "/" : current.pathname;
             next.search = current.search;
             return Response.redirect(next, 302);

@@ -2,6 +2,7 @@ import { uiMessage } from "../utils/uiLocale";
 import {pagePortSource} from "../requests/pagePortSource";
 import SkipNoticeComponent from "../components/SkipNoticeComponent";
 import Config from "../config";
+import { buildUploaderSkipSegments, getUploaderSkipRule } from "../config/uploaderSkipRules";
 import { refreshMinimumDuration } from "./segmentVisibility";
 import { keybindToString } from "../config/config";
 import { VoteResponse } from "../messageTypes";
@@ -21,6 +22,7 @@ import { getVideoLabel } from "../requests/videoLabels";
 import {
     ActionType,
     BVID,
+    CID,
     Category,
     NewVideoID,
     PortVideo,
@@ -42,7 +44,7 @@ import { getCidMapFromWindow } from "../utils/injectedScriptMessageUtils";
 import { logUiLifecycle } from "../utils/logger";
 import { getHashParams } from "../utils/pageUtils";
 import { generateUserID } from "../utils/setup";
-import { getBvID, getCid, getVideo, getVideoID, waitForVideo } from "../utils/video";
+import { getBvID, getChannelIDInfo, getCid, getVideo, getVideoID, waitForVideo } from "../utils/video";
 import { parseBvidAndCidFromVideoId } from "../utils/videoIdUtils";
 import { openWarningDialog } from "../utils/warnings";
 import { getContentApp } from "./app";
@@ -538,22 +540,58 @@ export async function sponsorsLookup(keepOldSubmissions = true, ignoreServerCach
             // Publish only after all candidates have inherited user exclusions.
             contentState.usingCachedSegments = Boolean(segmentResponse.usingCachedSegments);
             contentState.rawSegments = raw;
-            contentState.sponsorTimes = receivedSegments;
-            contentState.sponsorDataFound = receivedSegments.length > 0;
+            contentState.sponsorTimes = mergeUploaderSkipSegments(receivedSegments, cid);
+            contentState.sponsorDataFound = contentState.sponsorTimes.length > 0;
         }
     } else if (segmentResponse.status === 404) {
         contentState.rawSegments = [];
-        contentState.sponsorTimes = keepOldSubmissions
+        const baseSegments = keepOldSubmissions
             ? (contentState.sponsorTimes ?? []).filter(segment => segment.source === SponsorSourceType.Local)
             : [];
+        contentState.sponsorTimes = mergeUploaderSkipSegments(baseSegments, cid);
         contentState.sponsorDataFound = contentState.sponsorTimes.length > 0;
         contentState.usingCachedSegments = false;
     }
+    attachUploaderDurationListener(videoID, cid);
     emitSegmentsLoaded("segmentSubmission.sponsorsLookup");
     if (segmentResponse.status === 200 && videoID === getVideoID()) {
         void checkCidReplacement(videoID, segmentResponse.rawSegments ?? segmentResponse.segments ?? [],
             () => sponsorsLookup(true, true, true)).catch(() => { /* Best effort; retain current playback. */ });
     }
+}
+
+function mergeUploaderSkipSegments(baseSegments: SponsorTime[], cid: CID): SponsorTime[] {
+    const base = baseSegments.filter((segment) => segment.source !== SponsorSourceType.UploaderRule);
+    const channelID = typeof getChannelIDInfo === "function" ? getChannelIDInfo()?.id : null;
+    const duration = getVideo()?.duration ?? 0;
+    const rule = getUploaderSkipRule(Config.config?.uploaderSkipRules, channelID);
+    const generated = buildUploaderSkipSegments(rule, cid, duration, base);
+    return generated.length > 0 ? [...base, ...generated] : base;
+}
+
+let pendingUploaderMetadataVideo: HTMLVideoElement | null = null;
+function attachUploaderDurationListener(videoID: NewVideoID, cid: CID): void {
+    const video = getVideo();
+    const channelID = typeof getChannelIDInfo === "function" ? getChannelIDInfo()?.id : null;
+    const rule = getUploaderSkipRule(Config.config?.uploaderSkipRules, channelID);
+    if (!video || !rule || !rule.enabled || (Number.isFinite(video.duration) && video.duration > 1)) return;
+    if (pendingUploaderMetadataVideo === video) return;
+    pendingUploaderMetadataVideo = video;
+    video.addEventListener("loadedmetadata", () => {
+        if (pendingUploaderMetadataVideo === video) pendingUploaderMetadataVideo = null;
+        if (getVideoID() !== videoID) return;
+        refreshUploaderSkipSegments("segmentSubmission.loadedmetadata", cid);
+    }, { once: true });
+}
+
+export function refreshUploaderSkipSegments(source = "segmentSubmission.refreshUploaderSkipSegments", explicitCid?: CID): void {
+    const videoID = getVideoID();
+    if (!videoID) return;
+    const cid = explicitCid ?? parseBvidAndCidFromVideoId(videoID).cid;
+    const next = mergeUploaderSkipSegments(contentState.sponsorTimes ?? [], cid);
+    contentState.sponsorTimes = next;
+    contentState.sponsorDataFound = next.length > 0;
+    emitSegmentsLoaded(source);
 }
 
 export async function lockedCategoriesLookup(): Promise<void> {

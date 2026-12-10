@@ -9,28 +9,28 @@
 
 /* Scope the palette to the popup, including the embedded player sidebar. */
 #sponsorBlockPopupBody {
-    --sb-main-bg-color: #263c41;
-    --sb-main-fg-color: #f1f7ed;
-    --sb-grey-bg-color: #304b50;
-    --sb-grey-fg-color: #cfe0da;
-    --sb-red-bg-color: #a8dfce;
-    --popup-action: #d5cfef;
-    --popup-action-ink: #323654;
-    --popup-hover: #435f63;
-    --popup-line: #54706e;
+    --sb-main-bg-color: #0b0f14;
+    --sb-main-fg-color: #f1f5f9;
+    --sb-grey-bg-color: #131b26;
+    --sb-grey-fg-color: #94a3b8;
+    --sb-red-bg-color: #38bdf8;
+    --popup-action: rgba(56, 189, 248, 0.16);
+    --popup-action-ink: #7dd3fc;
+    --popup-hover: #1e293b;
+    --popup-line: #273449;
 }
 
 @media (prefers-color-scheme: light) {
     #sponsorBlockPopupBody {
-        --sb-main-bg-color: #f0f6ee;
-        --sb-main-fg-color: #213d38;
-        --sb-grey-bg-color: #fcfcf5;
-        --sb-grey-fg-color: #49605a;
-        --sb-red-bg-color: #316c60;
-        --popup-action: #e2dcf5;
-        --popup-action-ink: #413a60;
-        --popup-hover: #dbe9dc;
-        --popup-line: #c2d3c7;
+        --sb-main-bg-color: #f8fafc;
+        --sb-main-fg-color: #0f172a;
+        --sb-grey-bg-color: #ffffff;
+        --sb-grey-fg-color: #475569;
+        --sb-red-bg-color: #0284c7;
+        --popup-action: #e0f2fe;
+        --popup-action-ink: #0369a1;
+        --popup-hover: #f1f5f9;
+        --popup-line: #e2e8f0;
         color-scheme: light;
     }
 
@@ -169,12 +169,13 @@ select {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
-	font-weight: bold;
+	gap: 8px;
+	font-weight: 700;
 	user-select: none;
-	padding: 12px 16px 2px;
-	font-size: 18px;
+	padding: 13px 16px 8px;
+	font-size: 17px;
 	line-height: 1.28;
+	letter-spacing: -0.01em;
 }
 .sbPopupLogo img {
 	width: 34px;
@@ -340,11 +341,12 @@ select {
  * Main controls menu
  */
 .sbControlsMenu {
-	margin: 14px 16px;
-	margin-top: 6px;
+	margin: 12px 14px;
+	margin-top: 8px;
 	border-radius: 12px;
 	border: 1px solid var(--popup-line);
 	background-color: var(--sb-grey-bg-color);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 	justify-content: space-evenly;
 	overflow: hidden;
 	display: flex;
@@ -360,8 +362,10 @@ select {
 	cursor: pointer;
 	border: none;
 	flex: 1;
-	padding: 10px 15px;
-	transition: background-color 0.2s ease-in-out;
+	padding: 10px 12px;
+	font-size: 12.5px;
+	font-weight: 500;
+	transition: background-color 0.16s ease-in-out;
 }
 .sbControlsMenu-item:hover {
 	background-color: var(--popup-hover);
@@ -635,9 +639,9 @@ select {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 6px;
-	padding: 10px 12px;
-	border-top: 1px solid var(--sb-grey-bg-color);
+	gap: 6px;
+	padding: 10px 14px 12px;
+	border-top: 1px solid var(--popup-line);
 	font-size: 12px;
 }
 #sbFooter a,
@@ -646,9 +650,9 @@ select {
 	font: inherit;
 	text-decoration: none;
 	border: 1px solid var(--popup-line);
-	border-radius: 7px;
+	border-radius: 8px;
 	background: var(--sb-grey-bg-color);
-	padding: 4px 8px;
+	padding: 4px 9px;
 	max-width: 100%;
 	overflow-wrap: anywhere;
 	transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -817,7 +821,7 @@ select {
 .sbFooterTools > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
 
 #sbFooter > button:first-of-type::before,
-#sbFooter > a[href="https://yingluom.github.io/"]::before,
+#sbFooter > a[href="https://bsbc.pages.dev/"]::before,
 #sbFooter > a[href$="/f"]::before {
     content: "";
     display: inline-block;
@@ -831,7 +835,7 @@ select {
 #sbFooter > button:first-of-type {
     --footer-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zm-3-12a3%203%200%200%201%206%200c0%202-3%202-3%205m0%202v1%22/%3E%3C/svg%3E");
 }
-#sbFooter > a[href="https://yingluom.github.io/"] {
+#sbFooter > a[href="https://bsbc.pages.dev/"] {
     --footer-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zm0-18c-5%205-5%2013%200%2018%205-5%205-13%200-18zM3%2012h18%22/%3E%3C/svg%3E");
 }
 #sbFooter > a[href$="/f"] {
@@ -853,4 +857,114 @@ select {
     #sponsorblockPopup .anticon-spin::before { animation: none; }
     #sponsorblockPopup .SBWhitelistIcon,
     #sponsorblockPopup .sbControlsMenu-item { transition: none; }
+}
+
+.sbPopupUpdate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.sbPopupUpdateDismiss {
+    border: 0;
+    background: transparent;
+    color: var(--sb-main-fg-color);
+    opacity: .65;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+.sbPopupUpdateDismiss:hover {
+    opacity: 1;
+    background: var(--sb-grey-bg-color);
+}
+
+.sbUploaderRuleBar {
+    margin: 8px 14px 4px;
+    text-align: left;
+}
+.sbUploaderRuleToggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border: 1px solid var(--popup-line);
+    border-radius: 8px;
+    background: var(--sb-grey-bg-color);
+    color: var(--sb-main-fg-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+.sbUploaderRuleToggle:hover {
+    border-color: var(--sb-red-bg-color);
+}
+.sbUploaderRuleBadge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--popup-action);
+    color: var(--popup-action-ink);
+    font-weight: 600;
+}
+.sbUploaderRuleEditor {
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--popup-line);
+    border-radius: 10px;
+    background: var(--sb-grey-bg-color);
+    display: grid;
+    gap: 8px;
+}
+.sbUploaderRuleMeta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--sb-main-fg-color);
+}
+.sbUploaderRuleMeta span {
+    opacity: .72;
+}
+.sbUploaderRuleField {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+}
+.sbUploaderRuleInputs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.sbUploaderRuleInputs input[type="number"] {
+    width: 64px;
+    padding: 3px 6px;
+    border: 1px solid var(--popup-line);
+    border-radius: 6px;
+    background: var(--sb-main-bg-color);
+    color: var(--sb-main-fg-color);
+    font-size: 13px;
+}
+.sbUploaderPresetBtn {
+    padding: 3px 7px;
+    border: 1px solid var(--popup-line);
+    border-radius: 6px;
+    background: var(--sb-main-bg-color);
+    color: var(--sb-main-fg-color);
+    font-size: 12px;
+}
+.sbUploaderPresetBtn:hover {
+    border-color: var(--sb-red-bg-color);
+}
+.sbUploaderRuleActions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.sbUploaderRuleActions .sbMediumButton {
+    padding: 4px 12px;
+    font-size: 12.5px;
 }

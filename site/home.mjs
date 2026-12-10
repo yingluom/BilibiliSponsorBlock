@@ -15,6 +15,11 @@ export const pages={
 const repository = "https://github.com/yingluom/BilibiliSponsorBlock";
 const service = "https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev";
 const routes = {
+    ch: "https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe",
+    fx: "https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/",
+    tg: "https://t.me/bilibiliadskip",
+    m: repository + "/blob/community-maintained/docs/local-mirror.md",
+    k: repository + "/blob/community-maintained/COMPATIBILITY.md",
     d: repository + "/releases/latest/download/Chrome-community-stats.zip",
     v: "https://www.bilibili.com/video/BV1fVySYpEtH/?t=47",
     g: repository,

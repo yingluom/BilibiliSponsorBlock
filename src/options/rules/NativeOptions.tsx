@@ -27,5 +27,5 @@ export const nativeSettings = {
     categories: ['[data-sync="showCategoryWithoutPermission"]'],
     labels: ['[data-sync="fullVideoSegments"]'],
     community: ['[data-sync="dynamicAndCommentSponsorBlocker"]'],
-    whitelist: ['[data-type="react-WhitelistManagerComponent"]'],
+    whitelist: ['[data-type="react-WhitelistManagerComponent"]', '[data-type="react-UploaderSkipRulesComponent"]'],
 } as const;

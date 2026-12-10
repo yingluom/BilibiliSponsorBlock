@@ -1,19 +1,20 @@
 <p align="center">
-  <img src="public/icons/IconSponsorBlocker256px.png" width="108" height="108" alt="空降助手 · 社群版" />
+  <img src="public/icons/IconSponsorBlocker256px.png" width="96" height="96" alt="空降助手 · 社群版" />
 </p>
 
 <h1 align="center">空降助手 · 社群版</h1>
 
 <p align="center">
-  觀看 B 站影片時，自動跳過觀眾共同標記的贊助工商、片頭片尾、互動提醒與離題閒聊。支援倍速快轉、靜音與一鍵復原。
+  觀看 B 站時自動跳過社群標記的贊助廣告、片頭片尾與三連提醒，支援倍速快轉、依 UP 主設定固定片頭片尾、一鍵復原和本機鏡像。
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe"><img src="https://img.shields.io/badge/Chrome%20商店-立即安裝-215e50?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome 商店" /></a>
-  <a href="https://github.com/yingluom/BilibiliSponsorBlock/releases/latest"><img src="https://img.shields.io/github/v/release/yingluom/BilibiliSponsorBlock?style=flat-square&label=最新版本&color=316c60" alt="最新版本" /></a>
-  <a href="https://github.com/yingluom/BilibiliSponsorBlock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/yingluom/BilibiliSponsorBlock/ci.yml?branch=community-maintained&style=flat-square&label=CI" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/yingluom/BilibiliSponsorBlock?style=flat-square&label=授權" alt="GPL-3.0" /></a>
-  <a href="https://t.me/bilibiliadskip"><img src="https://img.shields.io/badge/Telegram-@bilibiliadskip-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram 頻道" /></a>
+  <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Chrome%20%E5%95%86%E5%BA%97-%E4%B8%80%E9%8D%B5%E5%AE%89%E8%A3%9D-215e50?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome 線上應用程式商店" /></a>
+  <a href="https://bsbc.pages.dev/fx"><img src="https://img.shields.io/badge/Firefox%20AMO-%E4%B8%80%E9%8D%B5%E5%AE%89%E8%A3%9D-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox 附加元件商店" /></a>
+  <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Microsoft%20Edge-%E4%B8%80%E9%8D%B5%E5%AE%89%E8%A3%9D-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge" /></a>
+  <a href="https://bsbc.pages.dev/r"><img src="https://img.shields.io/badge/%E9%9B%A2%E7%B7%9A%20ZIP-Chrome%20%2F%20Edge%20%2F%20Firefox-316c60?style=flat-square" alt="離線安裝包" /></a>
+  <a href="https://bsbc.pages.dev/tg"><img src="https://img.shields.io/badge/Telegram-@bilibiliadskip-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram 頻道" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-486159?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
 <p align="center">
@@ -21,131 +22,79 @@
 </p>
 
 <p align="center">
-  <a href="https://yingluom.github.io/zh-TW/">專案官網</a> ·
-  <a href="https://yingluom.github.io/v">試播範例影片</a> ·
-  <a href="https://yingluom.github.io/zh-TW/c/">社群統計</a> ·
-  <a href="https://yingluom.github.io/s">貢獻排行榜</a> ·
-  <a href="https://yingluom.github.io/zh-TW/n/">節點測速</a> ·
-  <a href="https://yingluom.github.io/zh-TW/u/">服務狀態</a> ·
-  <a href="https://yingluom.github.io/f">回報問題</a>
+  <a href="https://bsbc.pages.dev/zh-TW/">官網</a> ·
+  <a href="https://bsbc.pages.dev/v">試播影片</a> ·
+  <a href="https://bsbc.pages.dev/zh-TW/c/">社群數據</a> ·
+  <a href="https://bsbc.pages.dev/s">貢獻排行</a> ·
+  <a href="https://bsbc.pages.dev/zh-TW/n/">節點測速</a> ·
+  <a href="https://bsbc.pages.dev/zh-TW/u/">服務狀態</a> ·
+  <a href="https://bsbc.pages.dev/f">回報問題</a>
 </p>
 
 ---
 
-## 1. 功能重點
+## 1. 安裝
 
-- **精準跳過各類片段**：支援贊助／業配、無償自我推廣、互動提醒、片頭／片尾、精彩時刻、填補黑畫面與離題閒聊等分類，並在時間軸以對應顏色清楚標示。
-- **彈性播放方式**：除了直接跳過，也能在設定中切換為「將跳過替換為倍速快轉」（如 `2×`、`3×`），或僅顯示手動跳過按鈕。
-- **頻道白名單**：在播放器彈出視窗一鍵將喜歡的頻道加入白名單，不跳過其內容。
-- **人人可提交與修正**：在播放器直接標記起迄時間並預覽送出；跳過通知中可直接投票或修正分類，亦支援將轉載影片綁定至 YouTube 原片標註。
-- **多節點測速與離線快取**：內建本機瀏覽器測速、故障自動切換備援節點，以及 1 小時同分 P 本機快取回退；另支援在個人電腦或 NAS 自建唯讀鏡像。
-
----
-
-## 2. 安裝與更新
-
-| 安裝管道 | 首次安裝 | 日後更新 |
+| 瀏覽器 | 安裝方式 | 說明與更新 |
 | --- | --- | --- |
-| **[Chrome 線上應用程式商店][store]**（推薦） | 按「加到 Chrome」確認安裝，再重新整理已開啟的 B 站影片分頁。 | 新版上架後由 Chrome 自動更新。 |
-| **[Chrome 離線 ZIP][chrome]** | 將 `Chrome-community-stats.zip` 解壓縮到**不會移動的固定資料夾**；前往 `chrome://extensions`，開啟「開發人員模式」，按「載入未封裝項目」並選取直接包含 `manifest.json` 的資料夾。 | 彈窗與設定頁會提示新版。下載新版 ZIP **覆蓋解壓至原資料夾**，再到 `chrome://extensions` 點擊原擴充功能卡片的「重新載入」並重新整理影片分頁。 |
-| **[Firefox 桌面測試包][release]** | 下載 `Firefox-BilibiliSponsorBlock-Community-*.zip`，在桌面版 Firefox 140+ 開啟 `about:debugging#/runtime/this-firefox`，點選「暫時載入附加元件」並選擇該 ZIP。 | 重啟 Firefox 後需重新載入；商店審核進度以 AMO 後台為準。 |
+| **Chrome** | [**加到 Chrome**][ch] | 商店自動更新；安裝後重新整理 B 站分頁即可。 |
+| **Firefox** | [**加到 Firefox**][fx] | 支援桌面 140+ 與 Android 142+，商店自動更新。 |
+| **Edge** | [**Chrome 商店一鍵安裝**][ch] · [Edge ZIP][release] | 桌面版 Edge 可直接從 Chrome 商店安裝；亦可至發行頁下載 `Edge-*.zip`。 |
+| **離線 ZIP** | [Chrome ZIP][chrome] · [所有版本][release] | 解壓縮至固定資料夾載入；覆蓋同資料夾並按「重新載入」升級，切勿先移除。 |
 
-> **小提醒**：
-> - 手動更新 ZIP 時請**保留原資料夾並覆蓋**，切勿先移除擴充功能，才能完整保留設定、白名單與個人貢獻身分。
-> - 若同時安裝商店版與 ZIP 版，請只啟用其中**一個**。
-> - Edge、Safari 等平台支援狀態請見 [相容性說明](COMPATIBILITY.md)。
+平台詳情見[相容性說明][compat]。擴充功能會自動辨識商店版或離線 ZIP，手動版可於設定側欄調整檢查頻率（每天 / 每週 / 關閉）。
 
 ---
 
-## 3. 一分鐘上手與操作預覽
+## 2. 介面與功能
 
-1. **試播驗證**：安裝後開啟[試播範例影片][demo]（從 `0:47` 開始播放）。在預設規則下，播放至約 `0:51` 時會自動跳至約 `1:05`（同一贊助時段的重疊標記只顯示一條提示）。
-2. **觀看操作錄影**：[線上觀看操作示範（MP4，約 10.4 MiB）](https://yingluom.github.io/demo.mp4) · [下載專案內原始影片](docs/media/demo.mp4)
+安裝後可開啟[試播範例影片][demo]（`0:47` 起播，約 `0:51` 自動跳至 `1:05`），或觀看[操作錄影][demo-mp4]（[本機檔案](docs/media/demo.mp4)）。
 
-### 播放器彈出視窗
-
-<img src="docs/media/popup.png" alt="播放器彈出視窗顯示片段起迄時間、頻道白名單與設定按鈕" width="320">
-
-點擊擴充功能圖示即可開啟彈窗：上方提供頻道白名單、總開關與設定入口；中間列出目前影片的社群片段（可投票、隱藏、單獨跳過、複製 ID）；下方顯示社群代號、提交數與貢獻日曆入口。
-
-### 設定跳過規則
-
-[![設定頁片段規則引擎，可依類別調整跳過方式與進度條顏色](docs/media/settings.png)](docs/media/settings.png)
-
-前往「設定 → 行為 → 片段設定」，為各類別選擇處理方式與時間軸顏色；點開「類別說明」可查看範例，修改立即自動儲存。
-
-### 常用操作速查
-
-| 想做什麼 | 操作位置 |
-| --- | --- |
-| 調整跳過方式、倍速快轉或最短時長 | 擴充功能「設定 → 行為」或播放器彈窗 |
-| 復原剛才的誤跳、檢視目前影片片段 | 跳過提示列、進度條標記或彈窗列表 |
-| 提交新片段、投票或修正分類 | 播放器標記按鈕、跳過提示或彈窗 |
-| 查看個人提交紀錄與貢獻熱力圖 | 彈窗「我的貢獻」圖示或設定頁連結 |
-| 綁定轉載影片與 YouTube 原片 | 影片簡介旁的轉載綁定按鈕（核對唯一來源、分 P 與片長） |
-| 切換介面語言（簡中 / 繁中 / English / 日本語） | 設定頁左側欄「擴充功能語言」 |
+- **跳過提示列**：顯示分類、取消跳過（`Enter`）、倒數計時、讚／踩／微調與「不再顯示」，重疊片段自動堆疊。
+  [![播放器跳過提示列](docs/media/skip-notice.png)](docs/media/skip-notice.png)
+- **彈窗與 UP 主片頭／片尾**：檢視目前影片片段，展開「UP 片頭／片尾」可為目前 UP 主設定固定跳過的片頭、片尾秒數（僅存於本機，不上傳統計）。
+  <p><img src="docs/media/popup.png" alt="擴充功能彈窗與 UP 主片頭片尾快捷設定" width="340" /></p>
+- **設定頁**：依分類設定自動跳過、倍速快轉、手動跳過或進度條顏色，並集中管理 UP 主規則、白名單與轉載綁定；側欄支援四語切換。
+  [![擴充功能設定頁](docs/media/settings.png)](docs/media/settings.png)
+- **官網與短網址**：雙主題首頁依瀏覽器突顯對應安裝入口（短網址 `/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`、`/tg`）。
+  [![專案官網](docs/media/website.png)](docs/media/website.png)
 
 ---
 
-## 4. 節點測速與本機 / NAS 唯讀鏡像
+## 3. 節點測速與本機鏡像
 
-- **線上節點測速**：前往[節點測速頁][speedtest]，於瀏覽器本機實測官方主站、本機鏡像與自訂節點的 `/api/ready` 及查詢延遲，支援一鍵複製最快節點或依延遲排序匯出 JSON。
-- **擴充功能內建測速**：在「設定 → 其他 → 伺服器連線 → 本機線路測速」測試後，可直接點擊「設為首選」。
-- **本機 / 區域網路 / NAS 唯讀服務**：下載[匿名標註快照][archive]後，於專案根目錄執行：
-  ```sh
-  python scripts/local_mirror.py "public-skip-segments-2026-11-22.zip"
-  ```
-  如需區域網路或 NAS 多裝置連線，請加上 `--host 0.0.0.0 --port 8765`，並在擴充功能首選伺服器填入 `http://<NAS區域網路IP>:8765/readonly`。詳細說明請參閱 [本機鏡像文件](docs/local-mirror.md)。
+- **節點測速與批次匯入**：於[測速頁][speedtest]實測延遲，或在「設定 → 其他 → 伺服器節點」貼上多行網址 / `.json` 清單批次匯入並一鍵切換。
+- **本機 / NAS 唯讀鏡像**：下載[匿名標註快照][archive]並於專案根目錄執行 `python scripts/local_mirror.py "public-skip-segments-2026-11-22.zip"`；區網共用加上 `--host 0.0.0.0 --port 8765`，於首選伺服器填入 `http://<區網IP>:8765/readonly`。詳見[本機鏡像說明][mirror]。
 
 ---
 
-## 5. 社群統計、排行榜與頻道
+## 4. 常見問題與隱私
 
-- **[社群統計看板][stats-site]**：查看全站累計片段、提交者、回報跳過與節省分鐘數，支援 7／14 天趨勢圖與分類占比。
-- **[貢獻排行榜][stats]**：支援依提交數、節省時間、獲讚數、跳過數與綁定轉載數排序及依分類篩選。
-- **[服務狀態頁][status]**：從目前網路即時檢查服務可用性與定期監測歷史。
-- **[Telegram 頻道](https://t.me/bilibiliadskip)**：接收版本發行與維護公告。
-
----
-
-## 6. 常見問題排查
-
-- **覆蓋 ZIP 並重新載入後仍是舊版？** 請開啟 `chrome://extensions` 中該擴充功能的「詳細資訊」，確認實際載入資料夾路徑與解壓目標完全一致（且直接含有 `manifest.json`）。
-- **更換裝置如何保留社群身分與設定？** 在「設定 → 備份／復原」匯出主設定檔（`BilibiliSponsorBlockConfig_*.json`，已自動包含你的社群身分與暱稱）；如需一併遷移未提交草稿，可同時匯出「其他資料」。於新裝置匯入即可保留「我的貢獻」與排行榜歸屬。
-- **試播正常但其他影片沒跳過？** 確認總開關開啟、對應分類設為自動跳過、頻道未在白名單；若試播正常，通常表示該影片或分 P 尚無社群標註。
-- **暫時斷線或限流怎麼辦？** 擴充功能預設啟用 1 小時本機分 P 快取回退，可在「設定 → 其他」管理或關閉快取。
-- **隱私與資料授權**：查詢僅傳送 BV 與分 P；提交與投票使用本機隨機產生的社群識別碼摘要；歷史匿名片段僅包含 `BV / CID / 起迄秒數 / category`，依 CC BY-NC-SA 4.0 授權提供，不遷移舊用戶個資。詳見[隱私說明][privacy]。
-
-回報問題請附上**瀏覽器與擴充功能版本、BV 號與分 P、重現步驟**（勿附上 Cookie 或權杖）：[回報 Issue][issues]。
+- **覆蓋 ZIP 後版本號未更新**：核對 `chrome://extensions`「詳細資訊」中的載入路徑，確認新檔案直接覆蓋含 `manifest.json` 那一層。
+- **更換裝置保留設定與代號**：於「設定 → 備份／復原」匯出主設定檔（含社群身分與暱稱），到新裝置匯入即可。
+- **隱私說明**：查詢僅傳送 BV 號與分 P；本機 UP 主規則與斷線 1 小時分 P 快取皆不上傳；跳過回報僅傳送片段編號且可於設定關閉。詳見[隱私說明][privacy]。
 
 ---
 
-## 7. 從原始碼建置與授權
+## 5. 建置與致謝
 
-需 **Node.js 20+**：
+需 **Node.js 20+**（鏡像單測需 Python 3）：
 
 ```sh
-npm ci
-npm run build:chrome   # 建置產物位於 dist/
-npm test               # 建置並執行 Jest 單元測試
-npm run lint           # ESLint 檢查
+npm ci && npm run build:chrome && npm test
 ```
 
-發行附件包含 Chrome、Edge、Firefox 套件、對應原始碼與 `SHA256SUMS.txt`：[Releases][release]。用戶端（GPL-3.0）、後端（[worker/](worker/)）及官網（[site/](site/)）原始碼皆可檢視。
+基於 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 與 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 開發，由獨立社群維護。
+[GPL-3.0](LICENSE) · [後端授權](worker/LICENSE) · [資料授權](https://bsbc.pages.dev/l) · [維護清單](ROADMAP.md) · [相容性](COMPATIBILITY.md)
 
-本版由獨立社群維護，沿用 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 與 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 的開源成果。
-
-[GPL-3.0 授權](LICENSE) · [後端授權](worker/LICENSE) · [資料來源與授權](https://yingluom.github.io/l) · [維護清單](ROADMAP.md) · [相容性說明](COMPATIBILITY.md)
-
-[store]: https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe
-[release]: https://yingluom.github.io/r
-[chrome]: https://yingluom.github.io/d
-[demo]: https://yingluom.github.io/v
-[stats]: https://yingluom.github.io/s
-[stats-site]: https://yingluom.github.io/zh-TW/c/
-[site]: https://yingluom.github.io/zh-TW/
-[status]: https://yingluom.github.io/zh-TW/u/
-[speedtest]: https://yingluom.github.io/zh-TW/n/
-[issues]: https://yingluom.github.io/f
-[archive]: https://yingluom.github.io/a/
-[privacy]: https://yingluom.github.io/zh-TW/privacy/
+[ch]: https://bsbc.pages.dev/ch
+[fx]: https://bsbc.pages.dev/fx
+[release]: https://bsbc.pages.dev/r
+[chrome]: https://bsbc.pages.dev/d
+[demo]: https://bsbc.pages.dev/v
+[demo-mp4]: https://bsbc.pages.dev/demo.mp4
+[speedtest]: https://bsbc.pages.dev/zh-TW/n/
+[archive]: https://bsbc.pages.dev/a
+[mirror]: https://bsbc.pages.dev/m
+[compat]: https://bsbc.pages.dev/k
+[privacy]: https://bsbc.pages.dev/zh-TW/privacy

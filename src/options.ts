@@ -13,6 +13,7 @@ import {
     getEffectiveServers, getOfficialServers, setPrimaryServer, addServer as addConfiguredServer,
     removeServer, resetServerList,
 } from "./config/serverPreferences";
+import { parseServerImportInput } from "./config/serverImport";
 
 import { getServerKind, SERVER_KIND_MESSAGE } from "./config/officialServers";
 
@@ -26,6 +27,7 @@ import { CategoryChooser, DynamicSponsorChooser } from "./render/CategoryChooser
 import DynamicSponsorRegexManager from "./render/DynamicSponsorRegexManager";
 import { setMessageNotice, showMessage } from "./render/MessageNotice";
 import UnsubmittedVideos from "./render/UnsubmittedVideos";
+import UploaderSkipRules from "./render/UploaderSkipRules";
 import WhitelistManager from "./render/WhitelistManager";
 import { asyncRequestToServer } from "./requests/requests";
 import { setupNodeComparison } from "./options/nodeComparison";
@@ -48,6 +50,7 @@ let embed = false;
 
 const categoryChoosers: CategoryChooser[] = [];
 const unsubmittedVideos: UnsubmittedVideos[] = [];
+const uploaderSkipRulesManagers: UploaderSkipRules[] = [];
 const whitelistManagers: WhitelistManager[] = [];
 const dependentOptionTimers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
 const dynamicSponsorRegexManagers: DynamicSponsorRegexManager[] = [];
@@ -63,8 +66,8 @@ async function init() {
 
     const language = await initUiLocale();
     localizeHtmlPage();
+    setupGitHubUpdate();
     if (isFirefox()) {
-        document.getElementById("communityGitHubUpdate").style.display = "none";
         const consent = document.getElementById("firefoxCommunityConsent");
         const button = document.querySelector<HTMLButtonElement>("#firefoxEnableCommunity");
         const refreshConsent = async () => { consent.hidden = await hasFirefoxDataPermission("authenticationInfo"); };
@@ -80,8 +83,6 @@ async function init() {
         chrome.permissions.onAdded.addListener(refreshConsent);
         chrome.permissions.onRemoved.addListener(refreshConsent);
         await refreshConsent();
-    } else {
-        setupGitHubUpdate();
     }
     const select = document.querySelector<HTMLSelectElement>("#communityUiLanguage");
     select.value = language;
@@ -409,6 +410,9 @@ async function init() {
                 break;
             case "react-WhitelistManagerComponent":
                 whitelistManagers.push(new WhitelistManager(optionsElements[i]));
+                break;
+            case "react-UploaderSkipRulesComponent":
+                uploaderSkipRulesManagers.push(new UploaderSkipRules(optionsElements[i]));
                 break;
             case "react-DynamicSponsorRegexManagerComponent":
                 dynamicSponsorRegexManagers.push(new DynamicSponsorRegexManager(optionsElements[i]));
@@ -861,6 +865,68 @@ function setupServerList(element: HTMLElement): void {
     input.addEventListener("keydown", (event) => {
         if (event.key === "Enter") void addServer();
     });
+
+    const batchInput = document.querySelector<HTMLTextAreaElement>("#serverBatchInput");
+    const batchButton = document.querySelector<HTMLButtonElement>("#serverBatchImport");
+    const batchStatus = document.querySelector<HTMLElement>("#serverBatchStatus");
+    if (batchInput && batchButton && batchStatus) {
+        batchButton.addEventListener("click", async () => {
+            const parsed = parseServerImportInput(batchInput.value);
+            batchButton.disabled = true;
+            try {
+                let candidateUrls = parsed.urls;
+                let rejectedCount = parsed.rejected.length;
+                if (parsed.fetchUrl) {
+                    if (!(await requestServerPermissions([parsed.fetchUrl]))) {
+                        batchStatus.textContent = uiMessage("serverBatchPermissionDenied");
+                        return;
+                    }
+                    const response = await fetch(parsed.fetchUrl, {
+                        credentials: "omit",
+                        referrerPolicy: "no-referrer",
+                        signal: AbortSignal.timeout(8000),
+                    });
+                    if (!response.ok) {
+                        batchStatus.textContent = uiMessage("serverBatchFetchFailed");
+                        return;
+                    }
+                    const remoteParsed = parseServerImportInput(await response.text());
+                    candidateUrls = remoteParsed.urls;
+                    rejectedCount += remoteParsed.rejected.length;
+                }
+                if (candidateUrls.length === 0) {
+                    batchStatus.textContent = uiMessage("serverBatchNoneValid");
+                    return;
+                }
+                if (!(await requestServerPermissions(candidateUrls))) {
+                    batchStatus.textContent = uiMessage("serverBatchPermissionDenied");
+                    return;
+                }
+                const existing = new Set([
+                    normalizeServerAddress(getEffectiveServers().primary),
+                    ...getEffectiveServers().mirrors.map(normalizeServerAddress),
+                ]);
+                let addedCount = 0;
+                for (const url of candidateUrls) {
+                    if (!existing.has(normalizeServerAddress(url))) {
+                        addConfiguredServer(url);
+                        existing.add(normalizeServerAddress(url));
+                        addedCount++;
+                    }
+                }
+                refreshServerStatus();
+                batchStatus.textContent = uiMessage("serverBatchResult", [
+                    String(addedCount),
+                    String(candidateUrls.length - addedCount),
+                    String(rejectedCount),
+                ]);
+            } catch {
+                batchStatus.textContent = uiMessage("serverBatchFetchFailed");
+            } finally {
+                batchButton.disabled = false;
+            }
+        });
+    }
 
     resetButton.addEventListener("click", () => {
         if (!confirm(uiMessage("areYouSureReset"))) return;

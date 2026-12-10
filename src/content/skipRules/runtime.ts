@@ -130,6 +130,7 @@ export class SkipRulesRuntime implements RuleRuntime {
             // Retain existing danmaku compatibility outside the interval rule model.
             if (s.source === SponsorSourceType.Danmaku) option = !Config.config.enableDanmakuSkip ? CategorySkipOption.Disabled :
                 Config.config.enableAutoSkipDanmakuSkip ? CategorySkipOption.AutoSkip : CategorySkipOption.ManualSkip;
+            else if (s.source === SponsorSourceType.UploaderRule) option = CategorySkipOption.AutoSkip;
             const policies: Record<number, Policy> = { [-1]: 'ignore', 0: 'mark', 1: 'manual', 2: 'auto' };
             return { id: s.UUID, start: s.segment[0], end: Math.min(s.segment[1], this.video.duration || Infinity),
                 action: s.actionType, category: s.category, policy: policies[option] ?? 'ignore',

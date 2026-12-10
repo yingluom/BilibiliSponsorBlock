@@ -1083,7 +1083,15 @@ export function recordSkippedSegments(
             counted = true;
         }
 
-        if (fullSkip && !contentState.usingCachedSegments) reportViewedSponsorTime(segment.UUID);
+        if (
+            fullSkip &&
+            !contentState.usingCachedSegments &&
+            segment.source !== SponsorSourceType.UploaderRule &&
+            segment.source !== SponsorSourceType.Local &&
+            segment.source !== SponsorSourceType.Danmaku
+        ) {
+            reportViewedSponsorTime(segment.UUID);
+        }
     }
 }
 
@@ -1189,6 +1197,9 @@ function updatePoiSkipButtonForCurrentTime(): void {
 }
 
 export function shouldAutoSkip(segment: SponsorTime): boolean {
+    if (segment.source === SponsorSourceType.UploaderRule) {
+        return true;
+    }
     if (segment.source === SponsorSourceType.Danmaku) {
         return Config.config.enableAutoSkipDanmakuSkip;
     }
@@ -1217,6 +1228,9 @@ export function shouldAutoSkip(segment: SponsorTime): boolean {
 }
 
 export function shouldSkip(segment: SponsorTime): boolean {
+    if (segment.source === SponsorSourceType.UploaderRule) {
+        return true;
+    }
     return (
         (segment.actionType !== ActionType.Full &&
             segment.source !== SponsorSourceType.YouTube &&

@@ -13,12 +13,14 @@ import {
     DynamicSponsorSelection,
     DynamicSponsorOption,
     HideFullVideoLabels,
+    UploaderSkipRule,
     WhitelistedChannel,
 } from "./types";
 import { Keybind, ProtoConfig, keybindEquals } from "./config/config";
 import { migrateServerPreferences, normalizeServerPreferences, ServerPreferences, OfficialServers } from "./config/officialServers";
 import { migrateSkipRulesRollout, SkipRulesRollout, SkipRulesNotice } from "./config/skipRulesRollout";
 import { migrateCategorySelections } from "./config/categoryConfig";
+import { normalizeUploaderSkipRules } from "./config/uploaderSkipRules";
 import { decodeBarColors, encodeBarColors, decodeDynamicSponsorColors, encodeDynamicSponsorColors, RuntimeColors } from "./config/categoryColors";
 import { HashedValue } from "./utils/hash";
 import {
@@ -44,6 +46,7 @@ interface SBConfig {
     defaultCategory: Category;
     renderSegmentsAsChapters: boolean;
     whitelistedChannels: WhitelistedChannel[];
+    uploaderSkipRules: UploaderSkipRule[];
     forceChannelCheck: boolean;
     minutesSaved: number;
     skipCount: number;
@@ -100,6 +103,8 @@ interface SBConfig {
     showDonationLink: boolean;
     showPopupDonationCount: number;
     showNewFeaturePopups: boolean;
+    communityUpdateCadence: "daily" | "weekly" | "off";
+    dismissedUpdateTag: string;
     donateClicked: number;
     autoHideInfoButton: boolean;
     autoSkipOnMusicVideos: boolean;
@@ -233,6 +238,7 @@ class ConfigClass extends ProtoConfig<SBConfig, SBStorage> {
         if (key === "barTypes") return decodeBarColors(value, this.syncDefaults.barTypes);
         if (key === "dynamicSponsorTypes") return decodeDynamicSponsorColors(value, this.syncDefaults.dynamicSponsorTypes);
         if (key === "serverPreferences" && value !== null) return normalizeServerPreferences(value as ServerPreferences);
+        if (key === "uploaderSkipRules") return normalizeUploaderSkipRules(value);
         return value;
     }
 
@@ -410,6 +416,7 @@ const syncDefaults = {
     defaultCategory: "chooseACategory" as Category,
     renderSegmentsAsChapters: false,
     whitelistedChannels: [],
+    uploaderSkipRules: [],
     forceChannelCheck: false,
     minutesSaved: 0,
     skipCount: 0,
@@ -469,6 +476,8 @@ const syncDefaults = {
     showDonationLink: true,
     showPopupDonationCount: 0,
     showNewFeaturePopups: true,
+    communityUpdateCadence: "daily" as const,
+    dismissedUpdateTag: "",
     donateClicked: 0,
     autoHideInfoButton: true,
     autoSkipOnMusicVideos: false,

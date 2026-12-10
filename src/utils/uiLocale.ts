@@ -41,7 +41,13 @@ export function formatUiMessage(entry: Entry, substitutions?: string | string[])
 }
 
 export function uiMessage(key: string, substitutions?: string | string[]): string {
-    if (selected === "auto") return chrome.i18n.getMessage(key, substitutions);
+    if (selected === "auto") {
+        if (getUiLanguage().toLowerCase().startsWith("ja")) {
+            const jaOverride = uiOverrides.ja?.[key];
+            if (jaOverride) return formatUiMessage({message: jaOverride}, substitutions);
+        }
+        return chrome.i18n.getMessage(key, substitutions);
+    }
     const override = uiOverrides[selected]?.[key];
     if (override) return formatUiMessage({message: override}, substitutions);
     const entry = catalogs[selected]?.[key] ?? catalogs.en[key];
