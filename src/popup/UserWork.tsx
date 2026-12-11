@@ -8,6 +8,8 @@ import Config from "../config";
 import { getUserInfo, setUsername } from "../requests/user";
 import { getErrorMessage, getFormattedHours } from "../utils/formating";
 import { getHash } from "../utils/hash";
+import { isFirefox } from "../utils/";
+import { hasFirefoxDataPermission, requestFirefoxDataPermission } from "../utils/firefoxDataPermissions";
 
 interface UserWorkProps {
     messageApi: MessageInstance;
@@ -24,10 +26,15 @@ interface UserWorkState {
     editingUsername: boolean;
     usernameLoading: boolean;
     contributionCalendarNewDismissed: boolean;
+    firefoxNeedsConsent: boolean;
+    firefoxConsentBusy: boolean;
 }
 
 class UserWork extends React.Component<UserWorkProps, UserWorkState> {
     userNameInputRef: React.RefObject<HTMLInputElement>;
+    private permissionListener = () => {
+        void this.syncFirefoxConsent();
+    };
 
     constructor(props: UserWorkProps) {
         super(props);
@@ -39,10 +46,49 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
             editingUsername: false,
             usernameLoading: true,
             contributionCalendarNewDismissed: Config.local.contributionCalendarNewDismissed,
+            firefoxNeedsConsent: false,
+            firefoxConsentBusy: false,
         };
 
         this.userNameInputRef = React.createRef<HTMLInputElement>();
+    }
 
+    componentDidMount(): void {
+        this.loadUserInfo();
+        if (isFirefox()) {
+            void this.syncFirefoxConsent();
+            chrome.permissions?.onAdded?.addListener(this.permissionListener);
+            chrome.permissions?.onRemoved?.addListener(this.permissionListener);
+        }
+    }
+
+    componentWillUnmount(): void {
+        if (isFirefox()) {
+            chrome.permissions?.onAdded?.removeListener(this.permissionListener);
+            chrome.permissions?.onRemoved?.removeListener(this.permissionListener);
+        }
+    }
+
+    async syncFirefoxConsent(): Promise<void> {
+        const granted = await hasFirefoxDataPermission("authenticationInfo");
+        this.setState({ firefoxNeedsConsent: !granted });
+    }
+
+    enableFirefoxContributions = async (): Promise<void> => {
+        this.setState({ firefoxConsentBusy: true });
+        try {
+            const granted = await requestFirefoxDataPermission("authenticationInfo");
+            this.setState({ firefoxNeedsConsent: !granted });
+            if (granted) {
+                this.setState({ usernameLoading: true });
+                this.loadUserInfo();
+            }
+        } finally {
+            this.setState({ firefoxConsentBusy: false });
+        }
+    };
+
+    loadUserInfo(): void {
         getHash(Config.config.userID)
             .then((hash) => getUserInfo(hash))
             .then((res) => {
@@ -205,6 +251,20 @@ class UserWork extends React.Component<UserWorkProps, UserWorkState> {
                         （<b>{getFormattedHours(Config.config.minutesSaved)}</b>）
                     </span>
                 </p>
+                {this.state.firefoxNeedsConsent && (
+                    <div id="popupFirefoxConsent" className="sbFirefoxConsent">
+                        <p className="sbFirefoxConsentText">{uiMessage("firefoxCommunityPrivacy")}</p>
+                        <button
+                            id="popupFirefoxEnableCommunity"
+                            type="button"
+                            className="sbMediumButton"
+                            disabled={this.state.firefoxConsentBusy}
+                            onClick={this.enableFirefoxContributions}
+                        >
+                            {uiMessage("firefoxEnableCommunity")}
+                        </button>
+                    </div>
+                )}
             </div>
         );
     }

@@ -44,6 +44,8 @@
 
 See [Compatibility][compat] for platform notes. Manual ZIP builds let you pick an update check cadence (`daily` / `weekly` / `off`) in Settings.
 
+> **Adapted Third-Party Clients**: [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus) (mobile / Flutter) is independently maintained by a community contributor and integrates with the community backend (not an official build of this repository).
+
 ---
 
 ## 2. UI & Features

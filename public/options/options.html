@@ -1099,6 +1099,20 @@
 					</div>
 				</div>
 
+				<div id="offlineSnapshotSection" class="offline-snapshot-box">
+					<h3>__MSG_offlineSnapshotTitle__</h3>
+					<div class="small-description">__MSG_offlineSnapshotDescription__</div>
+					<div id="offlineSnapshotStatus" class="offline-snapshot-status">__MSG_offlineSnapshotEmpty__</div>
+					<div class="offline-snapshot-actions">
+						<a class="option-button inline" id="downloadOfflineSnapshotLink" href="https://bsbc.pages.dev/a"
+							target="_blank" rel="noopener noreferrer">__MSG_offlineSnapshotDownload__</a>
+						<button type="button" class="option-button inline" id="importOfflineSnapshotBtn">__MSG_offlineSnapshotImport__</button>
+						<button type="button" class="option-button inline" id="exportOfflineSnapshotBtn">__MSG_offlineSnapshotExport__</button>
+						<button type="button" class="option-button inline" id="clearOfflineSnapshotBtn">__MSG_offlineSnapshotClear__</button>
+						<input type="file" id="offlineSnapshotFileInput" accept=".zip,.csv,.gz" hidden />
+					</div>
+				</div>
+
 				<div data-type="react-WhitelistManagerComponent"></div>
 				<div data-type="react-UploaderSkipRulesComponent"></div>
 

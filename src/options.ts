@@ -45,6 +45,12 @@ import { refreshNoticeAppearance, setupNoticeAppearance } from "./options/notice
 import { mountRulesPage } from "./options/rules/RulesPage";
 import { setupGitHubUpdate } from "./options/githubUpdate";
 import { hasFirefoxDataPermission, requestFirefoxDataPermission } from "./utils/firefoxDataPermissions";
+import {
+    clearOfflineSnapshot,
+    exportOfflineSnapshotCsv,
+    getOfflineSnapshotMeta,
+    importOfflineSnapshotBytes,
+} from "./requests/background/offlineSnapshot";
 
 let embed = false;
 
@@ -1476,6 +1482,86 @@ function setupCacheManagement(element: HTMLElement) {
             return;
         }
         clearAllCache();
+    });
+
+    setupOfflineSnapshotSection();
+}
+
+function setupOfflineSnapshotSection(): void {
+    const statusEl = document.getElementById("offlineSnapshotStatus");
+    const fileInput = document.getElementById("offlineSnapshotFileInput") as HTMLInputElement | null;
+    const importBtn = document.getElementById("importOfflineSnapshotBtn") as HTMLButtonElement | null;
+    const exportBtn = document.getElementById("exportOfflineSnapshotBtn") as HTMLButtonElement | null;
+    const clearBtn = document.getElementById("clearOfflineSnapshotBtn") as HTMLButtonElement | null;
+    if (!statusEl || !fileInput || !importBtn || !exportBtn || !clearBtn) return;
+
+    const refreshMeta = async () => {
+        const meta = await getOfflineSnapshotMeta();
+        if (meta && meta.segmentCount > 0) {
+            statusEl.textContent = uiMessage("offlineSnapshotLoaded", [
+                meta.sourceName,
+                meta.segmentCount.toLocaleString(),
+                meta.videoCount.toLocaleString(),
+            ]);
+            exportBtn.disabled = false;
+            clearBtn.disabled = false;
+        } else {
+            statusEl.textContent = uiMessage("offlineSnapshotEmpty");
+            exportBtn.disabled = true;
+            clearBtn.disabled = true;
+        }
+    };
+
+    void refreshMeta();
+
+    importBtn.addEventListener("click", () => {
+        fileInput.value = "";
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        importBtn.disabled = true;
+        statusEl.textContent = uiMessage("offlineSnapshotImporting");
+        try {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const meta = await importOfflineSnapshotBytes(bytes, file.name);
+            showMessage(
+                uiMessage("offlineSnapshotImported", [
+                    meta.segmentCount.toLocaleString(),
+                    meta.videoCount.toLocaleString(),
+                ]),
+                "success"
+            );
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            showMessage(uiMessage("offlineSnapshotImportFailed", [detail]), "error");
+        } finally {
+            importBtn.disabled = false;
+            await refreshMeta();
+        }
+    });
+
+    exportBtn.addEventListener("click", async () => {
+        const result = await exportOfflineSnapshotCsv();
+        if (!result) {
+            showMessage(uiMessage("offlineSnapshotExportEmpty"), "warning");
+            return;
+        }
+        const blob = new Blob([result.csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `bsb-offline-snapshot-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    clearBtn.addEventListener("click", async () => {
+        await clearOfflineSnapshot();
+        showMessage(uiMessage("offlineSnapshotCleared"), "success");
+        await refreshMeta();
     });
 }
 

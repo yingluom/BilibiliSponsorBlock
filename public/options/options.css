@@ -1579,3 +1579,49 @@ svg {
     margin: 4px 0;
     font-size: 12.5px;
 }
+#firefoxCommunityConsent:not([hidden]) {
+    margin: 10px 16px 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--background) 80%, var(--menu-background));
+    display: grid;
+    gap: 6px;
+}
+#firefoxEnableCommunity {
+    cursor: pointer;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: var(--tab-color);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+}
+#firefoxCommunityConsent small {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--description);
+}
+.offline-snapshot-box {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+.offline-snapshot-status {
+    margin: 8px 0 10px;
+    font-size: 13px;
+    color: var(--description);
+    font-variant-numeric: tabular-nums;
+}
+.offline-snapshot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+a.option-button {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}

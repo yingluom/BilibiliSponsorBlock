@@ -133,7 +133,7 @@ export function enhanceHome(html,locale,statsPath,title){
         en:["Main navigation","English","Status","Try Demo","Speedtest"],
         ja:["メインナビゲーション","日本語","稼働状況","動画で試す","速度測定"],
     }[locale];
-    const edition="v1.0.7.1";
+    const edition="v1.0.7.2";
     const statusPath=locale==="zh-CN"?"/u/":"/"+locale+"/u/";
     const speedtestPath=locale==="zh-CN"?"/n/":"/"+locale+"/n/";
     const previewLabel={"zh-CN":"观看实际操作录屏 (MP4)","zh-TW":"觀看實際操作錄影 (MP4)",en:"Watch screen recording (MP4)",ja:"操作録画を見る (MP4)"}[locale];

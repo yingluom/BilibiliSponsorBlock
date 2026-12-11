@@ -1,4 +1,5 @@
 import { uiMessage } from "./uiLocale";
+import { FIREFOX_DATA_PERMISSION_PREFIX } from "./firefoxDataPermissions";
 export function getFormattedTimeToSeconds(formatted: string): number | null {
     const fragments = /^(?:(?:(\d+):)?(\d+):)?(\d*(?:[.,]\d+)?)$/.exec(formatted);
 
@@ -50,6 +51,12 @@ export function getFormattedTime(seconds: number, precise?: boolean): string | n
  * @returns {string} errorMessage
  */
 export function getErrorMessage(statusCode: number, responseText: string): string {
+    if (statusCode === 403 && responseText === `${FIREFOX_DATA_PERMISSION_PREFIX}authenticationInfo`) {
+        return uiMessage("firefoxContributionPermissionRequired");
+    }
+    if (statusCode === 403 && responseText === `${FIREFOX_DATA_PERMISSION_PREFIX}personallyIdentifyingInfo`) {
+        return uiMessage("firefoxNicknamePermissionRequired");
+    }
     const postFix =
         responseText && !(responseText.includes(`cf-wrapper`) || responseText.includes("<!DOCTYPE html>"))
             ? "\n\n" + responseText

@@ -7,6 +7,7 @@ import { callAPI, getReadOnlyServerAddress } from "../background-request-proxy";
 import { readResponseText } from "../readResponseText";
 import { FetchResponse, SegmentResponse } from "../type/requestType";
 import { segmentsCache } from "./backgroundCache";
+import { lookupOfflineSegments } from "./offlineSnapshot";
 
 // Exact-segment cache entries carry their fetch time so fresh entries can be
 // served without a network round trip; older entries without it are treated
@@ -160,6 +161,12 @@ async function fetchReadOnlySegments(
             }
         }
     }
+    if (status === 429 || (status >= 500 && status <= 599)) {
+        const offlineRaw = await lookupOfflineSegments(bvId, cid);
+        if (offlineRaw.length) {
+            return exactSegmentResult(offlineRaw, categories, status, true);
+        }
+    }
     return { segments: null, status };
 }
 
@@ -200,6 +207,12 @@ export async function getSegmentsBackground(
 
     const responseSegments: SegmentResponse = { segments: null, status: response.status };
     if (!response?.ok) {
+        if (cid && (response.status === 0 || response.status === 429 || response.status >= 500)) {
+            const offlineRaw = await lookupOfflineSegments(bvId, cid);
+            if (offlineRaw.length) {
+                return exactSegmentResult(offlineRaw, categories, response.status, true);
+            }
+        }
         return responseSegments;
     }
 

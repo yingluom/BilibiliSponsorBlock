@@ -4,7 +4,7 @@ import { getEffectiveServers } from "../config/serverPreferences";
 import { SERVER_ROUTER_STORAGE_KEY } from "../config/serverConfig";
 import { readResponseText } from "./readResponseText";
 import { isFirefox, objectToURI } from "../utils/";
-import { hasFirefoxDataPermission } from "../utils/firefoxDataPermissions";
+import { FIREFOX_DATA_PERMISSION_PREFIX, hasFirefoxDataPermission } from "../utils/firefoxDataPermissions";
 import { isCommunityIdentityKey, validateCommunityIdentity } from "../utils/communityIdentity";
 import { ServerRouter } from "./serverRouter";
 import type { ServerRouterState } from "./serverRouter";
@@ -160,10 +160,10 @@ async function forwardCommunityRequest(base: string, type: string, endpoint: str
     if (!nickname && !lookup && !port && !refresh && !personal && !board && !(type === "POST" && (hit || route === "/api/skipSegments" || route === "/api/voteOnSponsorTime"))) return deny;
     const needsToken = !board && !hit && !lookup;
     if (needsToken && !await hasFirefoxDataPermission("authenticationInfo")) {
-        return { status: 403, ok: false, responseText: "" };
+        return { status: 403, ok: false, responseText: `${FIREFOX_DATA_PERMISSION_PREFIX}authenticationInfo` };
     }
     if (nickname && payload.operation === "publish" && !await hasFirefoxDataPermission("personallyIdentifyingInfo")) {
-        return { status: 403, ok: false, responseText: "" };
+        return { status: 403, ok: false, responseText: `${FIREFOX_DATA_PERMISSION_PREFIX}personallyIdentifyingInfo` };
     }
     try {
         const token = needsToken ? await getCommunityToken(base) : undefined;
@@ -210,7 +210,7 @@ export async function callAPI(
     if (!bridge && isFirefox() && !isSkipReport &&
         (type !== "GET" || Object.prototype.hasOwnProperty.call(extraRequestData, "userID") || new URLSearchParams(endpoint.split("?")[1]).has("userID")) &&
         !await hasFirefoxDataPermission("authenticationInfo")) {
-        return { status: 403, ok: false, responseText: "" };
+        return { status: 403, ok: false, responseText: `${FIREFOX_DATA_PERMISSION_PREFIX}authenticationInfo` };
     }
     if (bridge) return forwardCommunityRequest(bridge, type, endpoint, extraRequestData);
     if (skipServerCache) {
