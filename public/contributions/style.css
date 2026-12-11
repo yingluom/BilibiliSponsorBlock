@@ -1,38 +1,38 @@
-/* Teal and sage surfaces; theme follows extension settings. */
+/* Warm archival paper (light) & matte carbon (dark) with broadcast cobalt accent. */
 :root {
 	color-scheme: dark;
-	--bg: #0b0f14;
-	--surface: #131b26;
-	--control: #1a2433;
-	--text: #cbd5e1;
-	--foreground: #f1f5f9;
-	--muted: #94a3b8;
-	--line: #1f2937;
-	--accent: #38bdf8;
-	--soft: rgba(56, 189, 248, 0.14);
-	--level0: #18222f;
-	--level1: #0c4a6e;
-	--level2: #0369a1;
-	--level3: #0284c7;
-	--level4: #38bdf8;
+	--bg: #121210;
+	--surface: #1D1D1A;
+	--control: #262622;
+	--text: #DED8CC;
+	--foreground: #F2EFE9;
+	--muted: #9E998E;
+	--line: #302F2A;
+	--accent: #4DA3FF;
+	--soft: rgba(77, 163, 255, 0.15);
+	--level0: #262622;
+	--level1: #1E3A5F;
+	--level2: #16558F;
+	--level3: #0066CC;
+	--level4: #4DA3FF;
 	--shadow: none;
 }
 :root[data-theme="light"] {
 	color-scheme: light;
-	--bg: #f8fafc;
-	--surface: #ffffff;
-	--control: #f1f5f9;
-	--text: #334155;
-	--foreground: #0f172a;
-	--muted: #64748b;
-	--line: #e2e8f0;
-	--accent: #0284c7;
-	--soft: rgba(2, 132, 199, 0.10);
-	--level0: #e2e8f0;
-	--level1: #bae6fd;
-	--level2: #7dd3fc;
-	--level3: #0ea5e9;
-	--level4: #0369a1;
+	--bg: #F6F4EF;
+	--surface: #FDFCFA;
+	--control: #EFECE4;
+	--text: #3A3732;
+	--foreground: #181715;
+	--muted: #635F58;
+	--line: #DED8CC;
+	--accent: #0066CC;
+	--soft: #E6F0FA;
+	--level0: #EAE5DA;
+	--level1: #CCE2F7;
+	--level2: #8CC2F2;
+	--level3: #2B82DB;
+	--level4: #0066CC;
 }
 * {
 	box-sizing: border-box;

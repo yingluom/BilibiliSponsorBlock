@@ -9,28 +9,28 @@
 
 /* Scope the palette to the popup, including the embedded player sidebar. */
 #sponsorBlockPopupBody {
-    --sb-main-bg-color: #0b0f14;
-    --sb-main-fg-color: #f1f5f9;
-    --sb-grey-bg-color: #131b26;
-    --sb-grey-fg-color: #94a3b8;
-    --sb-red-bg-color: #38bdf8;
-    --popup-action: rgba(56, 189, 248, 0.16);
-    --popup-action-ink: #7dd3fc;
-    --popup-hover: #1e293b;
-    --popup-line: #273449;
+    --sb-main-bg-color: #121210;
+    --sb-main-fg-color: #F2EFE9;
+    --sb-grey-bg-color: #1D1D1A;
+    --sb-grey-fg-color: #9E998E;
+    --sb-red-bg-color: #4DA3FF;
+    --popup-action: rgba(77, 163, 255, 0.16);
+    --popup-action-ink: #89C2FF;
+    --popup-hover: #262622;
+    --popup-line: #302F2A;
 }
 
 @media (prefers-color-scheme: light) {
     #sponsorBlockPopupBody {
-        --sb-main-bg-color: #f8fafc;
-        --sb-main-fg-color: #0f172a;
-        --sb-grey-bg-color: #ffffff;
-        --sb-grey-fg-color: #475569;
-        --sb-red-bg-color: #0284c7;
-        --popup-action: #e0f2fe;
-        --popup-action-ink: #0369a1;
-        --popup-hover: #f1f5f9;
-        --popup-line: #e2e8f0;
+        --sb-main-bg-color: #F6F4EF;
+        --sb-main-fg-color: #181715;
+        --sb-grey-bg-color: #FDFCFA;
+        --sb-grey-fg-color: #635F58;
+        --sb-red-bg-color: #0066CC;
+        --popup-action: #E6F0FA;
+        --popup-action-ink: #0052A3;
+        --popup-hover: #EFECE4;
+        --popup-line: #DED8CC;
         color-scheme: light;
     }
 
@@ -172,15 +172,18 @@ select {
 	gap: 8px;
 	font-weight: 700;
 	user-select: none;
-	padding: 13px 16px 8px;
-	font-size: 17px;
-	line-height: 1.28;
-	letter-spacing: -0.01em;
+	padding: 11px 14px 10px;
+	margin: 0 0 6px;
+	border-bottom: 1px solid var(--popup-line);
+	background: var(--sb-grey-bg-color);
+	font-size: 15.5px;
+	line-height: 1.25;
+	letter-spacing: -0.015em;
 }
 .sbPopupLogo img {
-	width: 34px;
-	height: 34px;
-	margin: 4px 6px 4px 0;
+	width: 26px;
+	height: 26px;
+	margin: 0;
 	flex-shrink: 0;
 }
 .sbPopupLogo p {
@@ -248,18 +251,20 @@ select {
  * <details> wrapper around each segment
  */
 .votingButtons {
-	border-radius: 10px;
-	border: 1px solid transparent;
-	margin: 2px 16px;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
+	border-radius: 6px;
+	border: 1px solid var(--popup-line);
+	background: var(--sb-grey-bg-color);
+	margin: 4px 14px;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+	font-variant-numeric: tabular-nums;
 }
 .votingButtons[open] {
 	padding-bottom: 6px;
-	border-color: var(--popup-line);
-	background-color: color-mix(in srgb, var(--sb-grey-bg-color) 65%, transparent);
+	border-color: var(--sb-red-bg-color);
+	background-color: var(--sb-grey-bg-color);
 }
 .votingButtons:hover {
-	background-color: var(--sb-grey-bg-color);
+	background-color: var(--popup-hover);
 	border-color: var(--popup-line);
 }
 
@@ -341,12 +346,11 @@ select {
  * Main controls menu
  */
 .sbControlsMenu {
-	margin: 12px 14px;
-	margin-top: 8px;
-	border-radius: 12px;
+	margin: 10px 14px;
+	border-radius: 8px;
 	border: 1px solid var(--popup-line);
 	background-color: var(--sb-grey-bg-color);
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+	box-shadow: 0 1px 2px rgba(24, 23, 21, 0.05);
 	justify-content: space-evenly;
 	overflow: hidden;
 	display: flex;
@@ -891,7 +895,7 @@ select {
     gap: 8px;
     padding: 7px 11px;
     border: 1px solid var(--popup-line);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--sb-grey-bg-color);
     color: var(--sb-main-fg-color);
     font-size: 13px;
@@ -903,16 +907,17 @@ select {
 .sbUploaderRuleBadge {
     font-size: 11px;
     padding: 2px 7px;
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--popup-action);
     color: var(--popup-action-ink);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 .sbUploaderRuleEditor {
     margin-top: 6px;
     padding: 10px 12px;
     border: 1px solid var(--popup-line);
-    border-radius: 10px;
+    border-radius: 8px;
     background: var(--sb-grey-bg-color);
     display: grid;
     gap: 8px;
@@ -927,6 +932,7 @@ select {
 }
 .sbUploaderRuleMeta span {
     opacity: .72;
+    font-variant-numeric: tabular-nums;
 }
 .sbUploaderRuleField {
     display: grid;
@@ -943,18 +949,20 @@ select {
     width: 64px;
     padding: 3px 6px;
     border: 1px solid var(--popup-line);
-    border-radius: 6px;
+    border-radius: 5px;
     background: var(--sb-main-bg-color);
     color: var(--sb-main-fg-color);
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
 }
 .sbUploaderPresetBtn {
     padding: 3px 7px;
     border: 1px solid var(--popup-line);
-    border-radius: 6px;
+    border-radius: 5px;
     background: var(--sb-main-bg-color);
     color: var(--sb-main-fg-color);
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
 }
 .sbUploaderPresetBtn:hover {
     border-color: var(--sb-red-bg-color);
@@ -967,4 +975,15 @@ select {
 .sbUploaderRuleActions .sbMediumButton {
     padding: 4px 12px;
     font-size: 12.5px;
+    border-radius: 5px;
+    color: #fff;
+    font-weight: 600;
+}
+.sbUploaderRuleActions button:not(.sbMediumButton) {
+    padding: 4px 10px;
+    font-size: 12.5px;
+    border-radius: 5px;
+    border: 1px solid var(--popup-line);
+    background: var(--sb-main-bg-color);
+    color: var(--sb-main-fg-color);
 }

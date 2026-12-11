@@ -39,43 +39,40 @@ function initPlayerDemo(){
     const playhead=demo.querySelector("#demo-playhead");
     const timeEl=demo.querySelector("#demo-time");
     const statusEl=demo.querySelector("#demo-status");
-    const toastCat=demo.querySelector("#demo-toast-cat");
-    const toastMsg=demo.querySelector("#demo-toast-msg");
     const undoBtn=demo.querySelector("#demo-undo");
     const replayBtn=demo.querySelector("#demo-replay");
-    const pills=[...demo.querySelectorAll(".demo-pills button")];
+    const rows=[...demo.querySelectorAll(".cue-row[data-seg]")];
     const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
-    let active={id:"sponsor",start:24,end:52,label:"赞助/恰饭",color:"#00d400"},undone=false;
-    const render=(sec,label,color,isUndo)=>{
+    let active={id:"sponsor",start:24,end:52,label:"赞助/恰饭",color:"#16a34a"},undone=false;
+    const render=(sec,label,isUndo)=>{
         playhead.style.left=`${Math.max(0,Math.min(100,(sec/120)*100)).toFixed(2)}%`;
         timeEl.textContent=`${fmt(sec)} / 02:00`;
-        toastCat.textContent=label.split("·")[0].trim();
-        toastCat.style.color=color;
+        const short=label.split("·")[0].trim();
         if(isUndo){
-            statusEl.textContent=`${toastCat.textContent} · ${fmt(active.start)} → ${fmt(active.end)}`;
-            toastMsg.textContent=`${fmt(active.start)}`;
+            statusEl.textContent=`${short} · ${fmt(active.start)} → ${fmt(active.end)}`;
+            if(undoBtn)undoBtn.textContent=`${fmt(active.start)} ↺`;
         }else{
             const saved=Math.max(1,Math.round(active.end-active.start));
-            statusEl.textContent=`${toastCat.textContent} · -${saved}s (${fmt(active.start)} → ${fmt(active.end)})`;
-            toastMsg.textContent=`-${saved}s`;
+            statusEl.textContent=`${short} · -${saved}s (${fmt(active.start)} → ${fmt(active.end)})`;
+            if(undoBtn&&undoBtn.dataset.undoLabel)undoBtn.textContent=undoBtn.dataset.undoLabel;
         }
-        pills.forEach(b=>b.classList.toggle("active",b.dataset.seg===active.id));
+        rows.forEach(b=>b.classList.toggle("active",b.dataset.seg===active.id));
     };
     const trigger=(el)=>{
         active={id:el.dataset.seg,start:Number(el.dataset.start),end:Number(el.dataset.end),label:el.dataset.label,color:el.dataset.color};
         undone=false;
-        render(active.end,active.label,active.color,false);
+        render(active.end,active.label,false);
     };
     demo.querySelectorAll("[data-seg]").forEach(el=>el.addEventListener("click",()=>trigger(el)));
     if(undoBtn){
         undoBtn.addEventListener("click",()=>{
             undone=!undone;
-            render(undone?active.start:active.end,active.label,active.color,undone);
+            render(undone?active.start:active.end,active.label,undone);
         });
     }
     if(replayBtn){
         replayBtn.addEventListener("click",()=>{
-            const def=pills[1]||pills[0];
+            const def=rows[1]||rows[0];
             if(def)trigger(def);
         });
     }
