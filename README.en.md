@@ -13,7 +13,6 @@
   <a href="https://bsbc.pages.dev/fx"><img src="https://img.shields.io/badge/Firefox%20AMO-Install-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
   <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Microsoft%20Edge-Install-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge" /></a>
   <a href="https://bsbc.pages.dev/r"><img src="https://img.shields.io/badge/Offline%20ZIP-Chrome%20%2F%20Edge%20%2F%20Firefox-316c60?style=flat-square" alt="Offline ZIPs" /></a>
-  <a href="https://bsbc.pages.dev/tg"><img src="https://img.shields.io/badge/Telegram-@bilibiliadskip-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-486159?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
@@ -58,7 +57,7 @@ Try the [sample marked video][demo] (starts at `0:47`, skips around `0:51` → `
   <p><img src="docs/media/popup.png" alt="Extension popup and per-uploader intro/outro bar" width="340" /></p>
 - **Settings**: Configure per-category actions (auto-skip, fast-forward, manual skip), timeline colors, UP rules, allowlists, reupload linking, and 4 UI languages.
   [![Extension settings](docs/media/settings.png)](docs/media/settings.png)
-- **Website & Short Links**: Light/dark homepage with browser-matched install actions (`/ch`, `/fx`, `/v`, `/c/`, `/s`, `/n/`, `/u/`, `/tg`).
+- **Website & Short Links**: Light/dark homepage with browser-matched install actions (`/ch`, `/fx`, `/v`, `/c/`, `/s`, `/n/`, `/u/`).
   [![Project website](docs/media/website.png)](docs/media/website.png)
 
 ---

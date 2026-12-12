@@ -31,7 +31,7 @@ fs.copyFileSync(new URL("./home-controls.js", import.meta.url), path.join(output
 fs.copyFileSync(new URL("./community-stats.js", import.meta.url), path.join(output,"community-stats.js"));
 fs.writeFileSync(path.join(output,"icon.png"),Buffer.from(await call("o").arrayBuffer()));
 const labels = {
-    ch:"Chrome 应用商店",fx:"Firefox 附加组件商店",tg:"Telegram 频道",m:"本机只读镜像指南",k:"浏览器兼容性说明",
+    ch:"Chrome 应用商店",fx:"Firefox 附加组件商店",m:"本机只读镜像指南",k:"浏览器兼容性说明",
     d:"下载 Chrome 扩展",v:"试播",a:"历史标注",f:"提交反馈",s:"贡献排行",l:"数据许可",r:"版本与源码",g:"GitHub",i:"反馈列表"
 };
 const escape = value => value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;");

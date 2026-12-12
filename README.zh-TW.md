@@ -13,7 +13,6 @@
   <a href="https://bsbc.pages.dev/fx"><img src="https://img.shields.io/badge/Firefox%20AMO-%E4%B8%80%E9%8D%B5%E5%AE%89%E8%A3%9D-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox 附加元件商店" /></a>
   <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Microsoft%20Edge-%E4%B8%80%E9%8D%B5%E5%AE%89%E8%A3%9D-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge" /></a>
   <a href="https://bsbc.pages.dev/r"><img src="https://img.shields.io/badge/%E9%9B%A2%E7%B7%9A%20ZIP-Chrome%20%2F%20Edge%20%2F%20Firefox-316c60?style=flat-square" alt="離線安裝包" /></a>
-  <a href="https://bsbc.pages.dev/tg"><img src="https://img.shields.io/badge/Telegram-@bilibiliadskip-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram 頻道" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-486159?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
@@ -58,7 +57,7 @@
   <p><img src="docs/media/popup.png" alt="擴充功能彈窗與 UP 主片頭片尾快捷設定" width="340" /></p>
 - **設定頁**：依分類設定自動跳過、倍速快轉、手動跳過或進度條顏色，並集中管理 UP 主規則、白名單與轉載綁定；側欄支援四語切換。
   [![擴充功能設定頁](docs/media/settings.png)](docs/media/settings.png)
-- **官網與短網址**：雙主題首頁依瀏覽器突顯對應安裝入口（短網址 `/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`、`/tg`）。
+- **官網與短網址**：雙主題首頁依瀏覽器突顯對應安裝入口（短網址 `/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`）。
   [![專案官網](docs/media/website.png)](docs/media/website.png)
 
 ---

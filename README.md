@@ -13,7 +13,6 @@
   <a href="https://bsbc.pages.dev/fx"><img src="https://img.shields.io/badge/Firefox%20AMO-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox 附加组件商店" /></a>
   <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Microsoft%20Edge-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge" /></a>
   <a href="https://bsbc.pages.dev/r"><img src="https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%20ZIP-Chrome%20%2F%20Edge%20%2F%20Firefox-316c60?style=flat-square" alt="离线安装包" /></a>
-  <a href="https://bsbc.pages.dev/tg"><img src="https://img.shields.io/badge/Telegram-@bilibiliadskip-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram 频道" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-486159?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
@@ -58,7 +57,7 @@
   <p><img src="docs/media/popup.png" alt="扩展弹窗与 UP 主片头片尾快捷设置" width="340" /></p>
 - **设置页**：按分类设置自动跳过、倍速快进、手动跳过或进度条颜色，并集中管理 UP 主规则、白名单与搬运绑定；侧栏支持四语切换。
   [![扩展设置页](docs/media/settings.png)](docs/media/settings.png)
-- **官网与短链**：双主题首页按浏览器匹配安装入口（短链 `/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`、`/tg`）。
+- **官网与短链**：双主题首页按浏览器匹配安装入口（短链 `/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`）。
   [![项目官网](docs/media/website.png)](docs/media/website.png)
 
 ---

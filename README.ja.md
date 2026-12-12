@@ -13,7 +13,6 @@
   <a href="https://bsbc.pages.dev/fx"><img src="https://img.shields.io/badge/Firefox%20AMO-%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
   <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Microsoft%20Edge-%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge" /></a>
   <a href="https://bsbc.pages.dev/r"><img src="https://img.shields.io/badge/%E3%82%AA%E3%83%95%E3%83%A9%E3%82%A4%E3%83%B3%20ZIP-Chrome%20%2F%20Edge%20%2F%20Firefox-316c60?style=flat-square" alt="オフライン ZIP" /></a>
-  <a href="https://bsbc.pages.dev/tg"><img src="https://img.shields.io/badge/Telegram-@bilibiliadskip-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-486159?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
@@ -58,7 +57,7 @@
   <p><img src="docs/media/popup.png" alt="拡張機能ポップアップと投稿者別 OP/ED 設定" width="340" /></p>
 - **設定画面**：カテゴリごとの自動スキップ・倍速再生・タイムライン色の設定、投稿者別ルール、許可リスト、転載連携、4 言語切替に対応。
   [![設定画面](docs/media/settings.png)](docs/media/settings.png)
-- **公式サイトと短縮 URL**：ライト／ダーク両対応でブラウザーに合わせた導入ボタンを表示（短縮 URL：`/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`、`/tg`）。
+- **公式サイトと短縮 URL**：ライト／ダーク両対応でブラウザーに合わせた導入ボタンを表示（短縮 URL：`/ch`、`/fx`、`/v`、`/c/`、`/s`、`/n/`、`/u/`）。
   [![公式サイト](docs/media/website.png)](docs/media/website.png)
 
 ---
