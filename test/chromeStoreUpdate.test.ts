@@ -159,11 +159,15 @@ test("inspectRelease compares 3-segment and 4-segment community version tags", (
             browser_download_url: `https://github.com/yingluom/BilibiliSponsorBlock/releases/download/${tag}/${assetName}`,
         }],
     });
-    expect(inspectRelease(mk("community-1.0.7.2"))).toEqual({
+    const parts = version.split(".").map(Number);
+    const higherTag = `community-${[parts[0], parts[1], parts[2], (parts[3] ?? 0) + 1].join(".")}`;
+    const currentTag = `community-${version}`;
+    const lowerTag = `community-${parts.slice(0, 3).join(".")}`;
+    expect(inspectRelease(mk(higherTag))).toEqual({
         kind: "available",
-        tag: "community-1.0.7.2",
-        url: `https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-1.0.7.2/${assetName}`,
+        tag: higherTag,
+        url: `https://github.com/yingluom/BilibiliSponsorBlock/releases/download/${higherTag}/${assetName}`,
     });
-    expect(inspectRelease(mk("community-1.0.7.1"))).toEqual({ kind: "current" });
-    expect(inspectRelease(mk("community-1.0.7"))).toEqual({ kind: "ahead" });
+    expect(inspectRelease(mk(currentTag))).toEqual({ kind: "current" });
+    expect(inspectRelease(mk(lowerTag))).toEqual({ kind: "ahead" });
 });

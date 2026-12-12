@@ -193,7 +193,6 @@ export function parseSnapshotCsv(csvText: string): ParsedSnapshotData {
             !Number.isFinite(endTime) ||
             startTime < 0 ||
             endTime <= startTime ||
-            endTime > 86400 ||
             !ALLOWED_CATEGORIES.has(category)
         ) {
             skippedRows++;

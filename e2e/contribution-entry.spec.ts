@@ -11,8 +11,8 @@ test("contribution discovery dot supports hover, keyboard and permanent dismissa
     const dismiss=page.getByRole("button",{name:"不再显示我的贡献的新功能提示"});
     await expect(dot).toBeVisible();
     await expect(page.locator(".sbYourWorkBox .ant-spin-spinning")).toHaveCount(0);
-    await expect(entry).toHaveCSS("color", "rgb(49, 108, 96)");
-    await expect(dot).toHaveCSS("background-color", "rgb(49, 108, 96)");
+    await expect(entry).toHaveCSS("color", "rgb(0, 102, 204)");
+    await expect(dot).toHaveCSS("background-color", "rgb(0, 102, 204)");
     const before=await entry.boundingBox();
     await entry.hover();
     await expect(page.getByText("查看提交记录和收获",{exact:true})).toBeVisible();

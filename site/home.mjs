@@ -27,7 +27,7 @@ const routes = {
     s: service + "/stats",
     i: repository + "/issues",
     f: repository + "/issues/new/choose",
-    a: repository + "/releases/tag/data-2026-11-22",
+    a: repository + "/releases/tag/data-2026-12-12",
     u: service + "/community/api/ready",
     l: service + "/license",
 };

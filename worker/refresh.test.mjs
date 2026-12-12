@@ -58,3 +58,70 @@ test("personal contributionStats returns published nickname when present", async
     const after = await (await res("/api/contributionStats", { token, year: 2026 })).json();
     assert.equal(after.userName, "测试昵称");
 });
+
+test("leaderboard endpoints cache reads and purge on nickname or submission writes", async (t) => {
+    const sql = new DatabaseSync(":memory:");
+    t.after(() => sql.close());
+    for (const file of ["schema.sql", "community.sql", "port.sql", "page-port.sql", "stats.sql", "nicknames.sql"]) {
+        sql.exec(readFileSync(new URL(file, import.meta.url), "utf8"));
+    }
+    const db = {
+        prepare: (query) => {
+            const wrap = (...args) => ({
+                first: async () => sql.prepare(query).get(...args),
+                all: async () => ({ results: sql.prepare(query).all(...args) }),
+                run: async () => ({ meta: sql.prepare(query).run(...args) }),
+            });
+            return { ...wrap(), bind: (...args) => wrap(...args) };
+        },
+        batch: async (stmts) => {
+            const out = [];
+            for (const stmt of stmts) out.push(await stmt.run());
+            return out;
+        },
+    };
+    const store = new Map();
+    const origCaches = globalThis.caches;
+    globalThis.caches = {
+        default: {
+            match: async (req) => store.get(req.url)?.clone(),
+            put: async (req, res) => { store.set(req.url, res.clone()); },
+            delete: async (req) => store.delete(req.url),
+        },
+    };
+    t.after(() => { globalThis.caches = origCaches; });
+
+    const token = crypto.randomUUID();
+    const call = (path, init = {}) => worker.fetch(
+        new Request("https://example.test" + path, init),
+        { SEGMENTS: db, COMMUNITY_ENABLED: "true" }
+    );
+
+    const firstStats = await call("/community/api/communityStats");
+    assert.equal(firstStats.status, 200);
+    assert.equal(firstStats.headers.get("cache-control"), "public, max-age=60");
+    assert.equal((await firstStats.json()).totals.contributors, 0);
+    assert.equal(store.has("https://example.test/community/api/communityStats"), true);
+
+    const firstPage = await call("/stats?sort=submissions");
+    assert.equal(firstPage.status, 200);
+    assert.equal(store.has("https://example.test/stats?sort=submissions"), true);
+
+    const sub = await call("/community/api/skipSegments", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            token,
+            videoID: "BV1MAe8zYEch",
+            cid: "31872453235",
+            videoDuration: 120,
+            segments: [{ segment: [10, 20], category: "sponsor", actionType: "skip" }],
+        }),
+    });
+    assert.equal(sub.status, 200);
+    assert.equal(store.has("https://example.test/community/api/communityStats"), false);
+    assert.equal(store.has("https://example.test/stats?sort=submissions"), false);
+
+    const refreshed = await call("/community/api/communityStats");
+    assert.equal((await refreshed.json()).totals.contributors, 1);
+});

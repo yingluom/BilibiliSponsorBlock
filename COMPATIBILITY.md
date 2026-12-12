@@ -12,7 +12,7 @@
 | 视频列表标签、锁定分类、分 P 替换和社区远程规则配置 | 对应服务接口还在维护清单，当前可用范围以实际客户端和服务为准。 |
 | Chrome 桌面版 | [Chrome 应用商店](https://bsbc.pages.dev/ch) 已上架。GitHub 同步提供可直接解压安装的稳定版 ZIP（当前 `1.0.7.2`）。 |
 | Firefox（桌面 140+ / Android 142+） | [Firefox 附加组件商店 (AMO)](https://bsbc.pages.dev/fx) 已过审公开上架，支持桌面与 Android 一键安装及自动更新。GitHub 同步提供测试包 ZIP。 |
-| Microsoft Edge 桌面版 | 可直接通过 [Chrome 应用商店](https://bsbc.pages.dev/ch) 一键安装（支持 Edge 自动更新），或从 [Releases](https://bsbc.pages.dev/r) 下载 `Edge-BilibiliSponsorBlock-Community-1.0.7.2.zip` 解压加载；Microsoft Edge Add-ons 商店独立上架待完善凭据后推进。 |
+| Microsoft Edge 桌面版 | 可直接通过 [Chrome 应用商店](https://bsbc.pages.dev/ch) 一键安装（支持 Edge 自动更新），或从 [Releases](https://bsbc.pages.dev/r) 下载 `Edge-BilibiliSponsorBlock-Community-1.0.7.2.zip` 解压加载；Microsoft Edge Add-ons 商店**已提交审核中**，过审后公布商店直达链接。 |
 | 第三方移动端客户端 | [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus)（社区贡献者独立维护的 Flutter 客户端分支，已适配社区版查询、投票与提交接口，非本仓库官方构建）。 |
 | Safari | 历史版本曾附带未验收构建包，当前暂未正式上架。 |
 
@@ -22,6 +22,6 @@
 
 0.18.0-r2 额外附带自动构建的 Edge、Firefox、Safari 和 ChromeExtension.zip。该版本留存的 Chrome 升级验收使用 Chrome-community-stats.zip。Edge 和 Safari 的这些历史附件尚无正式版浏览器验收记录。0.18.0 的附件只有 Chrome 社区包、源码与校验文件。
 
-data-2026-11-22 提供匿名跳过标注和校验文件，供离线使用。
+data-2026-12-12（及早期 data-2026-11-22）提供匿名跳过标注和校验文件，供离线数据包与本机镜像使用。
 
 [最新发布](https://bsbc.pages.dev/r) · [维护清单](ROADMAP.md)

@@ -27,6 +27,17 @@ function parseTarget(id){
 const out=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8',
  'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'content-type',
  'cache-control':'no-store',link:'<https://creativecommons.org/licenses/by-nc-sa/4.0/>; rel="license"'}});
+const edgeCache=()=>typeof caches!=="undefined"&&caches.default?caches.default:null;
+async function purgeLeaderboardCache(origin){
+ const c=edgeCache(); if(!c)return;
+ await Promise.all([
+  origin+pathPrefix+'/api/communityStats',
+  origin+'/stats?sort=saved',
+  origin+'/stats?sort=submissions',
+  origin+'/stats?sort=skips',
+  origin+'/stats?sort=default',
+ ].map(u=>c.delete(new Request(u))));
+}
 const failure=(s,error)=>out({error},s);
 async function readJSON(request){
  if (!(request.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))throw Error('invalid content type');
@@ -70,7 +81,19 @@ async function getSegments(db,bv,cid){
 export default {
  async fetch(request,env) {
   const url=new URL(request.url);
-  if(request.method==='GET' && url.pathname==='/stats')return leaderboard(url,env.SEGMENTS);
+  if(request.method==='GET' && url.pathname==='/stats'){
+   const sortParam=['saved','submissions','skips'].includes(url.searchParams.get('sort'))?url.searchParams.get('sort'):'default';
+   const c=edgeCache(), key=c?new Request(url.origin+'/stats?sort='+sortParam):null;
+   if(key){const hit=await c.match(key);if(hit)return hit;}
+   const response=await leaderboard(url,env.SEGMENTS);
+   if(key && response.ok){
+    const cached=new Response(response.clone().body,response);
+    cached.headers.set('cache-control','public, max-age=60');
+    await c.put(key,cached.clone());
+    return cached;
+   }
+   return response;
+  }
   if(request.method==='GET' && url.pathname==='/')return new Response(home,{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",'x-content-type-options':'nosniff'}});
   if(!url.pathname.startsWith(pathPrefix+'/'))return readonly.fetch(request,env);
   if(request.method==='OPTIONS') return new Response(null,{status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'content-type'}});
@@ -90,15 +113,25 @@ export default {
    }return out(list);
   }
   if(request.method==='GET'&&path==='/api/overview'){
-    const key=new Request(url.origin+pathPrefix+'/api/overview');
-    const cached=await caches.default.match(key);
-    if(cached)return cached;
+    const c=edgeCache(), key=c?new Request(url.origin+pathPrefix+'/api/overview'):null;
+    if(key){const cached=await c.match(key);if(cached)return cached;}
     const response=out(await overview(db));
-    response.headers.set('cache-control','public, max-age=300');
-    await caches.default.put(key,response.clone());
+    if(key){
+     response.headers.set('cache-control','public, max-age=300');
+     await c.put(key,response.clone());
+    }
     return response;
   }
-  if(request.method==='GET'&&path==='/api/communityStats')return out(await stats(db,null,0,false,false));
+  if(request.method==='GET'&&path==='/api/communityStats'){
+    const c=edgeCache(), key=c?new Request(url.origin+pathPrefix+'/api/communityStats'):null;
+    if(key){const cached=await c.match(key);if(cached)return cached;}
+    const response=out(await stats(db,null,0,false,false));
+    if(key){
+     response.headers.set('cache-control','public, max-age=60');
+     await c.put(key,response.clone());
+    }
+    return response;
+  }
   if(request.method==='GET'&&/^\/api\/portVideo\/[a-f0-9]{4}$/.test(path)){
     const rows=await db.prepare('SELECT bvID,cid,ytbID,UUID,0 AS votes,0 AS locked FROM port_links WHERE prefix=? UNION ALL SELECT bv,cid,yt,uuid,0,0 FROM page_ports WHERE prefix=? LIMIT 256').bind(path.slice(-4),path.slice(-4)).all();return out(rows.results);
   }
@@ -110,6 +143,7 @@ export default {
    if(!t||t[5]!=='skip'||!await exists(db,t))return failure(400,'invalid_target');
    if(!await count(db,"hits:"+day(),600))return failure(429,'daily_capacity');
    await db.prepare('INSERT INTO hits VALUES(?,?,1,?) ON CONFLICT(day,id) DO UPDATE SET n=n+1,ms=ms+excluded.ms').bind(day(),p.UUID,Math.round((t[3]-t[2])*1000)).run();
+   await purgeLeaderboardCache(url.origin);
    return out({ok:true});
   }
   if(!p||typeof p!=='object'||typeof p.token!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(p.token))return failure(400,'invalid_install_token');
@@ -126,6 +160,7 @@ export default {
    if(nickname&&!await takeBudget(db,actor))return failure(429,'daily_capacity');
    if(nickname)await db.prepare('INSERT INTO public_nicknames VALUES (?,?) ON CONFLICT(actor) DO UPDATE SET nickname=excluded.nickname').bind(actor,nickname).run();
    else await db.prepare('DELETE FROM public_nicknames WHERE actor=?').bind(actor).run();
+   await purgeLeaderboardCache(url.origin);
    return out({nickname});
   }
   const refresh=path==='/api/updatePortedSegments';
@@ -179,6 +214,7 @@ export default {
     db.prepare("INSERT OR IGNORE INTO credits SELECT ?,?,?,? WHERE changes()=1 AND NOT EXISTS(SELECT 1 FROM public_segments WHERE videoID=? AND cid=? AND startTime=? AND endTime=? AND category=? AND ?='skip')").bind(m.UUID,actor,p.videoID,day(),p.videoID,p.cid,m.start,m.end,m.category,m.action),
     db.prepare('INSERT OR IGNORE INTO mark_meta SELECT ?,?,? WHERE changes()=1').bind(m.UUID,m.action,now)
    ]));
+   await purgeLeaderboardCache(url.origin);
    return out(marks.map(m=>({UUID:m.UUID,category:m.category,segment:[m.start,m.end],actionType:m.action})));
   }
   const target=parseTarget(p.UUID);

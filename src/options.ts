@@ -1526,7 +1526,10 @@ function setupOfflineSnapshotSection(): void {
         statusEl.textContent = uiMessage("offlineSnapshotImporting");
         try {
             const bytes = new Uint8Array(await file.arrayBuffer());
-            const meta = await importOfflineSnapshotBytes(bytes, file.name);
+            const meta = await importOfflineSnapshotBytes(bytes, file.name, (done, total) => {
+                const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 100;
+                statusEl.textContent = `${uiMessage("offlineSnapshotImporting")} ${pct}% (${done.toLocaleString()} / ${total.toLocaleString()})`;
+            });
             showMessage(
                 uiMessage("offlineSnapshotImported", [
                     meta.segmentCount.toLocaleString(),
