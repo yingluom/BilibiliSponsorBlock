@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 安装指引 / Installation guide
+  - name: 官网与安装说明
     url: https://bsbc.pages.dev/
-    about: 先核对安装和更新步骤 / Check installation and update steps.
-  - name: 服务状态 / Service status
-    url: https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/ready
-    about: 检查社区服务器 / Check the community server.
+    about: 查看安装方式、常见问题与更新说明
+  - name: 服务状态
+    url: https://bsbc.pages.dev/u/
+    about: 跳过失效时可以先看一眼服务器是否正常
+  - name: Telegram 频道
+    url: https://bsbc.pages.dev/tg
+    about: 更新通知与日常交流
