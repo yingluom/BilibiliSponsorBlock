@@ -1,7 +1,7 @@
 import { uiMessage } from "../utils/uiLocale";
 import { getRuleRuntime, isRuleEngineEnabled } from "../content/skipRules/bridge";
 import * as React from "react";
-import * as CompileConfig from "../../config.json";
+import { openSubmissionGuide } from "../utils/submissionGuide";
 import Config from "../config";
 import GenericNotice from "../render/GenericNotice";
 import { Category } from "../types";
@@ -186,7 +186,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                                 {/* Guidelines button */}
                                 <button
                                     className="sponsorSkipObject sponsorSkipNoticeButton sponsorSkipNoticeRightButton"
-                                    onClick={() => window.open("https://github.com/hanydd/BilibiliSponsorBlock/wiki/Submitting%20tips")}
+                                    onClick={() => openSubmissionGuide()}
                                 >
                                     {uiMessage(
                                         Config.config.submissionCountSinceCategories > 3
@@ -347,7 +347,7 @@ class SubmissionNoticeComponent extends React.Component<SubmissionNoticeProps, S
                 buttons: [
                     {
                         name: uiMessage("FullDetails"),
-                        listener: () => window.open(CompileConfig.wikiLinks[category]),
+                        listener: () => openSubmissionGuide(category),
                     },
                     {
                         name: uiMessage("Hide"),

@@ -68,6 +68,24 @@ article {
     background: var(--surface);
 }
 article a { margin-top: auto; }
+#submit {
+    margin: 0 0 26px;
+    padding: 0 clamp(18px, 2.6vw, 26px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+#submit > summary { font-size: 18px; padding: 16px 0; }
+#submit ol { margin: 0 0 18px; padding-inline-start: 1.5em; color: var(--text); }
+#submit li + li { margin-top: 6px; }
+#submit li::marker { color: var(--accent); font-weight: 700; }
+details { scroll-margin-block-start: 18px; }
+summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#categoryGuide details { border-top: 1px solid var(--border); }
+#categoryGuide summary { padding: 12px 0; }
+#categoryGuide p { margin-top: 0; }
+#categoryGuide details:target { background: var(--wash); padding-inline: 12px; border-radius: 10px; }
 nav { margin-top: 12px; }
 footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; }
 footer p { margin-bottom: 8px; }

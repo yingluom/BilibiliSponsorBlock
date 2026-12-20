@@ -3,7 +3,7 @@ import * as React from "react";
 
 import Config from "../../config";
 import { setCategorySelection } from "../../config/categoryConfig";
-import * as CompileConfig from "../../../config.json";
+import { submissionGuidePath } from "../../utils/submissionGuide";
 import { Category, CategorySkipOption, DynamicSponsorOption } from "../../types";
 
 import { getCategorySuffix } from "../../utils/categoryUtils";
@@ -122,7 +122,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
     renderDescription(): JSX.Element {
         const description = uiMessage("category_" + this.props.category + "_description");
         return <><span title={description}>{description}</span>{" "}
-            <a href={CompileConfig.wikiLinks[this.props.category]} target="_blank" rel="noreferrer">
+            <a href={chrome.runtime.getURL(submissionGuidePath(this.props.category))} target="_blank" rel="noreferrer">
                 {uiMessage("LearnMore")}
             </a></>;
     }

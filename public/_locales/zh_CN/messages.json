@@ -18,7 +18,12 @@
     "guideCredit": { "message": "独立社区维护，感谢原作者" },
     "guideSite": { "message": "官网" },
     "guideLicenses": { "message": "开源许可" },
-    "guideApi": { "message": "上游 API 参考" },
+    "guideApi": { "message": "社区查询 API" },
+    "submissionGuideTitle": { "message": "标注提交指南" },
+    "submissionGuideCheck": { "message": "先核对视频和分 P。已有相同标注时，用投票反馈准确性，避免重复提交。" },
+    "submissionGuideMark": { "message": "在内容开始和结束时分别打点。只圈出需要跳过或静音的部分，保留前后正片。" },
+    "submissionGuideReview": { "message": "选好分类，预览一次，听听前后两句话能否自然衔接。确认时间无误后再提交。" },
+    "categoryGuidelines": { "message": "查看分类说明" },
     "guideServer": { "message": "服务端源码" },
     "guideBackupAction": { "message": "备份与恢复" },
     "nodeCompareTitle": {
@@ -1375,7 +1380,7 @@
         "message": "指南"
     },
     "readTheGuidelines": {
-        "message": "阅读指南！！",
+        "message": "阅读指南",
         "description": "Show the first time they submit or if they are \"high risk\""
     },
     "skipFrameShortcutPopupLine1": {
@@ -1450,13 +1455,13 @@
         "message": "了解详情"
     },
     "FullDetails": {
-        "message": "全部细节"
+        "message": "查看分类说明"
     },
     "CopyDownvoteButtonInfo": {
         "message": "差评并创建本地副本供您再次提交"
     },
     "OpenCategoryWikiPage": {
-        "message": "打开此类别的百科页面。"
+        "message": "查看此分类的标注指南"
     },
     "CopyAndDownvote": {
         "message": "复制并差评"

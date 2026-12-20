@@ -5,6 +5,7 @@ import type { RuleCard } from "../content/skipRules/types";
 import * as React from "react";
 import { getPlayerSurface } from "../player/PlayerSurface";
 import * as CompileConfig from "../../config.json";
+import { openSubmissionGuide } from "../utils/submissionGuide";
 import Config from "../config";
 import { ActionType, Category, SegmentUUID, SponsorSourceType, SponsorTime } from "../types";
 import Utils from "../utils";
@@ -832,14 +833,14 @@ class SkipNoticeComponent extends React.Component<SkipNoticeProps, SkipNoticeSta
 
     afterVote(segment: SponsorTime, type: number, category: Category): void {
         const index = utils.getSponsorIndexFromUUID(this.segments, segment.UUID);
-        const wikiLinkText = CompileConfig.wikiLinks[segment.category];
+        const originalCategory = segment.category;
 
         const voted = this.state.voted;
         switch (type) {
             case 0:
                 this.clearConfigListener();
                 this.setNoticeInfoMessageWithOnClick(
-                    () => window.open(wikiLinkText),
+                    () => openSubmissionGuide(originalCategory),
                     uiMessage("OpenCategoryWikiPage")
                 );
 

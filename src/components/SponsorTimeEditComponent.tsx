@@ -3,6 +3,7 @@ import { ConfigProvider, Radio } from "antd";
 import { CheckboxChangeEvent } from "antd/es/checkbox";
 import * as React from "react";
 import * as CompileConfig from "../../config.json";
+import { openSubmissionGuide } from "../utils/submissionGuide";
 import Config from "../config";
 import { isCategoryEnabled } from "../config/categoryConfig";
 import { keybindToString } from "../config/config";
@@ -236,22 +237,16 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
                         {this.getCategoryOptions()}
                     </select>
 
-                    {/* open in new tab */}
-                    <a
-                        href={
-                            CompileConfig.wikiLinks[sponsorTime.category] ||
-                            "https://github.com/hanydd/BilibiliSponsorBlock/wiki"
-                        }
-                        target="_blank"
-                        rel="noreferrer"
+                    <button
+                        type="button"
+                        className="helpButton"
+                        id={"sponsorTimeCategoriesHelpButton" + this.idSuffix}
+                        title={uiMessage("categoryGuidelines")}
+                        aria-label={uiMessage("categoryGuidelines")}
+                        onClick={() => openSubmissionGuide(sponsorTime.category)}
                     >
-                        <img
-                            id={"sponsorTimeCategoriesHelpButton" + this.idSuffix}
-                            className="helpButton"
-                            src={chrome.runtime.getURL("icons/help.svg")}
-                            title={uiMessage("categoryGuidelines")}
-                        />
-                    </a>
+                        <img src={chrome.runtime.getURL("icons/help.svg")} alt="" />
+                    </button>
                 </div>
 
                 {/* Action Type */}

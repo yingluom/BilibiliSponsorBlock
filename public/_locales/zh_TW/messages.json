@@ -18,7 +18,12 @@
     "guideCredit": { "message": "獨立社群維護，感謝原作者" },
     "guideSite": { "message": "官網" },
     "guideLicenses": { "message": "開放原始碼授權" },
-    "guideApi": { "message": "上游 API 參考" },
+    "guideApi": { "message": "社群查詢 API" },
+    "submissionGuideTitle": { "message": "標記提交指南" },
+    "submissionGuideCheck": { "message": "先確認影片與分 P。已有相同標記時，請用投票回饋準確性，避免重複提交。" },
+    "submissionGuideMark": { "message": "在內容開始和結束時分別標記時間。只選取需要跳過或靜音的部分，保留前後正片。" },
+    "submissionGuideReview": { "message": "選好分類並預覽一次，聽聽前後兩句話能否自然銜接。確認時間無誤後再提交。" },
+    "categoryGuidelines": { "message": "查看分類說明" },
     "guideServer": { "message": "伺服器原始碼" },
     "guideBackupAction": { "message": "備份與復原" },
     "nodeCompareTitle": {
@@ -1374,7 +1379,7 @@
         "message": "指南"
     },
     "readTheGuidelines": {
-        "message": "閱讀指南！！",
+        "message": "閱讀指南",
         "description": "Show the first time they submit or if they are \"high risk\""
     },
     "skipFrameShortcutPopupLine1": {
@@ -1449,13 +1454,13 @@
         "message": "了解詳情"
     },
     "FullDetails": {
-        "message": "全部細節"
+        "message": "查看分類說明"
     },
     "CopyDownvoteButtonInfo": {
         "message": "倒讚並建立本機副本供您再次提交"
     },
     "OpenCategoryWikiPage": {
-        "message": "打開此類別的百科頁面。"
+        "message": "查看此分類的標記指南"
     },
     "CopyAndDownvote": {
         "message": "複製並倒讚"
