@@ -1,35 +1,10 @@
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { apiBase, checkServices } from "../site/health-check.mjs";
-
-const minute = 60_000;
-const interval = 30 * minute;
-const offset = 5 * minute; // Worker cron runs at :05 and :35, not necessarily at second zero.
-const slotOf = time => Math.floor((time - offset) / interval);
-const fields = ["ready", "segments", "overview"];
+import { apiBase, checkServices, healthWindow } from "../site/health-check.mjs";
 
 export function inspectHistory(payload, now = Date.now()) {
-    const rows = payload?.checks;
-    if (!Array.isArray(rows) || !rows.length || rows.length > 48) throw Error("Missing or invalid history");
-    const slots = new Map();
-    for (const row of rows) {
-        const scheduled = row?.scheduledAt;
-        const checked = row?.checkedAt;
-        if (!Number.isSafeInteger(scheduled) || scheduled <= 0 || scheduled > now + minute ||
-            Math.floor(scheduled / minute) % 30 !== offset / minute ||
-            !Number.isSafeInteger(checked) || checked < scheduled - minute || checked > now + minute ||
-            !fields.every(field => typeof row[field] === "boolean")) throw Error("Invalid health record");
-        const slot = slotOf(scheduled);
-        if (slots.has(slot)) throw Error("Duplicate health interval");
-        slots.set(slot, fields.every(field => row[field]));
-    }
-    // Allow a new check five minutes to complete. A delayed write cannot replace a missed run.
-    const latest = Math.max(...slots.keys());
-    const end = Math.max(latest, slotOf(now - 5 * minute));
-    const window = Array.from({length: 48}, (_, i) => slots.get(end - i));
-    const failed = window.filter(v => v === false).length;
-    const missing = window.filter(v => v === undefined).length;
-    return { ok: window[0] === true, failed, missing, passed: 48 - failed - missing };
+    const { ok, failed, missing, passed } = healthWindow(payload, now);
+    return { ok, failed, missing, passed };
 }
 
 export async function checkHistory(request = fetch) {

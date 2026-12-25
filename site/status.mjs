@@ -20,17 +20,24 @@ export function statusPage(locale) {
         en: ["Server self-check", "View recent self-checks", "Checked at"],
         ja: ["サーバー自己診断", "最近の診断結果を表示", "確認時刻"],
     }[locale];
+    const [issuesOnly, previous, missingCurrent, invalid, localTime] = {
+        "zh-CN": ["仅看异常和缺测", "刷新失败，以下为上次获取的记录。", "最新时段缺少记录", "返回内容异常", "本地时间"],
+        "zh-TW": ["只看異常與缺漏", "更新失敗，以下為上次取得的紀錄。", "最新時段缺少紀錄", "回傳內容異常", "本地時間"],
+        en: ["Only failed or missing checks", "Refresh failed. Showing previous results.", "Latest check missing", "Unexpected response", "Local time"],
+        ja: ["異常と未記録のみ", "更新に失敗したため前回取得した記録を表示しています。", "直近の記録なし", "応答内容に異常があります", "現地時間"],
+    }[locale];
     const root = locale==="zh-CN" ? "/" : "/"+locale+"/";
     return `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.png"><style>${style}</style>
 <nav><a class="brand" href="${root}"><img src="/icon.png" alt="" width="30" height="30">${home}</a><a href="${root}c/">${stats}</a><a href="${root}n/">${speedtest}</a><a href="https://github.com/yingluom/BilibiliSponsorBlock/actions/workflows/service-health.yml">${history}</a><select id="theme"></select></nav>
 <main class="service"><h1>${title}</h1><p>${description}</p>
 <ul>${[["ready",ready],["segments",segments],["overview",overview]].map(([id,label])=>'<li>'+label+'<output id="'+id+'">—</output></li>').join('')}</ul>
-<button type="button">${refresh}</button><p role="status" id="current" data-checking="${checking}" data-healthy="${healthy}" data-failed="${failed}" data-offline="${offline}" data-passed="${passed}"></p>
-<h2>${scheduled}</h2><p id="scheduled" role="status" data-worker="${worker}" data-empty="${empty}" data-success="${success}" data-failure="${failure}" data-running="${running}" data-late="${late}" data-unavailable="${unavailable}">${checking}</p>
+<div class="status-actions"><button type="button" id="refresh">${refresh}</button><p role="status" id="current" data-checking="${checking}" data-healthy="${healthy}" data-failed="${failed}" data-offline="${offline}" data-invalid="${invalid}" data-passed="${passed}"></p></div>
+<h2>${scheduled}</h2><p id="scheduled" role="status" data-worker="${worker}" data-empty="${empty}" data-success="${success}" data-failure="${failure}" data-running="${running}" data-late="${late}" data-unavailable="${unavailable}" data-previous="${previous}" data-missing="${missingCurrent}">${checking}</p>
 <section id="check-window" hidden data-passed="${passedCount}" data-missing="${missing}">
 <h2>${windowTitle}</h2><p id="window-result"></p><div id="check-strip" aria-hidden="true"></div>
 <p class="window-note">${period}</p></section>
 <details id="self-checks" hidden><summary>${checkHistory}</summary>
+<div class="status-actions"><span>${localTime}</span><label hidden><input type="checkbox" id="issues-only"> ${issuesOnly}</label></div>
 <table><thead><tr>${[time,ready,segments,overview].map(label => '<th scope="col">' + label + '</th>').join("")}</tr></thead><tbody></tbody></table>
 </details></main><script type="module" src="/service-status.js"></script></html>`;
 }

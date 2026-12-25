@@ -27,7 +27,7 @@ test("community trends and CSV agree for every locale, including gaps and zeroes
     let locale, invalid = false;
     await page.route("**/*", route => {
         const url = route.request().url();
-        if (url === base) return route.fulfill({contentType: "text/html", body: dashboard(locale)});
+        if (url.split("?")[0] === base) return route.fulfill({contentType: "text/html", body: dashboard(locale)});
         if (url === apiBase + "overview") return route.fulfill({
             headers: {"Access-Control-Allow-Origin": "*"},
             json: invalid ? {...data, categories: {intro: 2}} : data,
@@ -55,6 +55,15 @@ test("community trends and CSV agree for every locale, including gaps and zeroes
                 await page.selectOption("#metric", metric);
                 assert.equal(await page.locator("#chart li").count(), days);
                 assert.equal(await page.locator("#chart progress").count(), Math.min(days, 10));
+                const summary = page.locator("#trend-summary");
+                const totals = {submissions: days === 7 ? 70 : 85, skips: 2, savedMs: 1.5, contributors: 1};
+                const attr = metric === "contributors" ? "data-average" : "data-total";
+                const label = await summary.getAttribute(attr);
+                const metricName = await page.locator("#metric :checked").textContent();
+                assert.equal(await summary.locator("strong").textContent(), label + " · " + metricName + " " + totals[metric]);
+                assert.equal((await summary.textContent()).includes("10 / 14"), days === 14);
+                assert.equal(await page.locator("#chart progress").last().getAttribute("aria-valuetext"),
+                    await page.locator("#chart li").last().locator("span").last().textContent());
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
             }
             assert.equal(await page.locator("tbody tr").count(), days);
@@ -70,6 +79,12 @@ test("community trends and CSV agree for every locale, including gaps and zeroes
             assert.equal(rows.at(-2), "2026-12-13,12,1,0,0.0");
             assert.equal(rows.at(-1), "2026-12-14,13,1,2,1.5");
         }
+        assert.equal(new URL(page.url()).search, "?days=14&metric=contributors");
+        await page.reload();
+        await page.waitForSelector("#chart progress");
+        assert.equal(await page.locator("#range").inputValue(), "14");
+        assert.equal(await page.locator("#metric").inputValue(), "contributors");
+        assert.equal(await page.locator("#chart li").count(), 14);
         invalid = true;
         await page.click("#refresh");
         await page.waitForFunction(() => {
@@ -77,8 +92,14 @@ test("community trends and CSV agree for every locale, including gaps and zeroes
             return hint.textContent.includes(hint.dataset.error);
         });
         assert.equal(await page.locator("#categories progress").count(), 2);
+        assert.equal(await page.locator("#chart li").count(), 14);
+        assert.ok(await page.locator(".stats-head [data-error-shown]").isVisible());
     }
     invalid = false;
+    await page.goto(base + "?days=35&metric=invalid");
+    await page.waitForSelector("#chart progress");
+    assert.equal(await page.locator("#range").inputValue(), "7");
+    assert.equal(await page.locator("#metric").inputValue(), "submissions");
     for (const [segments, sponsor, intro, expectation] of [
         [1000, 999, 1, ["999 · 99.9%", "1 · 0.1%"]],
         [1000, 1000, 0, ["1,000 · 100%", "0 · 0%"]],
