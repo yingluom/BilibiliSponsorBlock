@@ -3,6 +3,19 @@ import { pathToFileURL } from 'node:url';
 
 class CheckError extends Error {}
 
+const oauthNames = ['CHROME_CLIENT_ID', 'CHROME_CLIENT_SECRET', 'CHROME_REFRESH_TOKEN'];
+const required = ['CHROME_PUBLISHER_ID', 'CHROME_ITEM_ID', ...oauthNames];
+
+function inspectConfiguration(env, scheduled = false) {
+    const missing = required.filter(name => !env[name]?.trim());
+    if (!missing.length) return;
+    const details = `Missing browser-stores configuration: ${missing.join(', ')}.`;
+    if (scheduled && oauthNames.every(name => missing.includes(name))) {
+        return `Automatic Chrome submission is disabled. OAuth and store access were not verified. ${details}`;
+    }
+    throw new CheckError(details);
+}
+
 async function requestJson(fetchImpl, stage, url, options) {
     let response;
     try {
@@ -40,12 +53,7 @@ async function requestJson(fetchImpl, stage, url, options) {
 }
 
 export async function checkCredentials(env = process.env, fetchImpl = fetch) {
-    const required = ['CHROME_PUBLISHER_ID', 'CHROME_ITEM_ID', 'CHROME_CLIENT_ID',
-        'CHROME_CLIENT_SECRET', 'CHROME_REFRESH_TOKEN'];
-    const missing = required.filter(name => !env[name]?.trim());
-    if (missing.length) {
-        throw new CheckError(`Missing browser-stores configuration: ${missing.join(', ')}.`);
-    }
+    inspectConfiguration(env);
 
     const token = await requestJson(fetchImpl, 'OAuth refresh', 'https://oauth2.googleapis.com/token', {
         method: 'POST',
@@ -75,14 +83,22 @@ export async function checkCredentials(env = process.env, fetchImpl = fetch) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     let message;
     try {
-        message = await checkCredentials();
-        console.log(message);
+        if (process.argv[2] === '--preflight') {
+            message = inspectConfiguration(process.env, process.env.GITHUB_EVENT_NAME === 'schedule');
+            if (message) console.warn(`::warning::${message}`);
+            if (process.env.GITHUB_OUTPUT) {
+                appendFileSync(process.env.GITHUB_OUTPUT, `verify=${!message}\n`);
+            }
+        } else {
+            message = await checkCredentials();
+            console.log(message);
+        }
     } catch (error) {
         message = error instanceof CheckError ? error.message : 'Credential check failed unexpectedly.';
         console.error(`::error::${message}`);
         process.exitCode = 1;
     }
-    if (process.env.GITHUB_STEP_SUMMARY) {
+    if (message && process.env.GITHUB_STEP_SUMMARY) {
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${message}\n`);
     }
 }

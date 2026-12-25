@@ -39,7 +39,9 @@
 
 检查复用 `browser-stores` 中的 Chrome 凭据，先用 refresh token 换取临时 access token，再调用只读的 `fetchStatus` 查询当前扩展。它不构建、上传或发布扩展，也不修改 GitHub Secrets。日志和运行摘要只记录检查结果，不输出 token 或完整 API 响应。
 
-失败会使工作流标红。请在个人 GitHub 通知设置中开启 Actions 失败通知。`invalid_grant` 需要重新授权并更新 `CHROME_REFRESH_TOKEN`；`invalid_client` 需要检查 Client ID 和 Client Secret。网络错误、限流或服务端错误可以先手动重试。
+如果三项 Chrome OAuth 密钥都未配置，定时任务会跳过验证，在警告和运行摘要中列出缺失项，并注明自动提交未启用、商店访问权限未经验证。即使任务显示绿色，也请查看验证步骤是否实际运行。只填写发布者和商品编号无法验证商店访问权限。
+
+定时任务只要已填写任一 OAuth 密钥，就会严格检查全部五项配置。手动运行始终要求配置完整。缺项、授权失效或商店查询失败都会使工作流标红。请在个人 GitHub 通知设置中开启 Actions 失败通知。`invalid_grant` 需要重新授权并更新 `CHROME_REFRESH_TOKEN`，`invalid_client` 需要检查 Client ID 和 Client Secret。网络错误、限流或服务端错误可以先手动重试。
 
 定期检查不能保证 refresh token 永不失效。公开仓库连续 60 天没有活动时，GitHub 会自动停用定时工作流，需要到 Actions 页面重新启用。
 
