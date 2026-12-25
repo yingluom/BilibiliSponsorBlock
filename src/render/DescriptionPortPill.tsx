@@ -11,7 +11,7 @@ import { waitFor } from "../utils/index";
 import { waitForElement } from "../utils/dom";
 import { addCleanupListener } from "../utils/cleanup";
 import { getVideoDescriptionFromWindow } from "../utils/injectedScriptMessageUtils";
-import { showMessage } from "./MessageNotice";
+import { portService } from "../utils/portActions";
 
 const id = "bsbDescriptionContainer";
 
@@ -20,11 +20,10 @@ export class DescriptionPortPill {
     ytbID: BVID;
     portUUID: string;
     hasDescription: boolean;
-    getPortVideo: (videoId: BVID, bypassCache?: boolean) => void;
+    getPortVideo: (videoId: BVID, bypassCache?: boolean) => Promise<void>;
     submitPortVideo: (ytbID: BVID) => Promise<PortVideo>;
-    portVideoVote: (UUID: string, voteType: number) => void;
+    portVideoVote: (UUID: string, voteType: number) => Promise<void>;
     updateSegments: (UUID: string) => Promise<FetchResponse>;
-    sponsorsLookup: (keepOldSubmissions: boolean, ignoreServerCache: boolean, forceUpdatePreviewBar: boolean) => void;
 
     inputContainer: HTMLElement;
     buttonContainer: HTMLElement;
@@ -36,22 +35,21 @@ export class DescriptionPortPill {
     private portVideo: PortVideo = null;
 
     constructor(
-        getPortVideo: (videoId: BVID, bypassCache?: boolean) => void,
+        getPortVideo: (videoId: BVID, bypassCache?: boolean) => Promise<void>,
         submitPortVideo: (ytbID: BVID) => Promise<PortVideo>,
-        portVideoVote: (UUID: string, voteType: number) => void,
-        updateSegments: (UUID: string) => Promise<FetchResponse>,
-        sponsorsLookup: () => void
+        portVideoVote: (UUID: string, voteType: number) => Promise<void>,
+        updateSegments: (UUID: string) => Promise<FetchResponse>
     ) {
         this.getPortVideo = getPortVideo;
         this.submitPortVideo = submitPortVideo;
         this.portVideoVote = portVideoVote;
         this.updateSegments = updateSegments;
-        this.sponsorsLookup = sponsorsLookup;
         addCleanupListener(() => this.close());
     }
 
     setupDescription = async (videoId: BVID) => {
-        if (!videoId || !Config.config.showPortVideoButton) {
+        if (!videoId || !Config.config.showPortVideoButton || portService() === "readonly") {
+            this.close();
             return;
         }
         if (this.initializedVideoID === videoId) {
@@ -68,7 +66,7 @@ export class DescriptionPortPill {
         this.hasDescription = true;
         const referenceNode = (await waitForElement(".basic-desc-info")) as HTMLElement;
         if (!referenceNode) {
-            console.error("Description element not found");
+            return;
         }
 
         // if the desc from window object is empty, and the description container is hidden,
@@ -92,7 +90,12 @@ export class DescriptionPortPill {
         this.attachToPage(referenceNode);
 
         // wait for the element to be attached to the DOM and then get the port video data, to avoid racing conditions
-        this.getPortVideo(videoId);
+        try {
+            await this.getPortVideo(videoId);
+        } catch {
+            // Allow a later player-ready event to retry without attaching stale controls.
+            if (this.initializedVideoID === videoId) this.initializedVideoID = null;
+        }
     };
 
     setPortVideoData = (portVideo: PortVideo) => {
@@ -202,32 +205,13 @@ export class DescriptionPortPill {
     }
 
     private vote = async (voteType: number) => {
-        if (!this.portUUID) {
-            console.error("No port video to vote on");
-            showMessage("无法获取绑定的视频信息", "error");
-            return;
-        }
-
-        this.portVideoVote(this.portUUID, voteType);
+        if (!this.portUUID) throw { status: 409 };
+        await this.portVideoVote(this.portUUID, voteType);
     };
 
     private updateSegmentHandler = async () => {
-        if (!this.portUUID) {
-            console.error("No port video to update segments on");
-            showMessage("无法获取绑定的视频信息", "error");
-            return;
-        }
-
+        if (!this.portUUID) throw { status: 409 };
         const response = await this.updateSegments(this.portUUID);
-        if (!response?.ok) {
-            if (response.status === 429) {
-                showMessage(response.responseText, "info");
-            } else {
-                console.error(response.responseText);
-                showMessage(uiMessage("refreshFailed") + response.responseText, "error");
-            }
-        } else {
-            showMessage(uiMessage("refreshSuccess"), "success");
-        }
+        if (!response?.ok) throw response;
     };
 }

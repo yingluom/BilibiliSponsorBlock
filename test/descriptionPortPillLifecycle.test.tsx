@@ -6,6 +6,7 @@ import { waitForPageReady } from "../src/content/pageReadiness";
 import { BVID, NewVideoID, PortVideo } from "../src/types";
 
 jest.mock("../src/config", () => ({ __esModule: true, default: { config: { showPortVideoButton: true } } }));
+jest.mock("../src/config/serverPreferences", () => ({ getEffectiveServers: () => ({ primary: "https://example.test/community" }) }));
 jest.mock("../src/content/pageReadiness", () => ({ waitForPageReady: jest.fn(() => Promise.resolve()) }));
 jest.mock("../src/utils/injectedScriptMessageUtils", () => ({ getVideoDescriptionFromWindow: async () => "Description" }));
 jest.mock("../src/render/MessageNotice", () => ({ showMessage: jest.fn() }));
@@ -30,7 +31,7 @@ beforeEach(() => {
     jest.mocked(waitForPageReady).mockResolvedValue(undefined);
     document.body.innerHTML = '<div class="basic-desc-info"><span class="desc-info-text">Description</span></div><div class="video-toolbar-right"></div>';
     lookup = jest.fn();
-    pill = new DescriptionPortPill(lookup, jest.fn(), jest.fn(), jest.fn(), jest.fn());
+    pill = new DescriptionPortPill(lookup, jest.fn(), jest.fn(), jest.fn());
 });
 afterEach(async () => {
     await flush(() => pill.close());

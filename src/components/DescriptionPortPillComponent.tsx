@@ -4,15 +4,14 @@ import { ConfigProvider, Spin } from "antd";
 import * as React from "react";
 import { showMessage } from "../render/MessageNotice";
 import { PortVideo, BVID } from "../types";
-import { AnimationUtils } from "../utils/animationUtils";
-import { parseYoutubeID } from "../utils/parseVideoID";
-import { RefreshIcon } from "./icon/refresh";
+import { pagePortSource } from "../requests/pagePortSource";
+import { portErrorKey, portService } from "../utils/portActions";
+import { PortSourceField, PortLinkControls } from "./PortControls";
 
 export interface DescriptionPortPillProps {
     bvID: BVID;
     ytbID: BVID;
     showYtbVideoButton: boolean;
-
     onSubmitPortVideo: (ytbID: BVID) => Promise<PortVideo>;
     onVote(type: number): Promise<void>;
     onRefresh(): Promise<void>;
@@ -27,158 +26,74 @@ export interface DescriptionPortPillState {
 }
 
 export class DescriptionPortPillComponent extends React.Component<DescriptionPortPillProps, DescriptionPortPillState> {
-    inputRef: React.RefObject<HTMLInputElement>;
+    state: DescriptionPortPillState = {
+        show: false,
+        ytbVideoID: this.props.ytbID,
+        loading: false,
+        showPreviewYtbVideo: false,
+        previewYtbID: this.props.ytbID,
+    };
+    private disposed = false;
 
-    constructor(props: DescriptionPortPillProps) {
-        super(props);
-        this.inputRef = React.createRef();
-        this.state = {
-            show: false,
-            ytbVideoID: props.ytbID,
-            loading: false,
-            showPreviewYtbVideo: false,
-            previewYtbID: props.ytbID,
-        };
+    componentWillUnmount(): void {
+        this.disposed = true;
+    }
+
+    setPortVideoData(portVideo: PortVideo): void {
+        const id = portVideo?.ytbID ?? null;
+        this.setState({ ytbVideoID: id, previewYtbID: id, showPreviewYtbVideo: false });
+    }
+
+    toggleInput(): void {
+        this.setState(prev => ({ show: !prev.show, showPreviewYtbVideo: false }));
+    }
+
+    private async perform(action: () => Promise<unknown>, success: string) {
+        if (this.state.loading) return;
+        this.setState({ loading: true });
+        try {
+            await action();
+            if (!this.disposed) showMessage(uiMessage(success), "success");
+        } catch (error) {
+            if (!this.disposed) showMessage(uiMessage(portErrorKey(error)), "error");
+        } finally {
+            if (!this.disposed) this.setState({ loading: false });
+        }
     }
 
     render(): React.ReactElement {
+        const { ytbVideoID, previewYtbID, loading, showPreviewYtbVideo } = this.state;
+        if (portService() === "readonly") return null;
         return (
             <ConfigProvider>
-                <Spin indicator={<LoadingOutlined spin />} delay={100} spinning={this.state.loading}>
-                    <div hidden={!this.state.show} id="bsbDescriptionPortVideoPill">
-                        {this.hasYtbVideo() && (
-                            <>
-                                <span>{uiMessage("hasBoundPortVideo")}</span>
-                                <a id="ytbLink" href={this.getVideoLink()} target="blank">
-                                    {this.state.ytbVideoID}
-                                </a>
-                                <img
-                                    className="bsbVoteButton"
-                                    title={uiMessage("upvote")}
-                                    src={chrome.runtime.getURL("icons/thumbs_up_blue.svg")}
-                                    onClick={(e) => this.vote(e, 1)}
-                                ></img>
-                                <img
-                                    className="bsbVoteButton"
-                                    title={uiMessage("downvote")}
-                                    src={chrome.runtime.getURL("icons/thumbs_down_blue.svg")}
-                                    onClick={(e) => this.vote(e, 0)}
-                                ></img>
-                                <div
-                                    className="bsbVoteButton"
-                                    title={uiMessage("refreshPortedSegments")}
-                                    onClick={() => this.props.onRefresh()}
-                                >
-                                    <RefreshIcon color="#00aeec" />
-                                </div>
-                            </>
+                <Spin indicator={<LoadingOutlined spin />} delay={100} spinning={loading}>
+                    <div hidden={!this.state.show} id="bsbDescriptionPortVideoPill" aria-busy={loading}>
+                        {ytbVideoID ? (
+                            <PortLinkControls busy={loading} id={ytbVideoID}
+                                vote={type => this.perform(() => this.props.onVote(type), "voted")}
+                                refresh={() => this.perform(this.props.onRefresh, "refreshSuccess")}/>
+                        ) : (
+                            <PortSourceField busy={loading} readSource={pagePortSource}
+                                submit={id => this.perform(() => this.props.onSubmitPortVideo(id), "portLinked")}
+                                preview={id => this.setState({ previewYtbID: id, showPreviewYtbVideo: false })}
+                                warn={key => showMessage(uiMessage(key), "error")}/>
                         )}
-                        {!this.hasYtbVideo() && (
-                            <>
-                                <div className="inputWrapper">
-                                    <input
-                                        ref={this.inputRef}
-                                        type="text"
-                                        placeholder={uiMessage("enterPortVideoURL")}
-                                        onChange={this.handleYtbInput.bind(this)}
-                                    ></input>
-                                </div>
-                                <button className="active" onClick={() => this.submitPortVideo()}>
-                                    {uiMessage("submit")}
-                                </button>
-                            </>
+                        {this.props.showYtbVideoButton && (
+                            <button type="button" id="previewYtb" className={previewYtbID ? "active" : ""}
+                                aria-expanded={showPreviewYtbVideo} disabled={!previewYtbID}
+                                onClick={() => this.setState({ showPreviewYtbVideo: !showPreviewYtbVideo })}>
+                                {uiMessage("previewYoutubeVideoButton")}
+                            </button>
                         )}
-
-                        {this.props.showYtbVideoButton &&
-                            togglePreviewYtbVideoButton(!this.state.previewYtbID, () => this.toggleYtbVideo())}
                     </div>
                 </Spin>
-
-                {this.state.previewYtbID && this.props.showYtbVideoButton && (
-                    <iframe
-                        hidden={!this.state.showPreviewYtbVideo}
-                        id="ytbPreviewFrame"
-                        src={`https://www.youtube.com/embed/${this.state.previewYtbID}`}
-                        title="YouTube video player"
-                        allow="clipboard-write; encrypted-media; web-share"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                    ></iframe>
+                {showPreviewYtbVideo && previewYtbID && this.props.showYtbVideoButton && (
+                    <iframe id="ytbPreviewFrame"
+                        src={`https://www.youtube.com/embed/${encodeURIComponent(previewYtbID)}`}
+                        title="YouTube video player" allow="clipboard-write; encrypted-media; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
                 )}
             </ConfigProvider>
         );
     }
-
-    setPortVideoData(portVideo: PortVideo): void {
-        if (portVideo) {
-            this.setState({ ytbVideoID: portVideo.ytbID, previewYtbID: portVideo.ytbID, loading: false });
-        } else {
-            this.setState({ ytbVideoID: null, previewYtbID: null, loading: false });
-        }
-    }
-
-    toggleInput(): void {
-        this.setState({ show: !this.state.show });
-    }
-
-    toggleYtbVideo(): void {
-        this.setState({ showPreviewYtbVideo: !this.state.showPreviewYtbVideo });
-    }
-
-    private handleYtbInput(event: React.ChangeEvent<HTMLInputElement>): void {
-        const ytbID = parseYoutubeID(event.target.value);
-        if (ytbID) {
-            this.setState({ previewYtbID: ytbID });
-        } else {
-            this.setState({ previewYtbID: null });
-        }
-    }
-
-    private hasYtbVideo(): boolean {
-        // TODO: add validation
-        return !!this.state.ytbVideoID;
-    }
-
-    private submitPortVideo(): void {
-        const YtbInput = this.inputRef.current.value;
-        if (!YtbInput) {
-            return;
-        }
-        const ytbID = parseYoutubeID(YtbInput);
-        this.setState({ loading: true });
-        this.props
-            .onSubmitPortVideo(ytbID)
-            .then((newPortVideo) => {
-                if (newPortVideo) {
-                    this.setState({ ytbVideoID: newPortVideo.ytbID, previewYtbID: newPortVideo.ytbID });
-                }
-            })
-            .catch((e) => {
-                showMessage(e, "error");
-            })
-            .finally(() => {
-                this.setState({ loading: false });
-            });
-    }
-
-    private async vote(event: React.MouseEvent, type: 0 | 1) {
-        const stopAnimation = AnimationUtils.applyLoadingAnimation(event.target as HTMLElement, 0.5);
-        await this.props
-            .onVote(type)
-            .then(() => showMessage(uiMessage("voted"), "success"))
-            .catch((e) => showMessage(e, "error"));
-        stopAnimation();
-    }
-
-    private getVideoLink(): string {
-        return `https://www.youtube.com/watch?v=${this.state.ytbVideoID}`;
-    }
-}
-
-function togglePreviewYtbVideoButton(disabled: boolean, onClickCallback: () => void): React.ReactElement {
-    return (
-        <button id="previewYtb" className={disabled ? "" : "active"} disabled={disabled} onClick={onClickCallback}>
-            {uiMessage("previewYoutubeVideoButton")}
-        </button>
-    );
 }

@@ -57,6 +57,8 @@ import { contentState, syncContentStateStore } from "./state";
 const utils = new Utils();
 
 let lookupWaiting = false;
+let portGeneration = 0;
+let portRefresh: { videoID: NewVideoID; UUID: string; result: Promise<FetchResponse> } | null = null;
 
 let loadedPreloadedSegment = false;
 function getUIState() {
@@ -259,6 +261,7 @@ function sendInfoUpdatedMessage(portVideo = contentState.portVideo): void {
         message: "infoUpdated",
         found: contentState.sponsorDataFound,
         status: contentState.lastResponseStatus,
+        usingCachedSegments: contentState.usingCachedSegments,
         sponsorTimes: contentState.sponsorTimes,
         portVideo,
         time: getVideo()?.currentTime ?? 0,
@@ -281,6 +284,9 @@ export function getCategoryPill() { return getUIState().categoryPill; }
 export function getSubmissionNotice() { return getUIState().submissionNotice; }
 
 export function resetSubmissionState(): void {
+    portGeneration++;
+    portRefresh = null;
+    contentState.portVideo = null;
     loadedPreloadedSegment = false;
     lookupWaiting = false;
     const { submissionNotice, descriptionPill } = getUIState();
@@ -417,65 +423,89 @@ export function setupDescriptionPill(): void {
             getPortVideo,
             submitPortVideo,
             portVideoVote,
-            updateSegments,
-            sponsorsLookup
+            updateSegments
         );
         patchUIState({ descriptionPill });
     }
     descriptionPill.setupDescription(getVideoID());
 }
 
-export async function updatePortVideoElements(newPortVideo: PortVideo): Promise<void> {
+export function updatePortVideoElements(newPortVideo: PortVideo): void {
     contentState.portVideo = newPortVideo;
-    waitFor(() => getUIState().descriptionPill).then(() => getUIState().descriptionPill.setPortVideoData(newPortVideo));
+    getUIState().descriptionPill?.setPortVideoData(newPortVideo);
     syncContentStateStore("segmentSubmission.updatePortVideoElements");
     sendInfoUpdatedMessage(newPortVideo);
 }
 
 export async function getPortVideo(videoId: NewVideoID, bypassCache = false): Promise<void> {
+    const generation = portGeneration;
+    const previous = contentState.portVideo;
     const newPortVideo = await getPortVideoByHash(videoId, { bypassCache });
-    if (videoId !== getVideoID()) return;
-    if(newPortVideo?.UUID && getVideoID()===videoId){
-        void waitFor(()=>getVideoID()!==videoId || (pagePortSource()===newPortVideo.ytbID && Number.isFinite(getVideo()?.duration) && getVideo().duration>0),20000,150)
-          .then(()=>{if(getVideoID()===videoId)void sponsorsLookup(true,true,true);}).catch(()=>{});
+    const changed = () => generation !== portGeneration || videoId !== getVideoID();
+    if (changed() || previous !== contentState.portVideo) return;
+    if (newPortVideo?.UUID) {
+        void waitFor(() => {
+            const duration = getVideo()?.duration;
+            return changed() || (Number.isFinite(duration) && duration > 0 && pagePortSource() === newPortVideo.ytbID);
+        }, 20000, 150).then(async () => {
+            if (!changed() && contentState.portVideo?.UUID === newPortVideo.UUID) await sponsorsLookup(true, true, true);
+        }).catch(() => { /* The description may have no matching source. */ });
     }
-    if (newPortVideo?.UUID === contentState.portVideo?.UUID) return;
-    contentState.portVideo = newPortVideo;
-
-    updatePortVideoElements(contentState.portVideo);
+    if (newPortVideo?.UUID === previous?.UUID) {
+        if (newPortVideo) getUIState().descriptionPill?.setPortVideoData(newPortVideo);
+        return;
+    }
+    updatePortVideoElements(newPortVideo);
 }
 
 export async function submitPortVideo(ytbID: YTID): Promise<PortVideo> {
-    const newPortVideo = await postPortVideo(getVideoID(), ytbID, getVideo()?.duration);
-    contentState.portVideo = newPortVideo;
-    updatePortVideoElements(contentState.portVideo);
-    sponsorsLookup(true, true, true);
+    const generation = portGeneration;
+    const videoID = getVideoID();
+    if (!videoID) throw { status: 409 };
+    const newPortVideo = await postPortVideo(videoID, ytbID, getVideo()?.duration);
+    if (generation !== portGeneration || videoID !== getVideoID()) throw { status: 409 };
+    if (!newPortVideo?.UUID || newPortVideo.ytbID !== ytbID) throw new Error("Invalid binding");
+    updatePortVideoElements(newPortVideo);
+    void sponsorsLookup(true, true, true).catch(() => { /* The binding was saved. */ });
     return newPortVideo;
 }
 
 export async function portVideoVote(UUID: string, voteType: number): Promise<void> {
-    await postPortVideoVote(UUID, getVideoID(), voteType);
-    await getPortVideo(getVideoID(), true);
+    const videoID = getVideoID();
+    if (!videoID || UUID !== contentState.portVideo?.UUID) throw { status: 409 };
+    await postPortVideoVote(UUID, videoID, voteType);
+    if (videoID === getVideoID()) await getPortVideo(videoID, true);
 }
 
 export async function updateSegments(UUID: string): Promise<FetchResponse> {
     const videoID = getVideoID();
-    const response = await updatePortedSegments(videoID, UUID, getVideo()?.duration);
-    if (response.ok && videoID === getVideoID()) {
-        await sponsorsLookup(true, true, true);
+    const changed = { ok: false, status: 409, responseText: "" };
+    if (!videoID || !UUID || UUID !== contentState.portVideo?.UUID) return changed;
+    // The popup and the description can request the same refresh at once.
+    if (portRefresh?.videoID === videoID && portRefresh.UUID === UUID) return portRefresh.result;
+    const generation = portGeneration;
+    const isCurrent = () => generation === portGeneration && videoID === getVideoID() && UUID === contentState.portVideo?.UUID;
+    const result = updatePortedSegments(videoID, UUID, getVideo()?.duration).then(async response => {
+        if (response?.ok && isCurrent()) await sponsorsLookup(true, true, true);
+        return isCurrent() ? response : changed;
+    });
+    portRefresh = { videoID, UUID, result };
+    try {
+        return await result;
+    } finally {
+        if (portRefresh?.result === result) portRefresh = null;
     }
-    return response;
 }
 
 export async function sponsorsLookup(keepOldSubmissions = true, ignoreServerCache = false, forceUpdatePreviewBar = false): Promise<void> {
     const videoID = getVideoID();
-    const { cid } = parseBvidAndCidFromVideoId(videoID);
     void forceUpdatePreviewBar;
     if (!videoID) {
         console.error("[SponsorBlock] Attempted to fetch segments with a null/undefined videoID.");
         return;
     }
     if (lookupWaiting) return;
+    const { cid } = parseBvidAndCidFromVideoId(videoID);
 
     if (!getVideo()) {
         await waitForVideo();

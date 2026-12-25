@@ -180,6 +180,20 @@ test("export without identity stays in the old format", () => {
     expect(pickCommunityIdentity({ bsbCommunityInstallToken: "bad", other: 1 })).toEqual({});
 });
 
+test.each([undefined, "https://test.invalid/community"])("a name-less backup only clears the name for a different identity (scope %s)", async base => {
+    const server = base ?? BASE;
+    const key = communityTokenKey(server);
+    const name = "communityLocalName:" + server;
+    storage = { [key]: TOKEN, [name]: "Keep" };
+    expect(await importCommunityIdentity({ [key]: TOKEN }, base)).toBe(true);
+    expect(storage).toEqual({ [key]: TOKEN, [name]: "Keep" });
+    expect(await importCommunityIdentity({ [key]: TOKEN, [name]: "Updated" }, base)).toBe(true);
+    expect(storage).toEqual({ [key]: TOKEN, [name]: "Updated" });
+    const different = "123e4567-e89b-42d3-a456-426614174999";
+    expect(await importCommunityIdentity({ [key]: different }, base)).toBe(true);
+    expect(storage).toEqual({ [key]: different });
+});
+
 test("importing a backup removes stale community identity keys from the target browser", async () => {
     storage = {
         bsbCommunityInstallToken: "123e4567-e89b-42d3-a456-426614174999",

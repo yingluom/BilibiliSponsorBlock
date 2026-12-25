@@ -299,7 +299,7 @@
         "message": "成功 ！"
     },
     "voted": {
-        "message": "已投票！"
+        "message": "Voted!"
     },
     "serverDown": {
         "message": "服务器似乎已宕机 (/ﾟДﾟ)/"
@@ -730,7 +730,7 @@
         "message": "使用新图标"
     },
     "optionSectionPortVideo": {
-        "message": "搬运视频绑定"
+        "message": "Reupload links"
     },
     "optionSectionExtensionRelated": {
         "message": "插件相关选项"
@@ -934,6 +934,15 @@
     "migrationApply": { "message": "Restore identity only" },
     "migrationHistoryApply": { "message": "Restore skip totals only" },
     "migrationNoIdentity": { "message": "No identity on this device yet" },
+    "migrationSameIdentity": { "message": "This community identity is already on this device. No need to restore it again." },
+    "portUseSource": { "message": "Use description" },
+    "portNoSource": { "message": "The description must identify a single YouTube video." },
+    "portInvalidSource": { "message": "Enter a valid YouTube URL or video ID." },
+    "portMismatch": { "message": "Check the source in the description, the selected part and its duration." },
+    "portNoSegments": { "message": "No sponsor segments match this video’s duration." },
+    "portChanged": { "message": "The video or link changed. Refresh and try again." },
+    "portFailed": { "message": "Couldn’t complete the action. Try again later." },
+    "portLinked": { "message": "Source video linked." },
     "migrationOtherServer": { "message": "Check the server settings. This server is incompatible or the backup belongs to a different server." },
     "migrationLegacy": { "message": "No community identity found. This file cannot restore submissions or time saved for others. For 1.0.6, export Other Data on the original device and check that file. A nickname or legacy user ID cannot recover contributions." },
     "migrationSettingsOnly": { "message": "Replace the corresponding settings and keep the current community identity?" },
@@ -954,7 +963,7 @@
         "message": "提交片段"
     },
     "submit": {
-        "message": "提交"
+        "message": "Submit"
     },
     "cancel": {
         "message": "取消"
@@ -1473,10 +1482,10 @@
         "message": "这会立即应用到您所有的片段"
     },
     "downvote": {
-        "message": "点踩"
+        "message": "Downvote"
     },
     "upvote": {
-        "message": "点赞"
+        "message": "Upvote"
     },
     "hideSegment": {
         "message": "隐藏片段"
@@ -1653,10 +1662,10 @@
         "message": "允许滚轮编辑时间"
     },
     "showPreviewYoutubeButton": {
-        "message": "搬运视频区域显示“预览YouTube视频”按钮"
+        "message": "Show the YouTube preview button when linking a reupload"
     },
     "showPortVideoButton": {
-        "message": "显示绑定搬运视频按钮"
+        "message": "Show the button to link reuploads"
     },
     "NoticeTimeAfterSkip": {
         "message": "{seconds}秒",
@@ -1689,28 +1698,28 @@
         "description": "Appears when trying to submit a segment without previewing it first. After the colon, the shortcut will appear"
     },
     "hasBoundPortVideo": {
-        "message": "已绑定视频："
+        "message": "Linked source"
     },
     "enterPortVideoURL": {
-        "message": "请输入搬运视频地址"
+        "message": "YouTube source URL"
     },
     "previewYoutubeVideoButton": {
-        "message": "预览YouTube视频"
+        "message": "Preview YouTube video"
     },
     "bindPortVideoButton": {
-        "message": "绑定搬运视频"
+        "message": "Link reupload"
     },
     "refreshPortedSegments": {
-        "message": "更新来自绑定视频的片段"
+        "message": "Refresh segments from the linked video"
     },
     "refreshSuccess": {
-        "message": "更新成功！"
+        "message": "Updated!"
     },
     "refreshFailed": {
-        "message": "更新失败！"
+        "message": "Update failed!"
     },
     "bindPortVideo": {
-        "message": "同步搬运视频"
+        "message": "Link a reupload"
     },
     "dynamicAndCommentSponsorBlocker": {
         "message": "隐藏 动态主页/评论区 的商品链接"

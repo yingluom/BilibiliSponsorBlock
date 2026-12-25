@@ -130,7 +130,7 @@ export async function importCommunityIdentity(input: unknown, base?: string): Pr
         const staleKeys = Object.keys(existing).filter(key => {
             if (!key.startsWith("communityLocalName:") || key in identity) return false;
             const tokenKey = communityTokenKey(key.slice("communityLocalName:".length));
-            return tokenKey in identity || !(tokenKey in existing);
+            return !(tokenKey in existing) || (tokenKey in identity && identity[tokenKey] !== existing[tokenKey]);
         });
 
         // A quota error must leave the existing token and display names intact.

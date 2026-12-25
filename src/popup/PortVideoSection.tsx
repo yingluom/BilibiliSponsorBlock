@@ -3,15 +3,14 @@ import { LoadingOutlined } from "@ant-design/icons";
 import { Spin } from "antd";
 import { MessageInstance } from "antd/es/message/interface";
 import * as React from "react";
-import { Message } from "../messageTypes";
+import { Message, PortActionResponse } from "../messageTypes";
 import { PortVideo } from "../types";
-import { parseYoutubeID } from "../utils/parseVideoID";
-import { RefreshIcon } from "../components/icon/refresh";
+import { PortLinkControls, PortSourceField } from "../components/PortControls";
+import { portService } from "../utils/portActions";
 import Config from "../config";
 
 interface PortVideoProps {
     messageApi: MessageInstance;
-    sendTabMessage: (data: Message, callback?) => void;
     sendTabMessageAsync: (data: Message) => Promise<unknown>;
 }
 
@@ -22,126 +21,58 @@ interface PortVideoState {
 }
 
 export class PortVideoSection extends React.Component<PortVideoProps, PortVideoState> {
-    constructor(props: PortVideoProps) {
-        super(props);
-        this.state = {
-            show: false,
-            loading: true,
-            portVideo: null,
-        };
-        this.displayNoVideo = this.displayNoVideo.bind(this);
-        this.setPortVideo = this.setPortVideo.bind(this);
-        this.submitPortVideo = this.submitPortVideo.bind(this);
-        this.vote = this.vote.bind(this);
-        this.updatePortedSegments = this.updatePortedSegments.bind(this);
+    state: PortVideoState = { show: false, loading: false, portVideo: null };
+    private generation = 0;
+
+    componentWillUnmount(): void {
+        this.generation++;
     }
 
-    private inputRef = React.createRef<HTMLInputElement>();
-
     displayNoVideo(): void {
+        this.generation++;
         this.setState({ portVideo: null, show: false, loading: false });
     }
 
     setPortVideo(portVideo: PortVideo): void {
-        this.setState({ portVideo, show: true, loading: false });
+        this.setState({ portVideo, show: true });
     }
 
-    private hasPortVideo(): boolean {
-        return !!this.state.portVideo?.UUID;
-    }
-
-    getVideoLink(): string {
-        return `https://www.youtube.com/watch?v=${this.state.portVideo.ytbID}`;
-    }
-
-    private async submitPortVideo(): Promise<void> {
-        const YtbInput = this.inputRef.current.value;
-        if (!YtbInput) {
-            return;
-        }
-        const ytbID = parseYoutubeID(YtbInput);
-        if (!ytbID) {
-            this.props.messageApi.warning("YouTube视频ID有误");
-            return;
-        }
+    private async perform(data: Message, success: string) {
+        if (this.state.loading) return;
+        const generation = this.generation;
         this.setState({ loading: true });
-
         try {
-            await this.props.sendTabMessageAsync({ message: "submitPortVideo", ytbID: ytbID });
-        } catch (e) {
-            this.props.messageApi.error(e.getMessage());
+            const response = await this.props.sendTabMessageAsync(data) as PortActionResponse;
+            if (generation !== this.generation) return;
+            if (response?.ok) this.props.messageApi.success(uiMessage(success));
+            else this.props.messageApi.error(uiMessage(response?.errorKey || "portFailed"));
+        } catch {
+            if (generation === this.generation) this.props.messageApi.error(uiMessage("portFailed"));
+        } finally {
+            if (generation === this.generation) this.setState({ loading: false });
         }
-    }
-
-    private async vote(vote: number): Promise<void> {
-        this.setState({ loading: true });
-        await this.props.sendTabMessageAsync({
-            message: "votePortVideo",
-            vote: vote,
-            bvid: this.state.portVideo.bvID,
-            UUID: this.state.portVideo.UUID,
-        });
-    }
-
-    private async updatePortedSegments(): Promise<void> {
-        const result = await this.props.sendTabMessageAsync({
-            message: "updatePortedSegments",
-            UUID: this.state.portVideo.UUID,
-        }) as { ok: boolean };
-        if (result?.ok) this.props.messageApi.success(uiMessage("refreshSuccess"));
-        else this.props.messageApi.error(uiMessage("refreshFailed"));
     }
 
     render() {
-        if (!this.state.show || !Config.config.showPortVideoButton) {
-            return <></>;
-        }
+        if (!this.state.show || !Config.config.showPortVideoButton || portService() === "readonly") return null;
+        const { portVideo, loading } = this.state;
         return (
             <div className="portVideoBox">
                 <h1 className="sbHeader">{uiMessage("bindPortVideo")}</h1>
-                <Spin indicator={<LoadingOutlined spin />} delay={100} spinning={this.state.loading}>
-                    <div className="portVideoSection">
-                        {this.hasPortVideo() ? (
-                            <>
-                                <span style={{ color: "var(--sb-grey-fg-color)" }}>
-                                    {uiMessage("hasBoundPortVideo")}
-                                </span>
-                                <a style={{ paddingRight: "12px" }} href={this.getVideoLink()} target="blank">
-                                    {this.state.portVideo.ytbID}
-                                </a>
-
-                                <img
-                                    className="voteButton"
-                                    title={uiMessage("upvote")}
-                                    src={chrome.runtime.getURL("icons/thumbs_up.svg")}
-                                    onClick={() => this.vote(1)}
-                                ></img>
-                                <img
-                                    className="voteButton"
-                                    title={uiMessage("downvote")}
-                                    src={chrome.runtime.getURL("icons/thumbs_down.svg")}
-                                    onClick={() => this.vote(0)}
-                                ></img>
-                                <button type="button"
-                                    className="voteButton"
-                                    title={uiMessage("refreshPortedSegments")}
-                                    onClick={() => this.updatePortedSegments()}
-                                >
-                                    <RefreshIcon style={{ height: 19, width: 19 }} />
-                                </button>
-                            </>
+                <Spin indicator={<LoadingOutlined spin />} delay={100} spinning={loading}>
+                    <div className="portVideoSection" aria-busy={loading}>
+                        {portVideo?.UUID ? (
+                            <PortLinkControls id={portVideo.ytbID} busy={loading}
+                                vote={vote => this.perform({ message: "votePortVideo", vote, bvid: portVideo.bvID, UUID: portVideo.UUID }, "voted")}
+                                refresh={() => this.perform({ message: "updatePortedSegments", UUID: portVideo.UUID }, "refreshSuccess")}/>
                         ) : (
-                            <>
-                                <input
-                                    ref={this.inputRef}
-                                    type="text"
-                                    placeholder={uiMessage("enterPortVideoURL")}
-                                    className="portVideoInput"
-                                ></input>
-                                <button className="portVideoButton" onClick={() => this.submitPortVideo()}>
-                                    {uiMessage("submit")}
-                                </button>
-                            </>
+                            <PortSourceField key={this.generation} busy={loading}
+                                readSource={async () => {
+                                    const result = await this.props.sendTabMessageAsync({ message: "getPortSource" }) as { source: string };
+                                    return result?.source;
+                                }}
+                                submit={ytbID => this.perform({ message: "submitPortVideo", ytbID }, "portLinked")}
+                                warn={key => this.props.messageApi.warning(uiMessage(key))}/>
                         )}
                     </div>
                 </Spin>

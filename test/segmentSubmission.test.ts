@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 
-import type { NewVideoID, SegmentUUID, SponsorTime } from "../src/types";
+import type { NewVideoID, PortVideo, SegmentUUID, SponsorTime, YTID } from "../src/types";
 
 describe("segment submission business events", () => {
     function installChromeMock(): void {
@@ -185,6 +185,49 @@ describe("segment submission business events", () => {
         installChromeMock();
         installModuleMocks();
         document.body.innerHTML = "<div></div>";
+    });
+
+    test("late reupload submissions and refreshes cannot update a different part", async () => {
+        const { createContentApp } = await import("../src/content/app");
+        createContentApp();
+        const { contentState } = await import("../src/content/state");
+        const { submitPortVideo, updateSegments } = await import("../src/content/segmentSubmission");
+        const { postPortVideo, updatePortedSegments } = await import("../src/requests/portVideo");
+        const { getVideoID } = await import("../src/utils/video");
+        const { getSegmentsByVideoID } = await import("../src/requests/segments");
+        const id = "abcdefghijk" as YTID;
+        const binding = { UUID: "first", ytbID: id } as PortVideo;
+        jest.mocked(postPortVideo).mockResolvedValue(binding);
+        const submitted = submitPortVideo(id);
+        jest.mocked(getVideoID).mockReturnValue("BV1test+2" as NewVideoID);
+        await expect(submitted).rejects.toMatchObject({ status: 409 });
+        expect(contentState.portVideo).toBeNull();
+        contentState.portVideo = binding;
+        expect((await updateSegments("old")).status).toBe(409);
+        expect(updatePortedSegments).not.toHaveBeenCalled();
+        jest.mocked(updatePortedSegments).mockResolvedValue({ ok: true, status: 200, responseText: "{}" });
+        const refresh = updateSegments("first");
+        const otherSurface = updateSegments("first");
+        expect(updatePortedSegments).toHaveBeenCalledTimes(1);
+        jest.mocked(getVideoID).mockReturnValue("BV1test+3" as NewVideoID);
+        await expect(refresh).resolves.toMatchObject({ ok: false, status: 409 });
+        await expect(otherSurface).resolves.toMatchObject({ ok: false, status: 409 });
+        expect(getSegmentsByVideoID).not.toHaveBeenCalled();
+    });
+
+    test("an old lookup cannot reattach a binding after navigating away and back", async () => {
+        const { createContentApp } = await import("../src/content/app");
+        createContentApp();
+        const { contentState } = await import("../src/content/state");
+        const { getPortVideo, resetSubmissionState } = await import("../src/content/segmentSubmission");
+        const { getPortVideoByHash } = await import("../src/requests/portVideo");
+        const binding = { UUID: "first", ytbID: "abcdefghijk" } as PortVideo;
+        jest.mocked(getPortVideoByHash).mockResolvedValue(binding);
+        const lookup = getPortVideo("BV1test" as NewVideoID);
+        resetSubmissionState();
+        resetSubmissionState();
+        await lookup;
+        expect(contentState.portVideo).toBeNull();
     });
 
     test("keeps the pill across route resets and synchronizes only current-video segment events", async () => {

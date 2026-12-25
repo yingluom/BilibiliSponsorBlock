@@ -16,6 +16,8 @@ import { handlePopupInfoRequest } from "./popupManager";
 import { contentState, syncContentStateStore } from "./state";
 import { refreshUploaderSkipSegments } from "./segmentSubmission";
 import { refreshMinimumDuration } from "./segmentVisibility";
+import { pagePortSource } from "../requests/pagePortSource";
+import { portErrorKey } from "../utils/portActions";
 
 const utils = new Utils();
 
@@ -226,19 +228,30 @@ export function handleContentMessage(
                 })
             );
             break;
+        case "getPortSource":
+            sendResponse({ source: getVideoID() ? pagePortSource() : null });
+            return;
         case "submitPortVideo":
-            void app.commands.execute("port/submitVideo", { ytbID: request.ytbID });
-            break;
         case "votePortVideo":
-            void app.commands.execute("port/voteVideo", { UUID: request.UUID, vote: request.vote });
-            break;
+        case "updatePortedSegments": {
+            const perform = async () => {
+                if (!getVideoID()) return { ok: false, errorKey: "portChanged" };
+                if (request.message === "submitPortVideo") {
+                    await app.commands.execute("port/submitVideo", { ytbID: request.ytbID });
+                } else if (request.message === "votePortVideo") {
+                    await app.commands.execute("port/voteVideo", { UUID: request.UUID, vote: request.vote });
+                } else {
+                    const response = await app.commands.execute("port/updateSegments", { UUID: request.UUID });
+                    if (!response?.ok) return { ok: false, errorKey: portErrorKey(response) };
+                }
+                return { ok: true };
+            };
+            void perform().then(sendResponse, error => sendResponse({ ok: false, errorKey: portErrorKey(error) }));
+            return true;
+        }
         case "uploaderSkipRuleChanged":
             refreshUploaderSkipSegments("messageHandler.uploaderSkipRuleChanged");
             break;
-        case "updatePortedSegments":
-            Promise.resolve(app.commands.execute("port/updateSegments", { UUID: request.UUID }))
-                .then(response => sendResponse({ ok: response.ok }), () => sendResponse({ ok: false }));
-            return true;
     }
 
     sendResponse({});

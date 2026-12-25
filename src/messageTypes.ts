@@ -18,6 +18,7 @@ interface DefaultMessage {
     | "isChannelWhitelisted"
     | "submitTimes"
     | "refreshSegments"
+    | "getPortSource"
     | "getLogs"
     | "closePopup"
     | "uploaderSkipRuleChanged";
@@ -171,10 +172,16 @@ export type MessageResponse =
     | Record<string, never> // empty object response {}
     | VoteResponse
     | ImportSegmentsResponse
-    | { ok: boolean }
+    | PortActionResponse
+    | { source: string | null }
     | RefreshSegmentsResponse
     | PageLogsResponse
     | PortVideo;
+
+export interface PortActionResponse {
+    ok: boolean;
+    errorKey?: string;
+}
 
 export interface VoteResponse {
     successType: number;

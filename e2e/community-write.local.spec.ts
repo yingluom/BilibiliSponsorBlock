@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import * as zhCN from "../public/_locales/zh_CN/messages.json";
 import { test, expect } from "./fixtures/extension";
 import { routeMockBilibiliVideoPage, setMockVideoTime, getMockVideoTime } from "./support/bilibiliPage";
 import { writeSyncStorage } from "./support/extensionStorage";
@@ -17,8 +18,8 @@ test("@local-server community submit, vote, correct and show contributions",asyn
  await page.goto("https://www.bilibili.com/video/"+bvid+"/");
  expect((await waitForBilibiliContentScript(page,sendContentMessage)).videoID).toBe(bvid+"+"+cid);
  await openSubmissionNoticeWithImportedSegment(page,extensionServiceWorker,sendContentMessage);
- const localize=async (key:string)=>await extensionServiceWorker.evaluate((k)=>chrome.i18n.getMessage(k),key);
- const submit=await localize('submit');
+ // The extension is explicitly set to Chinese, independently of the browser locale.
+ const submit=zhCN.submit.message;
  await page.locator("#sponsorTimePreviewButtonSubmissionNotice0").click();
  const submission=page.locator("#submissionNoticeContainer");
  page.on("dialog", async d=>{if(d.type()==='confirm')await d.accept();else await d.dismiss();});
@@ -74,7 +75,7 @@ test("@local-server community submit, vote, correct and show contributions",asyn
  const vr=await up;expect(vr.status()).toBe(200);expect(vr.request().postDataJSON()).toHaveProperty("type",1);
  await card.locator("[id^='sponsorTimesContinueVotingContainer']").first().click();
  await card.locator("[id^='sponsorTimesDownvoteButtonsContainerCopyDownvote']").first().click();
- await card.getByText(await localize("incorrectCategory"),{exact:true}).click();
+ await card.getByText(zhCN.incorrectCategory.message,{exact:true}).click();
  const pick=card.locator("select[id^='sponsorTimeCategories']");await pick.selectOption("selfpromo");
  const cv=waitVote();await card.getByRole("button",{name:submit,exact:true}).click();
  const fix=await cv;expect(fix.status()).toBe(200);expect(fix.request().postDataJSON()).toHaveProperty("category","selfpromo");
@@ -84,7 +85,7 @@ test("@local-server community submit, vote, correct and show contributions",asyn
  await card.locator("[id^='sponsorTimesContinueVotingContainer']").first().click();
  await card.locator("[id^='sponsorTimesDownvoteButtonsContainerCopyDownvote']").first().click();
  const copy=waitVote();
- await card.getByText(await localize("CopyAndDownvote"),{exact:true}).click();
+ await card.getByText(zhCN.CopyAndDownvote.message,{exact:true}).click();
  const down=await copy; expect(down.status()).toBe(200); expect(down.request().postDataJSON()).toHaveProperty("type",0);
  await expect.poll(async()=>extensionServiceWorker.evaluate(async(key:string)=>{
     const r=await chrome.storage.local.get("unsubmittedSegments");

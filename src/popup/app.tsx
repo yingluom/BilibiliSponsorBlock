@@ -254,7 +254,7 @@ function app() {
                 // We'll get a ping once they're loaded
                 startLoadingAnimation();
                 displayDownloadedSponsorTimes([], 0);
-                displayPortVideo(null);
+                portVideoRef.current?.displayNoVideo();
                 break;
         }
     }
@@ -313,7 +313,6 @@ function app() {
                 <PortVideoSection
                     ref={portVideoRef}
                     messageApi={messageApi}
-                    sendTabMessage={sendTabMessage}
                     sendTabMessageAsync={sendTabMessageAsync}
                 />
 

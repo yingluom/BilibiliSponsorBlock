@@ -64,6 +64,38 @@ test("@local-server checks 1.0.6 backups locally and restores only the selected 
     expect(requests).toBe(0);
 });
 
+test("@local-server recognizes a matching identity locally and distinguishes server errors from Firefox consent", async ({
+    extensionId, extensionPage: page, extensionContext, extensionServiceWorker: worker,
+}) => {
+    let requests = 0;
+    await extensionContext.route(defaultCommunityBase + "/api/contributionStats", async route => {
+        requests++;
+        await route.fulfill({ status: requests === 1 ? 403 : 429, body: "Unavailable" });
+    });
+    await worker.evaluate(async ({ tokenKey, token, defaultNameKey, specialName }) => {
+        await chrome.storage.local.set({ communityUiLanguage: "zh-CN", [tokenKey]: token, [defaultNameKey]: specialName });
+    }, { tokenKey, token, defaultNameKey, specialName });
+    await page.goto(`chrome-extension://${extensionId}/options/options.html#import`);
+    const input = page.locator("#identityFile");
+    const preview = page.locator("#identityPreview");
+    const apply = page.locator("#identityApply");
+    await input.setInputFiles(file({ ...legacySettings, [tokenKey]: token }));
+    await expect(preview).toContainText("与本机一致");
+    await expect(preview).not.toContainText(token);
+    await expect(apply).toBeHidden();
+    await expect(page.locator("#historyApply")).toBeVisible();
+    await input.setInputFiles(file({ [tokenKey]: token, [defaultNameKey]: "new name" }));
+    await expect(apply).toBeVisible();
+    await expect(preview).not.toContainText("与本机一致");
+    expect(requests).toBe(0);
+    const refresh = page.locator("#identityRefresh");
+    await refresh.click();
+    await expect(page.locator("#identityStats")).toContainText("暂时无法读取统计");
+    await refresh.click();
+    await expect(page.locator("#identityStats")).toContainText("请求太频繁");
+    expect(await worker.evaluate(async key => (await chrome.storage.local.get(key))[key], defaultNameKey)).toBe(specialName);
+});
+
 test("@local-server handles legacy backup warnings on narrow screens in every UI language", async ({
     extensionId, extensionPage: page, extensionServiceWorker: worker,
 }) => {
