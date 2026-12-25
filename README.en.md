@@ -36,50 +36,57 @@
 
 | Browser | Install | Updates & Notes |
 | --- | --- | --- |
-| **Chrome** | [**Add to Chrome**][ch] | Store updates automatically; refresh Bilibili tabs after installing. |
-| **Firefox** | [**Add to Firefox**][fx] | Works on Firefox Desktop 140+ and Android 142+, auto-updated. |
-| **Edge** | [**Install via Chrome Store**][ch] · [Edge ZIP][release] | Desktop Edge installs directly from the Chrome Store, or use `Edge-*.zip` from Releases. |
-| **Offline ZIP** | [Chrome ZIP][chrome] · [Releases][release] | Extract to a fixed folder and load unpacked; overwrite and click **Reload** to update without uninstalling. |
+| **Chrome** | [**Add to Chrome**][ch] | Refresh open Bilibili tabs after installation. |
+| **Firefox** | [**Add to Firefox**][fx] | Desktop 140+ or Android 142+. The Firefox ZIP on GitHub is for testing only. |
+| **Edge** | [**Install from Chrome Web Store**][ch] | On desktop, use the store or the Edge ZIP below. |
+| **Manual install** | [Chrome ZIP][chrome] · [Edge ZIP][release] | Extract to a permanent folder, enable Developer mode and load the unpacked folder containing `manifest.json`. |
 
-Browsers update store installations after the store reviews each release. For manual installs, choose daily or weekly checks in Settings, or turn reminders off. Download the Chrome or Edge ZIP that matches your original package. See [Compatibility][compat].
+- **Store installs** update through the browser after store approval. A GitHub commit or release alone does not update a store installation.
+- **Manual installs** can check daily, weekly or never. Checks only offer a download. Match the ZIP to your original package, overwrite the same folder, select **Reload** and refresh the video page. Keep the extension installed. If you installed the Edge ZIP of 1.0.7.3, choose `Edge-*.zip` directly from [Releases][release].
 
-> **Adapted Third-Party Clients**: [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus) (mobile / Flutter) is independently maintained by a community contributor and integrates with the community backend (not an official build of this repository).
+For mobile, the independently maintained [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus) client supports the community API.
 
 ---
 
 ## 2. UI & Features
 
-> **Development preview after 1.0.7.3** — Select the magnifying glass in Settings and search for “offline”, “connections” or “shortcuts”. Use ↑ ↓ to select, Enter to jump and Esc to close. Searches stay on your device. Offline imports show how many duplicates were removed. If a row is invalid, the extension identifies the first affected line and keeps your previous data.
-
 Try the [sample marked video][demo] (starts at `0:47`, skips around `0:51` → `1:05`) or watch the [demo recording][demo-mp4] ([local MP4](docs/media/demo.mp4)).
 
-- **Skip Notice**: Shows category, **Unskip (`Enter`)**, pauseable countdown, vote/edit controls, and **Hide**; overlapping notices stack cleanly.
+- **Skip notices** show the category and countdown. Press `Enter` to undo a skip, or use the controls to vote, adjust the timing or hide a notice.
   [![Player skip notice](docs/media/skip-notice.png)](docs/media/skip-notice.png)
-- **Popup & Per-Uploader Rules**: Inspect video segments or expand **UP Intro / Outro** to skip a channel's fixed intro/outro seconds (saved locally, never sent to telemetry).
+- Open the **popup** to inspect segments. Expand **UP Intro / Outro** to skip a fixed number of seconds for this creator. These rules stay on your device and do not count toward community stats.
   <p><img src="docs/media/popup.png" alt="Extension popup and per-uploader intro/outro bar" width="340" /></p>
 - **Settings** lets you choose how to handle each segment category, change timeline colors, manage creator rules and allowlists, and link reuploads.
   [![Extension settings](docs/media/settings.png)](docs/media/settings.png)
-- [Community data](https://yingluom.github.io/en/c/) shows today's activity and all-time totals. Pick 7 or 14 days and choose **Export daily CSV** to save submissions, submitters, skips and minutes saved. Missing days have blank cells.
-- [Service status](https://yingluom.github.io/en/u/) shows your connection alongside the last 48 server checks. [Speedtest][speedtest] contacts the default local mirror only when you select it.
+- [Community data](https://yingluom.github.io/en/c/) shows today’s activity and all-time totals. Choose a metric and a 7- or 14-day period, then copy the address to share that view. Submissions, skips and time saved are summed over the period. Submitters are averaged across recorded days. Missing days stay blank in the daily CSV.
+- [Service status](https://yingluom.github.io/en/u/) separates your connection from 48 half-hour checks over the past day. If any checks failed or are missing, expand the history and select **Only failed or missing checks**. [Speedtest][speedtest] contacts the default local mirror only if selected.
   [![Project website](docs/media/website.png)](docs/media/website.png)
+
+> **Development preview** · These changes are not included in [1.0.7.3][stable].
+>
+> - Open **Read guide** in the submission menu or select **?** beside a category. All 12 category descriptions work offline. Your draft stays in the player.
+> - When linking a reupload, select **Use description** to fill in the single YouTube source from the description. Filling the field does not publish a link. Verify the source and video part, then select **Submit**. You can refresh linked segments manually.
+> - Select the magnifying glass in Settings to search locally for “offline”, “connections” or “shortcuts”. Use ↑ ↓ to select, Enter to jump and Esc to close.
+> - **Backup** can restore your identity or skip totals separately. Offline imports show the duplicate count and keep your previous data if a row is invalid, identifying the first affected line.
+> - Fixes cover stale segments after switching episodes and an unresponsive Firefox contribution permission button.
 
 ---
 
 ## 3. Node Speedtest & Local Mirror
 
-- Import the [anonymous snapshot][archive] (389,978 segments) under **Settings → Experimental → Cache management**. It is used during outages and rate limits. An empty response from the live service takes precedence.
-- **Speedtest & Batch Import**: Measure node latency at [Speedtest][speedtest], or paste multiple URLs / a `.json` feed under **Settings → Advanced → Server Nodes**.
-- **Local / NAS Read-Only Mirror**: Download the [anonymous snapshot][archive] and run `python scripts/local_mirror.py "public-skip-segments-2026-12-12.zip"` (add `--host 0.0.0.0 --port 8765` for LAN/NAS and point primary server to `http://<LAN-IP>:8765/readonly`). See [docs/local-mirror.md][mirror].
+- Import the [anonymous snapshot][archive] (389,978 skip segments as of 2026-12-12) under **Settings → Experiments → Manage cache**. It is used during outages and rate limits. An empty response from the live service takes precedence.
+- Compare connections on the [speed test page][speedtest]. Under **Settings → Advanced**, import server addresses one per line or as a JSON list.
+- To run a read-only server on your computer or NAS, see the [local mirror guide][mirror]. Firefox requires HTTPS for custom servers. You can also import the ZIP directly.
 
 ---
 
 ## 4. Troubleshooting & Privacy
 
-- **Firefox submission errors.** For 403, enable community contributions in the popup. Older releases can report 502 even after authorization. Update to 1.0.7.3 or later and reload the video page.
+- **Cannot submit in Firefox?** If prompted, enable community contributions in the popup or Settings. Older versions can report 502 even after approval. Update to 1.0.7.3 or later and reload the video. If this persists, [report the issue][report] with browser and extension versions, error code and steps to reproduce.
 - **Keep settings backups private.** They can include your community identity and local name. Only share anonymous segment data.
-- **Still seeing the old ZIP version?** Open **Details** at `chrome://extensions` or `edge://extensions`. Overwrite the loaded folder containing `manifest.json`, select **Reload**, then refresh open Bilibili tabs.
+- **Still on the old version after Reload?** This button only rereads local files. Open **Details** at `chrome://extensions` or `edge://extensions` and check that the new `manifest.json` is in the loaded folder.
 - **Submissions dropped to zero after a move?** Keep the installation that still shows your contributions. Version 1.0.6 saved the community identity in the `OtherData` file, outside the main config. From 1.0.7 onward you can also export a fresh main config from the original installation. Back up the destination first, then import in the matching section.
-- **Privacy**: Lookups send only BV ID and video part; local UP rules and the 1-hour offline cache never leave your device; skip counts send only segment IDs and can be disabled. See [Privacy][privacy].
+- **[Privacy][privacy]** · Lookups use the video and part IDs. Reupload matching may also send the source video ID and duration. Votes and submissions use your community identity. You can disable skip reporting in Settings.
 
 ### Restore just your identity or skip totals
 
@@ -95,23 +102,27 @@ A nickname, comparison code or legacy user ID cannot recover a missing identity.
 
 ## 5. Build & Credits
 
-Requires **Node.js 20+** (and Python 3 for mirror tests):
+Use Node.js 20 or later and Python 3. CI uses Node.js 24. `npm test` builds the Chrome extension and runs the unit tests.
 
 ```sh
-npm ci && npm run build:chrome && npm test
+npm ci
+npm test
 ```
+
+[Community API](docs/community-api.md) · [Server](worker/README.md) · [Browser tests](docs/playwright-e2e.md) · [Contributing](CONTRIBUTING.md)
 
 Built upon [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock), independently maintained by the community.
 [GPL-3.0](LICENSE) · [Worker License](worker/LICENSE) · [Data License](https://bsbc.pages.dev/l) · [Roadmap](ROADMAP.md) · [Compatibility](COMPATIBILITY.md)
 
 [ch]: https://bsbc.pages.dev/ch
 [fx]: https://bsbc.pages.dev/fx
-[release]: https://github.com/yingluom/BilibiliSponsorBlock/releases
+[release]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest
+[stable]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3
 [chrome]: https://yingluom.github.io/d/
 [demo]: https://bsbc.pages.dev/v
 [demo-mp4]: https://yingluom.github.io/demo.mp4
 [speedtest]: https://yingluom.github.io/en/n/
 [archive]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-12-12
-[mirror]: https://bsbc.pages.dev/m
-[compat]: https://bsbc.pages.dev/k
+[mirror]: docs/local-mirror.md
 [privacy]: https://yingluom.github.io/en/privacy/
+[report]: https://bsbc.pages.dev/f
