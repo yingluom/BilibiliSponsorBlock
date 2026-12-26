@@ -4,25 +4,25 @@ const copy={
     "zh-CN":[
         "跳到正文","收录片段","社区提交者","上报跳过","节省分钟","统计暂时无法读取。",
         "安装","Firefox（桌面 140+ / Android 142+）","已通过 Mozilla 审核上架，一键安装并自动更新。",
-        "添加至 Firefox","Microsoft Edge","桌面版可直接从 Chrome 商店安装；也可在发布页下载 Edge ZIP。",
+        "添加至 Firefox","Microsoft Edge","从 Microsoft Edge 加载项安装，浏览器自动更新。离线包需手动更新。",
         "安装至 Edge","Edge 离线 ZIP","其他平台与兼容性"
     ],
     "zh-TW":[
         "跳到正文","收錄片段","社群提交者","回報跳過","節省分鐘","暫時無法讀取統計。",
         "安裝","Firefox（桌面 140+ / Android 142+）","已通過 Mozilla 審核上架，一鍵安裝並自動更新。",
-        "加到 Firefox","Microsoft Edge","桌面版可直接從 Chrome 商店安裝；亦可至發行頁下載 Edge ZIP。",
+        "加到 Firefox","Microsoft Edge","從 Microsoft Edge 附加元件安裝，瀏覽器會自動更新。離線版需手動更新。",
         "安裝至 Edge","Edge 離線 ZIP","其他平台與相容性"
     ],
     en:[
         "Skip to content","Indexed segments","Submitters","Reported skips","Minutes saved","Statistics are temporarily unavailable.",
         "Install","Firefox (Desktop 140+ / Android 142+)","Approved and live on Firefox Add-ons with automatic updates.",
-        "Add to Firefox","Microsoft Edge","Install via Chrome Web Store on Desktop Edge, or download the Edge ZIP.",
+        "Add to Firefox","Microsoft Edge","Install from Microsoft Edge Add-ons for automatic updates. ZIP installs update manually.",
         "Add to Edge","Edge offline ZIP","Compatibility details"
     ],
     ja:[
         "本文へ","収録区間","投稿者","スキップ報告","節約分数","統計を読み込めません。",
         "インストール","Firefox（デスクトップ 140+ / Android 142+）","Mozilla 審査済み・ストアからワンクリック導入と自動更新に対応。",
-        "Firefox に追加","Microsoft Edge","デスクトップ版は Chrome ストアから導入可。Releases に Edge 用 ZIP もあります。",
+        "Firefox に追加","Microsoft Edge","Microsoft Edge アドオンから追加すると自動更新されます。ZIP 版は手動更新です。",
         "Edge に追加","Edge 用 ZIP","互換性一覧"
     ],
 };
@@ -115,11 +115,22 @@ const hubCopy={
     ja:{title:"公開ツールと稼働状況",items:[["/ja/c/","統計ダッシュボード","累計区間数、投稿者、スキップ数、7日・14日推移を確認。"],["/s","貢献ランキング","投稿数・節約時間・高評価・転載連携数で並べ替え。"],["/ja/n/","ノード速度測定","公式・カスタム・LAN ミラーの応答時間をブラウザで計測。"],["/ja/u/","稼働状況","API 疎通状態と定期チェック履歴を表示します。"]]},
 };
 const chromeStorePath="/ch";
+const edgeStorePath="/e";
 const firefoxStorePath="/fx";
 
 export function enhanceHome(html,locale,statsPath,title){
     const [skip,segments,authors,hits,minutes,error,install,firefoxTitle,firefoxBody,firefoxCta,edgeTitle,edgeBody,edgeCta,edgeZip,platforms]=copy[locale];
     const hc=heroCopy[locale];
+    const repoLabel={"zh-CN":"在 GitHub 上查看源码与贡献","zh-TW":"在 GitHub 檢視原始碼與參與貢獻",en:"Explore the project on GitHub",ja:"GitHub でソースと参加方法を見る"}[locale];
+    const origin="https://yingluom.github.io";
+    const homeUrl=lang=>origin+(lang==="zh-CN"?"/":"/"+lang+"/");
+    const pageTitle=html.match(/<title>([^<]+)<\/title>/)[1]+" · "+hc.h1.replace("\n",locale==="en"?" ":"");
+    const metadata=`<title>${pageTitle}</title><meta name="description" content="${hc.sub}">`+
+        `<link rel="canonical" href="${homeUrl(locale)}">`+
+        Object.keys(heroCopy).map(lang=>`<link rel="alternate" hreflang="${lang}" href="${homeUrl(lang)}">`).join("")+
+        `<meta property="og:type" content="website"><meta property="og:url" content="${homeUrl(locale)}">`+
+        `<meta property="og:title" content="${pageTitle}"><meta property="og:description" content="${hc.sub}">`+
+        `<meta property="og:image" content="${origin}/icon.png">`;
     const dc=demoCopy[locale];
     const fc=featCopy[locale];
     const hb=hubCopy[locale];
@@ -157,8 +168,9 @@ export function enhanceHome(html,locale,statsPath,title){
         `<span class="eyebrow"><i aria-hidden="true"></i>${hc.badge}</span>`+
         `<h1>${hc.h1}</h1>`+
         `<p class="lead">${hc.sub}</p>`+
-        `<div class="actions"><a class="download" id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-firefox-store="${firefoxStorePath}" data-edge="${choices[2]}" data-other="${choices[3]}" data-store="${chromeStorePath}" href="#install">${install}</a><a class="trial" href="/v">${navWords[3]}</a></div>`+
-        `<div class="store-strip"><a href="${chromeStorePath}">Chrome</a> · <a href="${firefoxStorePath}">Firefox 140+ / Android</a> · <a href="${chromeStorePath}">Edge</a> · <a href="/r">ZIP</a> · <a href="/m">NAS</a></div>`+
+        `<div class="actions"><a class="download" id="browser-download" data-chrome="${choices[0]}" data-firefox="${choices[1]}" data-firefox-store="${firefoxStorePath}" data-edge="${choices[2]}" data-edge-store="${edgeStorePath}" data-other="${choices[3]}" data-store="${chromeStorePath}" href="#install">${install}</a><a class="trial" href="/v">${navWords[3]}</a></div>`+
+        `<div class="store-strip"><a href="${chromeStorePath}">Chrome</a> · <a href="${firefoxStorePath}">Firefox 140+ / Android</a> · <a href="${edgeStorePath}">Edge</a> · <a href="/r">ZIP</a> · <a href="/m">NAS</a></div>`+
+        `<a class="repo-link" href="/g"><span aria-hidden="true">☆</span> ${repoLabel}</a>`+
       `</div>`+
       `${cueDeck}`+
     `</section>`;
@@ -170,7 +182,7 @@ export function enhanceHome(html,locale,statsPath,title){
       `<ul class="dir-list">`+
         `<li><div class="dir-info"><h3>Chrome</h3><p>${hc.chromeDesc}</p></div><div class="dir-actions"><a class="primary" href="${chromeStorePath}">${choices[0]}</a></div></li>`+
         `<li><div class="dir-info"><h3>${firefoxTitle}</h3><p>${firefoxBody}</p></div><div class="dir-actions"><a href="${firefoxStorePath}">${firefoxCta}</a></div></li>`+
-        `<li><div class="dir-info"><h3>${edgeTitle}</h3><p>${edgeBody}</p></div><div class="dir-actions"><a href="${chromeStorePath}">${edgeCta}</a><a href="/r">${edgeZip}</a></div></li>`+
+        `<li><div class="dir-info"><h3>${edgeTitle}</h3><p>${edgeBody}</p></div><div class="dir-actions"><a href="${edgeStorePath}">${edgeCta}</a><a href="/ez">${edgeZip}</a></div></li>`+
         `<li><div class="dir-info"><h3>${hc.zipTitle}</h3><p>${hc.zipDesc}</p></div><div class="dir-actions"><a href="/d">${hc.zipCta}</a></div></li>`+
       `</ul>`+
     `</section>`;
@@ -180,7 +192,9 @@ export function enhanceHome(html,locale,statsPath,title){
 
     return html.replace(/<nav[^>]*>(<a class="brand".*?<\/a>)(.*?)<\/nav>/, (_,brand,languages) =>
         `<a class="skip" href="#main">${skip}</a><nav aria-label="${navWords[0]}">${brand.replace("</a>",` <span class="edition-tag">${edition}</span></a>`)}<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><a href="${speedtestPath}">${navWords[4]}</a><a href="${statusPath}">${navWords[2]}</a><details class="languages"><summary>${navWords[1]}</summary><div>${languages}</div></details><select id="theme"></select></nav>`)
+      .replace(/<title>[^<]+<\/title>/,metadata)
       .replace('<main>','<main id="main" tabindex="-1">')
+      .replace('href="/u"',`href="${statusPath}"`)
       .replace(/<section class="hero">[\s\S]*?<\/section>/, heroSplit + metricBand)
       .replace(/<section id="install">[\s\S]*?<\/section>/, installSection)
       .replace(/<section id="demo">[\s\S]*?<\/section>/, (s)=> `<div class="split-band">` + s.replace(/(<section id="demo"[^>]*><h2><a href="\/v">)[^<]+/, '$1'+navWords[3]).replace(/<\/section>/, preview+'</section>') + hubSection + `</div>`)

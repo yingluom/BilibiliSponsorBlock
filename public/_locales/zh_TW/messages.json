@@ -90,6 +90,7 @@
     "communityStoreLink": { "message": "Chrome 線上應用程式商店" },
     "communityStoreUpdates": { "message": "這個擴充功能由 Chrome 自動更新。" },
     "communityFirefoxStoreLink": { "message": "Firefox 附加元件商店" },
+    "communityEdgeStoreLink": { "message": "Microsoft Edge 附加元件" },
     "communityFirefoxStoreUpdates": { "message": "這個擴充功能由 Firefox 自動更新。" },
     "communityEdgeStoreUpdates": { "message": "這個擴充功能由 Microsoft Edge 自動更新。" },
     "communityUpdateCheck": { "message": "檢查更新" },

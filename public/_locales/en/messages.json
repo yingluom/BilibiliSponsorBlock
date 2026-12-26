@@ -90,6 +90,7 @@
     "communityStoreLink": { "message": "Chrome Web Store" },
     "communityStoreUpdates": { "message": "Chrome updates this extension automatically." },
     "communityFirefoxStoreLink": { "message": "Firefox Add-ons" },
+    "communityEdgeStoreLink": { "message": "Microsoft Edge Add-ons" },
     "communityFirefoxStoreUpdates": { "message": "Firefox updates this extension automatically." },
     "communityEdgeStoreUpdates": { "message": "Microsoft Edge updates this extension automatically." },
     "communityUpdateCheck": { "message": "Check for updates" },

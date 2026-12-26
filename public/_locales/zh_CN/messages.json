@@ -90,6 +90,7 @@
     "communityStoreLink": { "message": "Chrome 应用商店" },
     "communityStoreUpdates": { "message": "此扩展由 Chrome 自动更新。" },
     "communityFirefoxStoreLink": { "message": "Firefox 附加组件商店" },
+    "communityEdgeStoreLink": { "message": "Microsoft Edge 加载项" },
     "communityFirefoxStoreUpdates": { "message": "此扩展由 Firefox 自动更新。" },
     "communityEdgeStoreUpdates": { "message": "此扩展由 Microsoft Edge 自动更新。" },
     "communityUpdateCheck": { "message": "检查更新" },

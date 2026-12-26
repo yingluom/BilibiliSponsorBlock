@@ -19,6 +19,8 @@ const repository = "https://github.com/yingluom/BilibiliSponsorBlock";
 const service = "https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev";
 const routes = {
     ch: "https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe",
+    e: "https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb",
+    ez: repository + "/releases/download/" + extensionTag + "/Edge-BilibiliSponsorBlock-Community-" + stableVersion + ".zip",
     fx: "https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/",
     m: repository + "/blob/community-maintained/docs/local-mirror.md",
     k: repository + "/blob/community-maintained/COMPATIBILITY.md",

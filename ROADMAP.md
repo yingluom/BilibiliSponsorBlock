@@ -4,9 +4,9 @@
 
 ## 版本范围
 
-截至 2026-12-25，GitHub 已发布的扩展版本为 [1.0.7.3](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3)。商店独立审核，安装版本以浏览器显示为准。官网与服务端可独立更新。
+1.0.8 包含以下相对 [1.0.7.3](https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3) 的改进。可下载的版本见 [GitHub Releases](https://github.com/yingluom/BilibiliSponsorBlock/releases)。商店独立审核，安装版本以浏览器显示为准。官网与服务端可独立更新。
 
-| 已合入开发分支，尚未包含在 1.0.7.3 | 回归重点 |
+| 1.0.8 的变化 | 回归重点 |
 | --- | --- |
 | [跨设备迁移与旧备份检查](https://github.com/yingluom/BilibiliSponsorBlock/issues/5) | 识别缺失社区身份的旧配置。单独恢复身份时保留目标设备设置，恢复个人跳过统计时明确提示覆盖。 |
 | [合集切换](https://github.com/yingluom/BilibiliSponsorBlock/issues/12) | 连续切换视频或分 P 后，弹窗、进度条和实际跳过区间对应当前视频。 |
@@ -19,7 +19,7 @@
 
 - [ ] 在 Firefox 或 Floorp 中核对授权提示、拒绝后重试及贡献查询。保留隔离浏览器中的权限模拟回归。
 - [ ] 从同一提交构建安装包、源码和校验文件。按[发布流程](docs/release-process.md)验收 ZIP 覆盖、数据保留和商店更新。新版本可用后跟进 [#5](https://github.com/yingluom/BilibiliSponsorBlock/issues/5) 的迁移反馈。
-- [ ] 核实 Microsoft Edge Add-ons 的公开状态，确认后补充直达链接。桌面 Edge 目前可从 Chrome 商店安装或加载 Edge ZIP。
+- [x] [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb) 已有公开页面。官网、使用指南和 Edge 商店版设置页提供直达入口。ZIP 版继续按实际安装包检查更新。
 - [ ] 逐项核对视频标签、锁定分类、分 P 替换、远程配置，补充[兼容性说明](COMPATIBILITY.md)和回归用例。
 
 ## 持续维护

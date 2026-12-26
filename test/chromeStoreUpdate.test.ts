@@ -89,7 +89,7 @@ test("the Edge store build uses browser-managed updates without checking GitHub"
         configurable: true,
         value: {
             runtime: {
-                id: "edge-store-test-id",
+                id: "pchlimppjijogdbbpchdecmjkkhedlpb",
                 getManifest: () => ({ update_url: "https://edge.microsoft.com/extensionwebstorebase/v1/crx" }),
             },
             storage: { local: { get } },
@@ -100,8 +100,9 @@ test("the Edge store build uses browser-managed updates without checking GitHub"
         document.body.innerHTML = '<div><button id="communityUpdateCheck"></button><div class="community-update-cadence"><select id="communityUpdateCadence"></select></div><span id="communityUpdateStatus"></span><a id="communityUpdateDownload" href="https://example.com" hidden></a><details></details></div>';
         setupGitHubUpdate();
         const link = document.querySelector<HTMLAnchorElement>("#communityUpdateDownload");
-        expect(link.hidden).toBe(true);
-        expect(link.hasAttribute("href")).toBe(false);
+        expect(link.hidden).toBe(false);
+        expect(link.href).toBe("https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb");
+        expect(link.textContent).toBe("communityEdgeStoreLink");
         expect(document.querySelector<HTMLButtonElement>("#communityUpdateCheck").hidden).toBe(true);
         expect(document.querySelector<HTMLElement>("#communityUpdateStatus").textContent).toBe("communityEdgeStoreUpdates");
         expect(document.querySelector<HTMLElement>(".community-update-cadence").hidden).toBe(true);
@@ -180,7 +181,11 @@ test("inspectRelease compares 3-segment and 4-segment community version tags", (
     const parts = version.split(".").map(Number);
     const higherTag = `community-${[parts[0], parts[1], parts[2], (parts[3] ?? 0) + 1].join(".")}`;
     const currentTag = `community-${version}`;
-    const lowerTag = `community-${parts.slice(0, 3).join(".")}`;
+    // A three-part version compares equal to the same version with a trailing zero.
+    const lowerTag = "community-1.0.7.3";
+    const baseTag = `community-${parts.slice(0, 3).join(".")}`;
+    expect(inspectRelease(mk(baseTag))).toEqual({ kind: parts[3] ? "ahead" : "current" });
+    expect(inspectRelease(mk(baseTag + ".0"))).toEqual(inspectRelease(mk(baseTag)));
     expect(inspectRelease(mk(higherTag))).toEqual({
         kind: "available",
         tag: higherTag,

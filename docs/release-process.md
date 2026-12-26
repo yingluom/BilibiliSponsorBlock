@@ -131,19 +131,21 @@ tag_commit="$(git rev-parse "community-$version^{commit}")"
 echo "bump=$bump_commit tag=$tag_commit"
 ```
 
-社区 Release 由已验收的社区构建提供附件。发布工作流在社区仓库不会自动附加安装包。Chrome 使用 `Chrome-community-stats.zip` 兼容已安装扩展的更新查询。其他平台只附已验收的安装包：
+先建草稿，上传同一提交构建的附件并核对校验文件，再发布。社区仓库不会自动附加安装包。以下名称中的 `X.Y.Z` 要替换为完整版本号。Chrome 的两个 ZIP 内容必须相同，Edge 更新检查依赖带版本号的文件名。
 
 ```text
 Chrome-community-stats.zip
-FirefoxExtension.zip
-EdgeExtension.zip
-SafariExtension.zip
+Chrome-BilibiliSponsorBlock-Community-X.Y.Z.zip
+Edge-BilibiliSponsorBlock-Community-X.Y.Z.zip
+Firefox-BilibiliSponsorBlock-Community-X.Y.Z.zip
+Source-BilibiliSponsorBlock-Community-X.Y.Z.zip
+SHA256SUMS.txt
 ```
 
-等待 workflow：
+发布后查看商店工作流。分别核对三家商店的提交步骤和回执。缺少凭据时可能只完成打包，避免向已收到包的商店重复提交。确认附件公开可下载后再更新 `site/home.mjs` 的 `stableVersion`，验证两站的 `/d`、`/ez` 和 `/r`。
 
 ```bash
-gh run list --workflow release.yml --limit 3
+gh run list --repo yingluom/BilibiliSponsorBlock --workflow publish-stores.yml --limit 3
 gh run watch RUN_ID --exit-status
 ```
 

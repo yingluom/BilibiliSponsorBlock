@@ -7,13 +7,20 @@ export const communityReleaseTag = `community-${version}`;
 const repository = "yingluom/BilibiliSponsorBlock";
 const storeItemId = "jknlpoolafhfiiokeflifkdkdpngmbbe";
 const firefoxStoreUrl = "https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/";
-function isChromeStoreInstall(): boolean {
-    return typeof chrome !== "undefined" && chrome.runtime?.id === storeItemId &&
-        chrome.runtime.getManifest().update_url === "https://clients2.google.com/service/update2/crx";
-}
-function isEdgeStoreInstall(): boolean {
-    return typeof chrome !== "undefined" &&
-        Boolean(chrome.runtime?.getManifest().update_url?.includes("edge.microsoft.com/extensionwebstorebase/v1/crx"));
+const edgeStoreUrl = "https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb";
+function installedStore() {
+    if (isFirefox()) {
+        return { url: firefoxStoreUrl, link: "communityFirefoxStoreLink", updates: "communityFirefoxStoreUpdates" };
+    }
+    if (typeof chrome === "undefined" || !chrome.runtime) return null;
+    const updateUrl = chrome.runtime.getManifest().update_url;
+    if (chrome.runtime.id === storeItemId && updateUrl === "https://clients2.google.com/service/update2/crx") {
+        return { url: "https://chromewebstore.google.com/detail/" + storeItemId, link: "communityStoreLink", updates: "communityStoreUpdates" };
+    }
+    if (updateUrl?.startsWith("https://edge.microsoft.com/extensionwebstorebase/v1/crx")) {
+        return { url: edgeStoreUrl, link: "communityEdgeStoreLink", updates: "communityEdgeStoreUpdates" };
+    }
+    return null;
 }
 
 // Follow the installed package even if a Chromium browser reports a different user agent.
@@ -130,7 +137,7 @@ async function checkZipUpdate(manual: boolean): Promise<Update> {
 }
 
 export async function getPopupUpdate(): Promise<PopupUpdate | null> {
-    if (isChromeStoreInstall() || isFirefox() || isEdgeStoreInstall()) return null;
+    if (installedStore()) return null;
     const cadence = getUpdateCadence();
     if (cadence === "off") return null;
     let cached: StoredUpdate | undefined;
@@ -165,40 +172,14 @@ export function setupGitHubUpdate(): void {
     const cadenceSelect = document.querySelector<HTMLSelectElement>("#communityUpdateCadence");
     const cadenceLabel = cadenceSelect?.closest<HTMLElement>(".community-update-cadence");
 
-    const hideCadence = () => {
+    const store = installedStore();
+    if (store) {
+        button.hidden = true;
         if (cadenceLabel) cadenceLabel.hidden = true;
-    };
-
-    if (isChromeStoreInstall()) {
-        button.hidden = true;
-        hideCadence();
-        download.href = "https://chromewebstore.google.com/detail/" + storeItemId;
-        download.textContent = uiMessage("communityStoreLink");
+        download.href = store.url;
+        download.textContent = uiMessage(store.link);
         download.hidden = false;
-        status.textContent = uiMessage("communityStoreUpdates");
-        const help = button.parentElement?.querySelector("details");
-        if (help) help.hidden = true;
-        return;
-    }
-
-    if (isFirefox()) {
-        button.hidden = true;
-        hideCadence();
-        download.href = firefoxStoreUrl;
-        download.textContent = uiMessage("communityFirefoxStoreLink");
-        download.hidden = false;
-        status.textContent = uiMessage("communityFirefoxStoreUpdates");
-        const help = button.parentElement?.querySelector("details");
-        if (help) help.hidden = true;
-        return;
-    }
-
-    if (isEdgeStoreInstall()) {
-        button.hidden = true;
-        hideCadence();
-        download.hidden = true;
-        download.removeAttribute("href");
-        status.textContent = uiMessage("communityEdgeStoreUpdates");
+        status.textContent = uiMessage(store.updates);
         const help = button.parentElement?.querySelector("details");
         if (help) help.hidden = true;
         return;

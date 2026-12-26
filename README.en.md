@@ -1,48 +1,42 @@
 <p align="center">
-  <img src="public/icons/IconSponsorBlocker256px.png" width="96" height="96" alt="BilibiliSponsorBlock Community" />
+  <img src="public/icons/IconSponsorBlocker256px.png" width="72" height="72" alt="BilibiliSponsorBlock Community" />
 </p>
 
 <h1 align="center">BilibiliSponsorBlock · Community</h1>
 
 <p align="center">
-  Automatically skip community-marked sponsors, intros, outros, and interaction prompts on Bilibili, with fast-forward playback, per-uploader intro/outro rules, one-click undo, and local mirror support.
+  Skip sponsors, intros, credits and calls to subscribe on Bilibili using community timestamps.<br />Fast-forward instead, press <kbd>Enter</kbd> to undo a skip, or set a fixed intro for a favorite creator.
 </p>
 
 <p align="center">
-  <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Chrome%20Store-Install-215e50?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
-  <a href="https://bsbc.pages.dev/fx"><img src="https://img.shields.io/badge/Firefox%20AMO-Install-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
-  <a href="https://bsbc.pages.dev/ch"><img src="https://img.shields.io/badge/Microsoft%20Edge-Install-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge" /></a>
-  <a href="https://yingluom.github.io/r/"><img src="https://img.shields.io/badge/Offline%20ZIP-Chrome%20%2F%20Edge%20%2F%20Firefox-316c60?style=flat-square" alt="Offline ZIPs" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-486159?style=flat-square" alt="GPL-3.0" /></a>
+  <a href="docs/media/skip-notice.png"><img src="docs/media/skip-notice.png" alt="Player skip notice" width="420" /></a>
+</p>
+
+<p align="center">
+  <b><a href="https://yingluom.github.io/demo.mp4">▶ Watch the demo</a></b> ·
+  <a href="#1-install">Install</a> ·
+  <a href="https://yingluom.github.io/en/">Website</a> ·
+  <a href="#5-contribute">Contribute</a> ·
+  <a href="https://bsbc.pages.dev/f">Report an issue</a>
 </p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>English</b> · <a href="README.ja.md">日本語</a>
 </p>
 
-<p align="center">
-  <a href="https://yingluom.github.io/en/">Website</a> ·
-  <a href="https://bsbc.pages.dev/v">Demo</a> ·
-  <a href="https://yingluom.github.io/en/c/">Stats</a> ·
-  <a href="https://bsbc.pages.dev/s">Leaderboard</a> ·
-  <a href="https://yingluom.github.io/en/n/">Speedtest</a> ·
-  <a href="https://yingluom.github.io/en/u/">Status</a> ·
-  <a href="https://bsbc.pages.dev/f">Report Issue</a>
-</p>
-
----
-
 ## 1. Install
 
 | Browser | Install | Updates & Notes |
 | --- | --- | --- |
 | **Chrome** | [**Add to Chrome**][ch] | Refresh open Bilibili tabs after installation. |
+| **Edge** | [**Add to Edge**][edge] | Install from Microsoft Edge Add-ons. |
 | **Firefox** | [**Add to Firefox**][fx] | Desktop 140+ or Android 142+. The Firefox ZIP on GitHub is for testing only. |
-| **Edge** | [**Install from Chrome Web Store**][ch] | On desktop, use the store or the Edge ZIP below. |
-| **Manual install** | [Chrome ZIP][chrome] · [Edge ZIP][release] | Extract to a permanent folder, enable Developer mode and load the unpacked folder containing `manifest.json`. |
 
 - **Store installs** update through the browser after store approval. A GitHub commit or release alone does not update a store installation.
-- **Manual installs** can check daily, weekly or never. Checks only offer a download. Match the ZIP to your original package, overwrite the same folder, select **Reload** and refresh the video page. Keep the extension installed. If you installed the Edge ZIP of 1.0.7.3, choose `Edge-*.zip` directly from [Releases][release].
+- **Installing a ZIP** · Download the [Chrome ZIP][chrome] or choose `Edge-*.zip` from [Releases][release]. Extract it to a permanent folder. Enable Developer mode at `chrome://extensions` or `edge://extensions` and load the unpacked folder containing `manifest.json`.
+- **Updating a ZIP** · Choose daily, weekly or no update checks. Download the matching ZIP, overwrite the same folder, select **Reload** and refresh the video page. Keep the extension installed. If you use the 1.0.7.3 Edge ZIP, select `Edge-*.zip` manually on [Releases][release].
+
+[Packages, checksums and source](https://yingluom.github.io/r/)
 
 For mobile, the independently maintained [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus) client supports the community API.
 
@@ -50,10 +44,16 @@ For mobile, the independently maintained [yzhao-iop/PiliPlus](https://github.com
 
 ## 2. UI & Features
 
-Try the [sample marked video][demo] (starts at `0:47`, skips around `0:51` → `1:05`) or watch the [demo recording][demo-mp4] ([local MP4](docs/media/demo.mp4)).
+<p>
+  <a href="https://yingluom.github.io/en/c/">Stats</a> ·
+  <a href="https://bsbc.pages.dev/s">Leaderboard</a> ·
+  <a href="https://yingluom.github.io/en/n/">Speedtest</a> ·
+  <a href="https://yingluom.github.io/en/u/">Status</a>
+</p>
 
-- **Skip notices** show the category and countdown. Press `Enter` to undo a skip, or use the controls to vote, adjust the timing or hide a notice.
-  [![Player skip notice](docs/media/skip-notice.png)](docs/media/skip-notice.png)
+After installation, open the [sample video][demo] at `0:47`. With default settings it should skip from about `0:51` to `1:05`. Press `Enter` while the notice is visible to replay what you skipped. A [recording](docs/media/demo.mp4) is also available in this repository.
+
+- **Skip notices** show the category and a countdown. You can vote on a segment or adjust its timing.
 - Open the **popup** to inspect segments. Expand **UP Intro / Outro** to skip a fixed number of seconds for this creator. These rules stay on your device and do not count toward community stats.
   <p><img src="docs/media/popup.png" alt="Extension popup and per-uploader intro/outro bar" width="340" /></p>
 - **Settings** lets you choose how to handle each segment category, change timeline colors, manage creator rules and allowlists, and link reuploads.
@@ -62,7 +62,7 @@ Try the [sample marked video][demo] (starts at `0:47`, skips around `0:51` → `
 - [Service status](https://yingluom.github.io/en/u/) separates your connection from 48 half-hour checks over the past day. If any checks failed or are missing, expand the history and select **Only failed or missing checks**. [Speedtest][speedtest] contacts the default local mirror only if selected.
   [![Project website](docs/media/website.png)](docs/media/website.png)
 
-> **Development preview** · These changes are not included in [1.0.7.3][stable].
+> **Changes in 1.0.8** · Compared with [1.0.7.3][previous]. Check [Releases][release] for available downloads. Store versions may differ.
 >
 > - Open **Read guide** in the submission menu or select **?** beside a category. All 12 category descriptions work offline. Your draft stays in the player.
 > - When linking a reupload, select **Use description** to fill in the single YouTube source from the description. Filling the field does not publish a link. Verify the source and video part, then select **Submit**. You can refresh linked segments manually.
@@ -90,7 +90,7 @@ Try the [sample marked video][demo] (starts at `0:47`, skips around `0:51` → `
 
 ### Restore just your identity or skip totals
 
-The source branch adds **Settings → Backup → Move to another device**. If your version lacks this panel, use the steps above.
+In 1.0.8 or later, open **Settings → Backup → Move to another device**. For earlier versions, use the steps above.
 
 1. Export your identity on the original device. Save a separate backup of the destination, then choose **Check backup file**. You can also check older `OtherData` or `Config` files locally.
 2. Use the same community server on both devices. Compare the file’s identity code with the original device, then select **Restore identity only**. Both installations can now refresh the same submissions, skips by others and time saved for others. Separate identities cannot be merged.
@@ -100,7 +100,15 @@ A nickname, comparison code or legacy user ID cannot recover a missing identity.
 
 ---
 
-## 5. Build & Credits
+## 5. Contribute
+
+- **Mark a segment.** Found a sponsor read without timestamps? Mark the start and end in the player, choose a category and preview it before submitting. Vote on existing segments to help others.
+- **Report a bug.** Check [open issues][issues] first. In a [new report][report], include your browser and extension versions, steps to reproduce and any relevant BV ID, part number and timestamp. Keep identity details, backups and unredacted screenshots private.
+- **Improve the extension.** Start with a translation, a regression test or a clearer installation step. Open a pull request against `community-maintained` in this repository.
+
+If the extension saves you time, give it a **Star** so you can find it again.
+
+## 6. Build & Credits
 
 Use Node.js 20 or later and Python 3. CI uses Node.js 24. `npm test` builds the Chrome extension and runs the unit tests.
 
@@ -115,14 +123,15 @@ Built upon [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSpons
 [GPL-3.0](LICENSE) · [Worker License](worker/LICENSE) · [Data License](https://bsbc.pages.dev/l) · [Roadmap](ROADMAP.md) · [Compatibility](COMPATIBILITY.md)
 
 [ch]: https://bsbc.pages.dev/ch
+[edge]: https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb
 [fx]: https://bsbc.pages.dev/fx
 [release]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest
-[stable]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3
+[previous]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3
 [chrome]: https://yingluom.github.io/d/
 [demo]: https://bsbc.pages.dev/v
-[demo-mp4]: https://yingluom.github.io/demo.mp4
 [speedtest]: https://yingluom.github.io/en/n/
 [archive]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-12-12
 [mirror]: docs/local-mirror.md
 [privacy]: https://yingluom.github.io/en/privacy/
 [report]: https://bsbc.pages.dev/f
+[issues]: https://github.com/yingluom/BilibiliSponsorBlock/issues

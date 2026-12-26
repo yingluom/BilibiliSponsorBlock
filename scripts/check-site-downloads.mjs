@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+import { stableVersion } from "../site/home.mjs";
+
+// Exercise the generated pages and their actual scripts, without contacting a store or the API.
+const root = mkdtempSync(join(tmpdir(), "bsb-site-"));
+const base = "https://site.test";
+const targets = {
+    ch: "https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe",
+    e: "https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb",
+    fx: "https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/",
+    ez: `https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-${stableVersion}/Edge-BilibiliSponsorBlock-Community-${stableVersion}.zip`,
+};
+let browser;
+try {
+    execFileSync(process.execPath, ["site/build-pages.mjs", root]);
+    const redirects = readFileSync(join(root, "_redirects"), "utf8").split(/\r?\n/);
+    for (const [slug, url] of Object.entries(targets)) {
+        assert.ok(redirects.includes(`/${slug} ${url} 302`), "Pages redirect " + slug);
+        assert.ok(readFileSync(join(root, slug, "index.html"), "utf8").includes("0; url=" + url + '"'), "HTML redirect " + slug);
+    }
+    browser = await chromium.launch({ channel: "chromium" });
+    for (const [agent, target, width] of [
+        ["Chrome/140.0 Edg/140.0", "/e", 1280], ["Chrome/140.0", "/ch", 1024],
+        ["Firefox/140.0", "/fx", 768], ["Android Mobile Firefox/142.0", "/fx", 390],
+        ["Android Mobile Chrome/140.0 EdgA/140.0", "/k", 320],
+    ]) {
+        const page = await browser.newPage({ userAgent: "Mozilla/5.0 " + agent, viewport: { width, height: 800 } });
+        const errors = [];
+        page.on("pageerror", error => errors.push(error.message));
+        await page.route("**/*", route => {
+            const { origin, pathname } = new URL(route.request().url());
+            if (origin !== base) return route.abort();
+            const path = join(root, pathname.endsWith("/") ? pathname + "index.html" : pathname);
+            return route.fulfill({ path, ...(path.endsWith(".mjs") && { contentType: "text/javascript" }) });
+        });
+        for (const locale of ["/", "/zh-CN/", "/zh-TW/", "/en/", "/ja/"]) {
+            await page.goto(base + locale);
+            const label = agent + " " + locale;
+            assert.equal(await page.locator("#browser-download").getAttribute("href"), target, label);
+            assert.equal(await page.locator('.store-strip a[href="/e"], #install a[href="/e"]').count(), 2, label);
+            assert.equal(await page.locator('#install a[href="/ez"]').count(), 1, label);
+            assert.equal(await page.locator('link[rel="alternate"]').count(), 4, label);
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + " overflows");
+            assert.deepEqual(errors, [], label);
+        }
+        await page.close();
+        console.log(agent, target, width, "OK");
+    }
+} finally {
+    await browser?.close();
+    rmSync(root, { recursive: true, force: true });
+}

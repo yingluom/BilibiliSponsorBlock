@@ -58,6 +58,8 @@ jobs:
       - run: npx playwright install --with-deps --no-shell chromium
       - name: Check service logic
         run: node --test worker/*.test.mjs scripts/*.test.mjs
+      - name: Verify localized website downloads
+        run: node scripts/check-site-downloads.mjs
       - name: Check the snapshot importer
         run: python3 -B scripts/test_local_mirror.py
       - name: Run community browser tests
