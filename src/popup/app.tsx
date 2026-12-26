@@ -24,6 +24,9 @@ function app() {
     const [messageApi, messageContextHolder] = message.useMessage();
 
     const isEmbed = window !== window.top;
+    React.useEffect(() => {
+        if (isEmbed) window.parent.postMessage("bsb:popup-rendered", "*");
+    }, [isEmbed]);
 
     const messageHandler = new MessageHandler();
     let port: chrome.runtime.Port = null;
@@ -266,7 +269,10 @@ function app() {
                 <button
                     title={uiMessage("closePopup")}
                     className={"sbCloseButton" + (isEmbed ? "" : " hidden")}
-                    onClick={() => sendTabMessage({ message: "closePopup" })}
+                    onClick={() => {
+                        if (isEmbed) window.parent.postMessage("bsb:popup-close", "*");
+                        else sendTabMessage({ message: "closePopup" });
+                    }}
                 >
                     <img src="icons/close.png" width="15" height="15" alt="Close icon" />
                 </button>

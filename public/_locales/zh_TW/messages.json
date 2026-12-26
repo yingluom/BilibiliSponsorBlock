@@ -91,6 +91,7 @@
     "communityStoreUpdates": { "message": "這個擴充功能由 Chrome 自動更新。" },
     "communityFirefoxStoreLink": { "message": "Firefox 附加元件商店" },
     "communityEdgeStoreLink": { "message": "Microsoft Edge 附加元件" },
+    "popupLoadFailed": { "message": "側欄未能開啟。請重試，或從瀏覽器工具列開啟空降助手。" },
     "communityFirefoxStoreUpdates": { "message": "這個擴充功能由 Firefox 自動更新。" },
     "communityEdgeStoreUpdates": { "message": "這個擴充功能由 Microsoft Edge 自動更新。" },
     "communityUpdateCheck": { "message": "檢查更新" },

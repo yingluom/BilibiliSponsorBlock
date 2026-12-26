@@ -10,7 +10,8 @@ let allowPopup = window === window.top;
 window.addEventListener("message", async (e): Promise<void> => {
     if (e.source !== window.parent) return;
     if (e.origin.endsWith(".bilibili.com")) {
-        allowPopup = true;
+        // An already-open video may still send the pre-1.0.8 empty initialization message.
+        if (e.data === "bsb:popup-init" || e.data === "") allowPopup = true;
 
         if (e.data && e.data?.type === "style") {
             const style = document.createElement("style");
@@ -20,6 +21,8 @@ window.addEventListener("message", async (e): Promise<void> => {
     }
 });
 
+if (!allowPopup) window.parent.postMessage("bsb:popup-ready", "*");
+
 waitFor(() => Config.config !== null && allowPopup, 5000, 5).then(async () => {
     await initUiLocale();
     document.title = uiMessage("openPopup");
@@ -28,4 +31,7 @@ waitFor(() => Config.config !== null && allowPopup, 5000, 5).then(async () => {
     setTimeout(() => {
         document.getElementById("sponsorblockPopup")?.classList.remove("sb-preload");
     }, 10);
+}).catch((error) => {
+    // The parent offers retry and close if this embedded view cannot mount.
+    console.warn("Popup initialization failed", error);
 });

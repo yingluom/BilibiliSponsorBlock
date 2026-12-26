@@ -19,6 +19,39 @@
 	width: 100%;
 }
 
+#sponsorBlockPopupContainer .sb-popup-recovery {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 16px;
+	overflow: auto;
+	border-radius: 10px;
+	background: #edf6fb;
+	color: #20394d;
+	font: 14px/1.6 system-ui, sans-serif;
+	text-align: center;
+}
+
+#sponsorBlockPopupContainer .sb-popup-recovery p { width: 100%; margin: 0; }
+#sponsorBlockPopupContainer .sb-popup-recovery button {
+	cursor: pointer;
+	color: inherit;
+	font: inherit;
+	background: transparent;
+	border: 1px solid currentColor;
+	border-radius: 18px;
+	padding: 5px 16px;
+}
+#sponsorBlockPopupContainer .sb-popup-recovery button:first-of-type { background: #006785; color: white; }
+@media (prefers-color-scheme: dark) {
+	#sponsorBlockPopupContainer .sb-popup-recovery { background: #1c2e39; color: #daedf6; }
+}
+
 #sponsorBlockPopupContainer.sb-popup-wide {
 	position: absolute;
 	top: 12px;

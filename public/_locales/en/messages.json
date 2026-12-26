@@ -91,6 +91,7 @@
     "communityStoreUpdates": { "message": "Chrome updates this extension automatically." },
     "communityFirefoxStoreLink": { "message": "Firefox Add-ons" },
     "communityEdgeStoreLink": { "message": "Microsoft Edge Add-ons" },
+    "popupLoadFailed": { "message": "The sidebar didn’t open. Try again or open BilibiliSponsorBlock from your browser toolbar." },
     "communityFirefoxStoreUpdates": { "message": "Firefox updates this extension automatically." },
     "communityEdgeStoreUpdates": { "message": "Microsoft Edge updates this extension automatically." },
     "communityUpdateCheck": { "message": "Check for updates" },

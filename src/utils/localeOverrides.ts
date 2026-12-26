@@ -162,6 +162,7 @@ export const uiOverrides: Record<string, Record<string, string>> = {
         communityStoreUpdates: "この拡張機能は Chrome が自動更新します。",
         communityFirefoxStoreLink: "Firefox Add-ons",
         communityEdgeStoreLink: "Microsoft Edge アドオン",
+        popupLoadFailed: "サイドバーを開けませんでした。再試行するか、ブラウザーのツールバーから空降助手を開いてください。",
         communityFirefoxStoreUpdates: "この拡張機能は Firefox が自動更新します。",
         communityEdgeStoreUpdates: "この拡張機能は Microsoft Edge が自動更新します。",
         communityUpdateCheck: "更新を確認",

@@ -7,6 +7,7 @@ import {
 } from "./support/bilibiliPage";
 import { readSyncStorage, writeSyncStorage } from "./support/extensionStorage";
 import { openEmbeddedPopup } from "./support/popup";
+import { version } from "../manifest/manifest.json";
 import { closeSubmissionNotice, waitForBilibiliContentScript } from "./support/submissionNotice";
 
 test.beforeEach(async ({ extensionPage, extensionServiceWorker, sendContentMessage }) => {
@@ -18,6 +19,7 @@ test.beforeEach(async ({ extensionPage, extensionServiceWorker, sendContentMessa
 
 test("opens and closes the embedded popup from the player info button", async ({ extensionPage }) => {
     const popup = await openEmbeddedPopup(extensionPage);
+    await expect(extensionPage.locator("#sponsorBlockPopupContainer iframe")).toHaveAttribute("title", new RegExp("v" + version.replaceAll(".", "\\.") + "$"));
 
     await expect(popup.locator("#sponsorBlockPopupLogo")).toBeVisible();
     await expect(popup.locator("#mainControls")).toBeVisible();
@@ -26,6 +28,58 @@ test("opens and closes the embedded popup from the player info button", async ({
     await popup.locator(".sbCloseButton").click();
     await expect(extensionPage.locator("#sponsorBlockPopupContainer")).toHaveCount(0);
     await expect(extensionPage.locator("#infoButton")).toBeVisible();
+});
+
+test("a stalled sidebar offers a retry and close without changing the video", async ({ extensionPage }) => {
+    // Simulate a browser that failed to load the embedded document on its first attempt.
+    await extensionPage.evaluate(() => {
+        const observer = new MutationObserver(() => {
+            const frame = document.querySelector<HTMLIFrameElement>("#sponsorBlockPopupContainer iframe");
+            if (!frame) return;
+            observer.disconnect();
+            frame.src = "about:blank";
+            window.postMessage("bsb:popup-rendered", "*");
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
+    const url = extensionPage.url();
+    await extensionPage.locator("#infoButton").click();
+    const container = extensionPage.locator("#sponsorBlockPopupContainer");
+    const panel = container.locator(".sb-popup-recovery");
+    await expect(panel.getByRole("status")).toBeVisible({ timeout: 10_000 });
+    await expect(panel.getByRole("button")).toHaveCount(2);
+    await panel.getByRole("button").first().click();
+    await expect(container.frameLocator("iframe").locator("#mainControls")).toBeVisible();
+    await expect(panel).toHaveCount(0);
+    await expect(extensionPage).toHaveURL(url);
+    await container.frameLocator("iframe").locator(".sbCloseButton").click();
+    await expect(container).toHaveCount(0);
+});
+
+test("keeps the popup usable when an international layout hides the danmaku box", async ({ extensionPage }) => {
+    const box = extensionPage.locator("#danmukuBox");
+    await extensionPage.addStyleTag({ content: ".overseas-hidden { display: none; }" });
+    await box.evaluate(element => {
+        const column = document.createElement("div");
+        column.className = "right-container-inner";
+        element.before(column);
+        column.append(element);
+        element.classList.add("overseas-hidden");
+    });
+    const popup = await openEmbeddedPopup(extensionPage);
+    const fallback = extensionPage.locator(".right-container-inner > #sponsorBlockPopupContainer");
+    await expect(fallback).toBeVisible();
+    await expect(box).toBeHidden();
+    await expect(popup.locator("#mainControls")).toBeVisible();
+    await box.evaluate(element => element.classList.remove("overseas-hidden"));
+    await expect(box.locator("#sponsorBlockPopupContainer")).toBeVisible();
+    await expect(popup.locator("#mainControls")).toBeVisible();
+    await box.evaluate(element => element.setAttribute("hidden", ""));
+    await expect(fallback).toBeVisible();
+    await expect(extensionPage.locator("#sponsorBlockPopupContainer")).toHaveCount(1);
+    await expect(popup.locator("#mainControls")).toBeVisible();
+    await popup.locator(".sbCloseButton").click();
+    await expect(fallback).toHaveCount(0);
 });
 
 test("fits the embedded popup within a narrow sidebar", async ({ extensionPage }) => {
