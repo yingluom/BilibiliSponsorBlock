@@ -74,16 +74,20 @@ After installation, open the [sample video][demo] at `0:47`. With default settin
 - **Settings** lets you choose how to handle each segment category, change timeline colors, manage creator rules and allowlists, and link reuploads.
   [![Extension settings](docs/media/settings.png)](docs/media/settings.png)
 - [Community data](https://yingluom.github.io/en/c/) shows today’s activity and all-time totals. Choose a metric and a 7- or 14-day period, then copy the address to share that view. Submissions, skips and time saved are summed over the period. Submitters are averaged across recorded days. Missing days stay blank in the daily CSV.
-- [Service status](https://yingluom.github.io/en/u/) separates your connection from 48 half-hour checks over the past day. If any checks failed or are missing, expand the history and select **Only failed or missing checks**. [Speedtest][speedtest] contacts the default local mirror only if selected.
+- [Service status](https://yingluom.github.io/en/u/) separates your connection from 48 half-hour checks over the past day. If any checks failed or are missing, expand the history and select **Only failed or missing checks**.
   [![Project website](docs/media/website.png)](docs/media/website.png)
 
 ---
 
-## 3. Node Speedtest & Local Mirror
+## 3. Offline segments and node speed tests
 
-- Import the [anonymous snapshot][archive] (389,978 skip segments as of 2026-12-12) under **Settings → Experiments → Manage cache**. It is used during outages and rate limits. An empty response from the live service takes precedence.
-- Compare connections on the [speed test page][speedtest]. Under **Settings → Advanced**, import server addresses one per line or as a JSON list.
-- To run a read-only server on your computer or NAS, see the [local mirror guide][mirror]. Firefox requires HTTPS for custom servers. You can also import the ZIP directly.
+[Download the offline ZIP](https://yingluom.github.io/en/data/) · [Backup site](https://bsbc.pages.dev/data/) · [Source and checksums][archive]
+
+The 2026-12-12 snapshot contains 389,978 anonymous segments. It covers service outages and rate limits. Video playback still requires a connection. A valid empty response from the live service takes precedence.
+
+- **1.0.8 release** · Download the ZIP, then choose **Settings → Experiments → Manage cache → Import ZIP / CSV**. Export any custom data first.
+- **Development branch** · Select **Download & verify** to fetch the ZIP and verify its SHA-256. The extension tries the backup site if needed. Manual import is still available. In the popup, expand grouped segments to inspect near-duplicates in the same category.
+- **Nodes** · The [speed test][speedtest] checks only the primary server on load. Test local or custom nodes on request and choose whether to save their URLs. Import one URL per line or a JSON list in **Settings → Advanced**. See the [local mirror guide][mirror] for self-hosting. Firefox requires HTTPS for custom servers.
 
 ---
 
