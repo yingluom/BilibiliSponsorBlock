@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { dashboard, labels } from "../site/dashboard.mjs";
 import { apiBase } from "../site/health-check.mjs";
+import home from "../site/home.mjs";
+import { enhanceHome } from "../site/enhance-home.mjs";
 
 test("community trends and CSV agree for every locale, including gaps and zeroes", async t => {
     const browser = await chromium.launch({channel: "chromium"});
@@ -111,6 +113,79 @@ test("community trends and CSV agree for every locale, including gaps and zeroes
         await page.waitForSelector("#categories progress");
         assert.deepEqual(await page.locator("#categories progress").evaluateAll(bars =>
             bars.map(bar => bar.getAttribute("aria-valuetext"))), expectation);
+    }
+    assert.deepEqual(errors, []);
+});
+
+test("homepage retries failures and daily figures roll over at Beijing midnight without polling", async t => {
+    const browser = await chromium.launch({channel: "chromium"});
+    t.after(() => browser.close());
+    const page = await browser.newPage({viewport: {width: 320, height: 700}, timezoneId: "America/Chicago"});
+    page.setDefaultTimeout(5000);
+    const base = "https://site.example/";
+    const midnight = Date.UTC(2026, 11, 14, 16);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    let locale, requests = 0, unavailable, day;
+    await page.route("**/*", async route => {
+        const url = route.request().url();
+        if (url === base) {
+            const source = await home.fetch(new Request(base + locale)).text();
+            return route.fulfill({contentType: "text/html", body: enhanceHome(source,locale,"c",labels[locale][0])});
+        }
+        if (url.startsWith(base + "c/")) return route.fulfill({contentType: "text/html", body: dashboard(locale)});
+        if (url === apiBase + "overview") {
+            requests++;
+            const trend = Array.from({length: 14}, (_, i) => ({
+                day: new Date(Date.UTC(2026, 11, day - 13 + i)).toISOString().slice(0, 10),
+                available: true, submissions: 1, skips: i, savedMs: 1000, contributors: 1
+            }));
+            return route.fulfill({status: unavailable ? 503 : 200, headers: {"Access-Control-Allow-Origin": "*"},
+                json: {today: trend.at(-1).day, trend, categories: {sponsor: 20},
+                    totals: {segments: 20, contributors: 1, skips: 91, savedMs: 14000}}});
+        }
+        const asset = url.slice(base.length);
+        if (url.startsWith(base) && ["theme.js", "community-stats.js", "health-check.mjs", "home-controls.js"].includes(asset)) {
+            return route.fulfill({contentType: "text/javascript", path: fileURLToPath(new URL("../site/" + asset, import.meta.url))});
+        }
+        return route.abort();
+    });
+    await page.clock.install({time: midnight - 60000});
+    for (locale of Object.keys(labels)) {
+        await page.clock.setSystemTime(midnight - 60000);
+        day = 14;
+        unavailable = true;
+        await page.goto(base);
+        await page.waitForSelector("#retry-totals");
+        assert.equal(await page.locator("#overview").getAttribute("aria-label"), labels[locale][0]);
+        unavailable = false;
+        await page.click("#retry-totals");
+        await page.waitForSelector("#retry-totals", {state: "hidden"});
+        assert.equal(await page.locator("#overview dd").first().textContent(), "20");
+        await page.goto(base + "c/?days=14&metric=skips");
+        await page.waitForSelector("#chart progress");
+        const daily = await page.locator("#daily dt").allTextContents();
+        assert.equal(await page.locator("#data-day").isVisible(), false);
+        const before = requests;
+        await page.clock.fastForward(61000);
+        assert.equal(await page.locator("#data-day").textContent(), "2026-12-14");
+        assert.ok(await page.locator("#data-day").isVisible());
+        assert.notDeepEqual(await page.locator("#daily dt").allTextContents(), daily);
+        assert.equal(requests, before);
+        unavailable = true;
+        await page.click("#refresh");
+        await page.waitForSelector("#refresh:enabled");
+        assert.match(await page.locator(".stats-head [role=status]").textContent(), /2026-12-14 23:59/);
+        assert.ok(await page.locator("#export-trend").isEnabled());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
+        unavailable = false;
+        day = 15;
+        await page.click("#refresh");
+        await page.waitForSelector("#refresh:enabled");
+        assert.equal(await page.locator("#data-day").isVisible(), false);
+        assert.deepEqual(await page.locator("#daily dt").allTextContents(), daily);
+        assert.equal(await page.locator("#chart li").count(), 14);
+        assert.equal(await page.locator("#metric").inputValue(), "skips");
     }
     assert.deepEqual(errors, []);
 });

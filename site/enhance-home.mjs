@@ -118,7 +118,7 @@ const chromeStorePath="/ch";
 const edgeStorePath="/e";
 const firefoxStorePath="/fx";
 
-export function enhanceHome(html,locale,statsPath,title){
+export function enhanceHome(html,locale,statsPath,title,offlineTitle){
     const [skip,segments,authors,hits,minutes,error,install,firefoxTitle,firefoxBody,firefoxCta,edgeTitle,edgeBody,edgeCta,edgeZip,platforms]=copy[locale];
     const hc=heroCopy[locale];
     const repoLabel={"zh-CN":"在 GitHub 上查看源码与贡献","zh-TW":"在 GitHub 檢視原始碼與參與貢獻",en:"Explore the project on GitHub",ja:"GitHub でソースと参加方法を見る"}[locale];
@@ -183,10 +183,13 @@ export function enhanceHome(html,locale,statsPath,title){
       `${cueDeck}`+
     `</section>`;
 
-    const metricBand=`<section class="metric-band" id="overview" aria-label="Community statistics"><dl>${[segments,authors,hits,minutes].map(k=>'<div><dt>'+k+'</dt><dd>—</dd></div>').join("")}</dl><p role="status" hidden>${error}</p></section>`;
+    const retry={"zh-CN":"重试","zh-TW":"重試",en:"Retry",ja:"再試行"}[locale];
+    const metricBand=`<section class="metric-band" id="overview" aria-label="${title}"><dl>${[segments,authors,hits,minutes].map(k=>'<div><dt>'+k+'</dt><dd>—</dd></div>').join("")}</dl>`+
+        `<p role="status" hidden>${error} <button type="button" id="retry-totals">${retry}</button></p></section>`;
 
     const installSection=`<section id="install" class="dir-section" tabindex="-1" aria-labelledby="install-title">`+
-      `<div class="dir-aside"><h2 id="install-title">${install}</h2><p>${hc.installLead}</p><a href="/k">${platforms} →</a></div>`+
+      `<div class="dir-aside"><h2 id="install-title">${install}</h2><p>${hc.installLead}</p><a href="/k">${platforms} →</a>`+
+      (offlineTitle ? `<br><a href="${locale==="zh-CN"?"/":"/"+locale+"/"}data/">${offlineTitle} →</a>` : "") + "</div>"+
       `<ul class="dir-list">`+
         `<li><div class="dir-info"><h3>Chrome</h3><p>${hc.chromeDesc}</p></div><div class="dir-actions"><a class="primary" href="${chromeStorePath}">${choices[0]}</a></div></li>`+
         `<li><div class="dir-info"><h3>${firefoxTitle}</h3><p>${firefoxBody}</p></div><div class="dir-actions"><a href="${firefoxStorePath}">${firefoxCta}</a></div></li>`+

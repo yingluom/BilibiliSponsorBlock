@@ -43,7 +43,7 @@ const copy = {
     ]
 };
 
-export function speedtestPage(locale) {
+export function speedtestPage(locale, offlineTitle) {
     const [
         title, home, stats, status, rank,
         description,
@@ -60,6 +60,12 @@ export function speedtestPage(locale) {
         en:["Include local mirror (127.0.0.1)","Use HTTPS, or HTTP on localhost or your LAN. Omit credentials, query parameters and fragments."],
         ja:["ローカルミラー（127.0.0.1）も測定","HTTPS、または端末内・LAN の HTTP アドレスを使用し、認証情報、クエリ、フラグメントは除いてください。"],
     }[locale];
+    const lifetime = {
+        "zh-CN": "测速结果保留 5 分钟。",
+        "zh-TW": "測速結果保留 5 分鐘。",
+        en: "Results expire after 5 minutes.",
+        ja: "測定結果は5分間有効です。",
+    }[locale];
     const manualCopy = {
         "zh-CN": "自动复制失败，请复制下方内容。",
         "zh-TW": "自動複製失敗，請複製下方內容。",
@@ -67,6 +73,12 @@ export function speedtestPage(locale) {
         ja: "下の選択済みテキストをコピーしてください。",
     }[locale];
     const root = locale === "zh-CN" ? "/" : "/" + locale + "/";
+    const [remember, privacy, stored, notTested, retry, storageError, all] = {
+        "zh-CN": ["在此浏览器记住新地址", "打开页面只测主站。添加地址或勾选本机镜像时只测该节点。已保存的地址须手动测速。", "已保存", "未测速", "单独测速", "浏览器无法更新已保存的地址，本次更改仅在当前页面有效。", "测试全部节点"],
+        "zh-TW": ["在此瀏覽器記住新網址", "開啟網頁只測主站。新增網址或勾選本機鏡像時只測該節點。已儲存的網址須手動測速。", "已儲存", "未測速", "單獨測速", "瀏覽器無法更新已儲存的網址，本次變更僅適用於目前頁面。", "測試所有節點"],
+        en: ["Remember new URL in this browser", "Only the primary server is tested on load. Adding a URL or selecting the local mirror tests that node alone. Saved URLs are tested on request.", "Saved", "Not tested", "Test node", "The browser could not update saved URLs. Changes apply to this page only.", "Test all nodes"],
+        ja: ["新しい URL をこのブラウザーに保存", "最初はメインサーバーのみ測定します。URL の追加やローカルミラーの選択時はそのノードのみ測定します。保存済みの URL は手動で測定してください。", "保存済み", "未測定", "個別に測定", "ブラウザーに保存した URL を更新できません。変更はこのページでのみ有効です。", "すべてのノードを測定"],
+    }[locale];
     return `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.png"><style>${style}
 .speedtest-main{max-width:60rem}
 .speedtest-controls,.speedtest-add{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;align-items:center}
@@ -74,7 +86,12 @@ export function speedtestPage(locale) {
 #runSpeedtest,#addNodeForm button{background:var(--brand);color:var(--brand-ink);border-color:transparent;font-weight:650}
 #runSpeedtest:hover:not(:disabled),#addNodeForm button:hover:not(:disabled){opacity:.9}
 button:disabled{opacity:.5;cursor:not-allowed}
-.speedtest-add input{flex:1 1 18rem;min-width:0;padding:.48rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink);font:inherit}
+.speedtest-add input[type=url]{flex:1 1 18rem;min-width:0;padding:.48rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink);font:inherit}
+.speedtest-add label{flex-basis:100%}
+.speedtest-main label{cursor:pointer}
+.speedtest-main input[type=checkbox]{accent-color:var(--brand)}
+.speedtest-note,.saved-node{display:block;color:var(--muted);font-size:.86rem}
+#storage-warning{color:var(--signal)}
 #speedtestStatus textarea{display:block;max-width:100%;width:100%;min-height:6rem}
 #speedtestStatus{overflow-wrap:anywhere;min-height:1.5em;font-size:.92rem;color:var(--muted)}
 .speedtest-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow-x:auto;box-shadow:var(--shadow)}
@@ -83,6 +100,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .speedtest-table th{font-size:.86rem;font-weight:650;color:var(--muted);background:color-mix(in srgb,var(--soft) 55%,var(--surface));white-space:nowrap}
 .speedtest-table td:nth-child(2),.speedtest-table td:nth-child(3),.speedtest-table td:nth-child(4),.speedtest-table td:nth-child(5),.speedtest-table td:nth-child(6){white-space:nowrap}
 .speedtest-table td:first-child code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;word-break:break-all}
+.speedtest-table summary{cursor:pointer}
+.speedtest-table details[open] summary{margin-bottom:.4rem}
 .speedtest-table tr:last-child td{border-bottom:none}
 .speedtest-table tr[data-fastest="true"]{background:color-mix(in srgb,var(--hero) 48%,var(--surface))}
 .latency-cell{display:inline-flex;align-items:center;gap:.5rem}
@@ -94,7 +113,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .speedtest-badge[data-state="fastest"]{background:var(--brand);color:var(--brand-ink);border-color:transparent}
 .speedtest-badge[data-state="ok"]{color:var(--brand);border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface))}
 .speedtest-badge[data-state="offline"]{color:var(--muted);background:var(--soft)}
-.speedtest-actions{display:flex;flex-wrap:nowrap;gap:.45rem}
+.speedtest-actions{display:flex;flex-wrap:wrap;gap:.45rem}
 .speedtest-actions button{padding:.32rem .7rem;font-size:.85rem;white-space:nowrap}
 @media(max-width:680px){.speedtest-table thead{display:none}.speedtest-table tr{display:grid;gap:.25rem;padding:.75rem .25rem;border-bottom:1px solid var(--line)}.speedtest-table tr:last-child{border-bottom:none}.speedtest-table td{border-bottom:none;padding:.18rem .8rem;white-space:normal}}
 @media(max-width:680px){
@@ -109,17 +128,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <nav><a class="brand" href="${root}"><img src="/icon.png" alt="" width="30" height="30">${home}</a><a href="${root}c/">${stats}</a><a href="${root}u/">${status}</a><a href="/s">${rank}</a><select id="theme"></select></nav>
 <main class="service speedtest-main"><h1>${title}</h1><p>${description}</p>
 <div class="speedtest-controls">
-<button type="button" id="runSpeedtest">${runBtn}</button>
+<button type="button" id="runSpeedtest" data-single="${runBtn}" data-all="${all}">${runBtn}</button>
 <button type="button" id="copyFastest" disabled>${copyFastestBtn}</button>
 <button type="button" id="copyJson" disabled>${copyJsonBtn}</button>
 <button type="button" id="resetNodes">${resetBtn}</button>
 </div>
 <label><input id="includeLocal" autocomplete="off" type="checkbox"> ${includeLocal}</label>
-<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" data-invalid="${invalid}" type="url" placeholder="${placeholder}" aria-label="${placeholder}" required><button type="submit">${addBtn}</button></form>
+<p id="node-privacy" class="speedtest-note">${privacy} ${lifetime}</p>
+<form class="speedtest-add" id="addNodeForm" autocomplete="off">
+<input id="customNodeUrl" data-invalid="${invalid}" type="url" placeholder="${placeholder}" aria-label="${placeholder}" aria-describedby="node-privacy" required><button type="submit">${addBtn}</button>
+<label><input type="checkbox" id="rememberNode" autocomplete="off"> ${remember}</label>
+</form>
+<p id="storage-warning" role="status" hidden>${storageError}</p>
 <p role="status" id="speedtestStatus" data-manual-copy="${manualCopy}" data-testing="${testing}" data-copied="${copied}" data-json-hint="${jsonHint}"></p>
-<div class="speedtest-card"><table class="speedtest-table" data-role-primary="${rolePrimary}" data-role-mirror="${roleMirror}" data-role-custom="${roleCustom}" data-fastest="${fastest}" data-ok="${ok}" data-offline="${offline}" data-copy="${copyUrl}" data-copied="${copied}" data-remove="${removeLabel}">
+<div class="speedtest-card"><table class="speedtest-table" data-role-primary="${rolePrimary}" data-role-mirror="${roleMirror}" data-role-custom="${roleCustom}" data-fastest="${fastest}" data-ok="${ok}" data-offline="${offline}" data-copy="${copyUrl}" data-copied="${copied}" data-remove="${removeLabel}" data-retry="${retry}" data-stored="${stored}" data-waiting="${notTested}">
 <thead><tr><th>${colNode}</th><th>${colRole}</th><th>${colReady}</th><th>${colLookup}</th><th>${colStatus}</th><th>${colAction}</th></tr></thead>
 <tbody id="speedtestBody"></tbody>
 </table></div>
+${offlineTitle ? `<p><a href="${root}data/">${offlineTitle} →</a></p>` : ""}
 </main><script type="module" src="/speedtest.js"></script></html>`;
 }

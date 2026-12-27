@@ -32,7 +32,7 @@ test("status shows failed and missing slots separately, retains a valid history 
         const url = route.request().url();
         const reply = (json, status = 200) => route.fulfill({headers: {"Access-Control-Allow-Origin": "*"}, json, status});
         if (url === base) return route.fulfill({contentType: "text/html", body: statusPage(locale)});
-        if (url === apiBase + "ready") return reply({ready: true, readOnly: false});
+        if (url === apiBase + "ready") return reply({ready: true, readOnly: !current});
         if (url.startsWith(apiBase + "segments?")) return reply([{videoID: "BV111421b7mp", startTime: 1, endTime: 5}]);
         if (url === apiBase + "overview") return reply(current ? overview : {});
         if (url === apiBase + "healthHistory") return reply({checks: current}, current ? 200 : 503);
@@ -69,7 +69,12 @@ test("status shows failed and missing slots separately, retains a valid history 
             const box = page.locator("#scheduled");
             assert.ok((await box.textContent()).includes(await box.getAttribute("data-previous")));
             assert.equal(await rows.count(), 2);
-            if (!current) assert.equal(await page.locator("#overview").getAttribute("data-ok"), "false");
+            if (!current) {
+                assert.equal(await page.locator("#overview").getAttribute("data-ok"), "false");
+                assert.equal(await page.locator("#ready").getAttribute("data-ok"), "false");
+                assert.equal(await page.locator("#ready").getAttribute("data-reason"), "readOnly");
+                assert.match(await page.locator("#ready").textContent(), /^(只读|唯讀|Read-only|読み取り専用) · /);
+            }
         }
         current = checks;
         await page.click("#refresh");

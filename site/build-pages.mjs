@@ -1,4 +1,5 @@
 import {statusPage} from "./status.mjs";
+import {offlinePage, offlineTitle, stageArchive} from "./offline.mjs";
 import {speedtestPage} from "./speedtest.mjs";
 import {enhanceHome} from "./enhance-home.mjs";
 import fs from "node:fs";
@@ -6,7 +7,11 @@ import path from "node:path";
 import { dashboard, labels as dashboardLabels } from "./dashboard.mjs";
 import site, { pages } from "./home.mjs";
 const output = process.argv[2];
-if (!output) throw Error('Usage: node site/build-pages.mjs <output-folder>');
+const archive = process.argv[4];
+if (!output || (process.argv.length > 3 && (process.argv[3] !== "--snapshot" || !archive))) {
+    throw Error("Usage: node site/build-pages.mjs <output-folder> [--snapshot <anonymous-release.zip>]");
+}
+if (archive) stageArchive(output, archive);
 const call = slug => site.fetch(new Request("https://bsbc.pages.dev/" + slug));
 const write = (slug, html) => {
     const dir = path.join(output, slug);
@@ -20,11 +25,12 @@ for (const slug of ["","p",...Object.keys(pages)]) {
     const locale = slug || "zh-CN";
     const entry = dashboardLabels[locale];
     const statsPath = locale === "zh-CN" ? "c" : locale + "/c";
-    write(slug, entry ? enhanceHome(html,locale,statsPath,entry[0]) : html);
+    write(slug, entry ? enhanceHome(html,locale,statsPath,entry[0],offlineTitle(locale)) : html);
     if (entry) {
+        write(locale === "zh-CN" ? "data" : locale + "/data", offlinePage(locale, Boolean(archive)));
         write(statsPath, dashboard(locale));
         write(locale === "zh-CN" ? "u" : locale + "/u", statusPage(locale));
-        write(locale === "zh-CN" ? "n" : locale + "/n", speedtestPage(locale));
+        write(locale === "zh-CN" ? "n" : locale + "/n", speedtestPage(locale, offlineTitle(locale)));
     }
 }
 fs.copyFileSync(new URL("./home-controls.js", import.meta.url), path.join(output,"home-controls.js"));

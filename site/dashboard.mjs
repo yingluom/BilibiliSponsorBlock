@@ -23,6 +23,12 @@ export function dashboard(locale) {
         ja:["今日の投稿区間","日別 CSV を保存"],
     }[locale];
     const tableLabel={"zh-CN":"查看每日明细","zh-TW":"查看每日明細",en:"View daily figures",ja:"日別の数値を表示"}[locale];
+    const [fetched, stale] = {
+        "zh-CN":["读取时间","统计日期已过，请刷新。"],
+        "zh-TW":["讀取時間","統計日期已過，請重新整理。"],
+        en:["Loaded","Previous day’s figures. Refresh for today."],
+        ja:["取得時刻","過去の日付のデータです。更新してください。"],
+    }[locale];
     const [totalLabel, averageLabel, availableLabel, loading, previous] = {
         "zh-CN":["合计","日均","有记录","正在读取…","保留上次数据。"],
         "zh-TW":["合計","日均","有紀錄","讀取中…","保留上次資料。"],
@@ -70,8 +76,9 @@ dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);
 }
 </style>
     <nav><a class="brand" href="${root}"><img src="/icon.png" alt="" width="30" height="30">${home}</a><a href="/s">${rank}</a><a href="/a">${archive}</a><a href="${root}n/">${speedtestLabel}</a><a href="${root}u/">${statusLabel}</a><select id="theme"></select></nav><main>
-    <div class="stats-head"><h1>${title}</h1><p role="status" data-error="${error}" data-zone="${zone}" data-loading="${loading}" data-previous="${previous}">${loading}</p><button id="refresh" type="button">${refresh}</button></div>
-    <dl id="daily"><div><dt>${submittedToday}</dt><dd>—</dd></div><div><dt>${skips}</dt><dd>—</dd></div><div><dt>${minutes}</dt><dd>—</dd></div><div><dt>${people}</dt><dd>—</dd></div></dl><h2>${all}</h2><dl id="totals">${[segments,authors,hits,saved].map(label=>'<div><dt>'+label+'</dt><dd>—</dd></div>').join('')}</dl>
+    <div class="stats-head"><h1>${title}</h1><p role="status" data-error="${error}" data-zone="${zone}" data-loading="${loading}" data-previous="${previous}" data-fetched="${fetched}" data-stale="${stale}">${loading}</p><button id="refresh" type="button">${refresh}</button></div>
+    <h2 id="data-day" hidden></h2>
+    <dl id="daily"><div><dt data-past="${submissions}">${submittedToday}</dt><dd>—</dd></div><div><dt data-past="${hits}">${skips}</dt><dd>—</dd></div><div><dt>${minutes}</dt><dd>—</dd></div><div><dt data-past="${authors}">${people}</dt><dd>—</dd></div></dl><h2>${all}</h2><dl id="totals">${[segments,authors,hits,saved].map(label=>'<div><dt>'+label+'</dt><dd>—</dd></div>').join('')}</dl>
     <h2>${trend}</h2><div class="trend-controls"><label><select id="range" aria-label="${trend}"><option value="7">7 ${days}</option><option value="14">14 ${days}</option></select></label>
     <select id="metric" aria-label="${trend} · ${title}"><option value="submissions">${submissions}</option><option value="skips">${hits}</option><option value="savedMs">${saved}</option><option value="contributors">${authors}</option></select>
     <button type="button" id="export-trend" disabled>${exportLabel}</button></div>

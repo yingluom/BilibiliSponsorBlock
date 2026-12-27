@@ -12,6 +12,13 @@ export const pages={
   "ja/privacy": "<!doctype html><html lang=\"ja\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>空降助手 コミュニティ版</title><nav aria-label=\"言語\"><a href=\"/zh-CN\" hreflang=\"zh-CN\">简体中文</a><a href=\"/zh-TW\" hreflang=\"zh-TW\">繁體中文</a><a href=\"/en\" hreflang=\"en\">English</a><a href=\"/ja\" hreflang=\"ja\" aria-current=\"page\">日本語</a></nav><main><h1>プライバシー</h1><p>区間の照会では BV 番号とパートを送信します。転載動画では公開されている原典の動画 ID と再生時間を付ける場合があります。投稿・ひも付け・投票・個人統計には端末で生成したランダムな識別子を使い、サービスは帰属・重複防止・頻度制限のためにそのハッシュを保存します。公開ランキングにはコミュニティ名と集計を表示します。スキップ統計が有効な場合は区間 ID のみを報告します。ホスティング事業者は IP アドレスなど接続に必要な情報を処理します。転載の投稿時には公開 YouTube ID を使用して SponsorBlock を照会します。スキップ統計は設定から無効にできます。連絡には Issues を利用し、個人情報は投稿しないでください。</p><p><a href=\"/ja\">空降助手</a> · <a href=\"https://github.com/yingluom/BilibiliSponsorBlock/issues\">不具合を報告する</a></p></main></html>"
 };
 
+const connectionPrivacy = {
+    "zh-CN": "打开测速页会连接主站。只有你主动选择时才测试本机或自定义节点，测速使用固定的公开样本。节点可看到连接 IP，测速结果只在本机显示。自定义地址仅在你选择记住时保存在此浏览器。下载离线包时，托管站会收到文件请求。支持自动校验的扩展会在下载或校验失败时尝试备用站，下载请求不包含当前视频或社区身份。文件校验在本机完成。",
+    "zh-TW": "開啟測速頁會連線至主站。本機或自訂節點僅在你主動選擇時測試，使用固定的公開樣本。節點可看到連線 IP，測速結果僅在本機顯示。自訂網址只有在你選擇記住時才會存於此瀏覽器。下載離線包時，託管站會收到檔案請求。支援自動驗證的擴充功能若下載或驗證失敗，會嘗試備用站。下載請求不含目前影片或社群身分。檔案驗證在本機完成。",
+    en: "The speed test contacts the primary service on opening. Local and custom nodes are tested only on request, using a fixed public sample. Nodes see your IP address. Results stay on your device and the browser remembers custom addresses only if you opt in. Downloading an offline pack sends a file request to the host. Extension versions with automatic verification try the backup host if download or verification fails. The request omits your current video and community identity. Files are verified locally.",
+    ja: "速度測定ページを開くとメインサーバーに接続します。ローカルおよびカスタムノードは操作したときだけ、固定の公開サンプルで測定します。接続先には IP アドレスが伝わります。結果は端末内でのみ表示し、追加したアドレスは保存を選んだ場合だけブラウザーに記録します。オフラインパックの取得時には配信元にファイルを要求します。自動検証に対応する拡張機能では、取得や検証に失敗すると予備サイトを試します。視聴中の動画やコミュニティ ID は送信しません。ファイルは端末内で検証します。"
+};
+
 // Update after the extension assets are published. Data snapshots have their own release tags.
 export const stableVersion = "1.0.8";
 const extensionTag = "community-" + stableVersion;
@@ -68,7 +75,11 @@ export default {
         }
         const key = path === "p" ? "zh-CN/privacy" : path || "zh-CN";
         if (!Object.hasOwn(pages,key)) return new Response("Not found",{status:404});
-        return new Response(render(pages[key], key.split("/")[0]), {
+        const locale = key.split("/")[0];
+        const content = key.endsWith("/privacy")
+            ? pages[key].replace("</p>", `</p><p>${connectionPrivacy[locale]}</p>`)
+            : pages[key];
+        return new Response(render(content, locale), {
             headers:{
                 "content-type":"text/html; charset=utf-8",
                 "content-security-policy":"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
