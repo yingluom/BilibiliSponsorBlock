@@ -15,6 +15,39 @@ const targets = {
     fx: "https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/",
     ez: `https://github.com/yingluom/BilibiliSponsorBlock/releases/download/community-${stableVersion}/Edge-BilibiliSponsorBlock-Community-${stableVersion}.zip`,
 };
+
+async function checkReadmeIcons(browser) {
+    const page = await browser.newPage();
+    const logo = "public/icons/IconSponsorBlocker256px.png";
+    const stores = {
+        "docs/media/chrome.png": targets.ch,
+        "docs/media/edge.png": targets.e,
+        "docs/media/firefox.png": targets.fx,
+    };
+    for (const path of [logo, ...Object.keys(stores)]) {
+        const png = readFileSync(path);
+        assert.equal(png.toString("ascii", 1, 4), "PNG", path);
+        assert.ok(!png.includes("acTL"), path + " must be static");
+    }
+    for (const [file, locale] of [
+        ["README.md", "/"], ["README.en.md", "/en/"],
+        ["README.zh-TW.md", "/zh-TW/"], ["README.ja.md", "/ja/"],
+    ]) {
+        // Parse the actual linked images without running README markup or fetching URLs.
+        const links = await page.evaluate(source => {
+            const template = document.createElement("template");
+            template.innerHTML = source;
+            return Array.from(template.content.querySelectorAll("a[href] img"), img =>
+                [img.getAttribute("src"), img.closest("a").getAttribute("href")]);
+        }, readFileSync(file, "utf8"));
+        for (const [src, href] of Object.entries({ [logo]: `https://yingluom.github.io${locale}#install`, ...stores })) {
+            assert.deepEqual(links.filter(([path]) => path === src), [[src, href]], file + " " + src);
+        }
+    }
+    await page.close();
+    console.log("README installation icons OK");
+}
+
 let browser;
 try {
     execFileSync(process.execPath, ["site/build-pages.mjs", root]);
@@ -34,6 +67,7 @@ try {
         }
     }
     browser = await chromium.launch({ channel: "chromium" });
+    await checkReadmeIcons(browser);
     for (const [agent, target, width] of [
         ["Chrome/140.0 Edg/140.0", "/e", 1280], ["Chrome/140.0", "/ch", 1024],
         ["Firefox/140.0", "/fx", 768], ["Android Mobile Firefox/142.0", "/fx", 390],
