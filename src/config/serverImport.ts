@@ -19,6 +19,7 @@ export function validateBatchServerUrl(candidate: string): string | null {
     if (!normalized) return null;
     try {
         const parsed = new URL(normalized);
+        if (parsed.username || parsed.password || parsed.search || parsed.hash) return null;
         if (parsed.protocol === "https:") return normalizeServerAddress(parsed.origin + parsed.pathname);
         if (parsed.protocol === "http:" && isPrivateOrLoopbackHost(parsed.hostname)) {
             return normalizeServerAddress(parsed.origin + parsed.pathname);
@@ -76,6 +77,7 @@ export function parseServerImportInput(raw: string): ParsedServerImport {
     if (tokens.length === 1) {
         try {
             const parsed = new URL(tokens[0]);
+            if (parsed.username || parsed.password || parsed.search || parsed.hash) return { urls: [], rejected: [trimmed] };
             const lowerPath = parsed.pathname.toLowerCase();
             if ((parsed.protocol === "https:" || (parsed.protocol === "http:" && isPrivateOrLoopbackHost(parsed.hostname))) &&
                 (lowerPath.endsWith(".json") || lowerPath.endsWith("/servers.json") || lowerPath.endsWith("/nodes.json"))) {

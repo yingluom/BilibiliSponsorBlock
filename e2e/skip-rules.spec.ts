@@ -3,6 +3,7 @@ import { test, expect } from './fixtures/extension';
 import { writeSyncStorage, readSyncStorage } from './support/extensionStorage';
 import { defaultMockBvid, defaultMockCid, routeMockBilibiliVideoPage, setMockVideoTime, getMockVideoTime, pauseMockVideo } from './support/bilibiliPage';
 import { routeMockSponsorSegments } from './support/sponsorBlockApi';
+import { openEmbeddedPopup } from './support/popup';
 import { waitForBilibiliContentScript } from './support/submissionNotice';
 
 const cards = '.sponsorSkipStackCard';
@@ -35,6 +36,32 @@ test('rules merge instant execution but show each result card', async ({ extensi
     await setMockVideoTime(page, 12, true); await play(page);
     await expect.poll(() => getMockVideoTime(page)).toBeGreaterThanOrEqual(40);
     await expect(page.locator(first)).toHaveCount(1); await expect(page.locator(second)).toHaveCount(1);
+});
+
+test('nearly identical submissions share one card and remain accessible in the popup', async ({
+    extensionContext, extensionPage: page, extensionServiceWorker, sendContentMessage,
+}) => {
+    await setup({ extensionContext, extensionPage: page, extensionServiceWorker, sendContentMessage },
+        { autoHideInfoButton: false }, [[51.138, 65.063], [51.142, 65.055], [51.143, 65.061], [74, 84]]);
+    const popup = await openEmbeddedPopup(page);
+    await expect(popup.locator('.segmentGroup')).toHaveCount(1);
+    await expect(popup.locator('.votingButtons:visible')).toHaveCount(2);
+    const toggle = popup.locator('.similarSegments > summary');
+    await toggle.press('Enter');
+    await expect(popup.locator('.votingButtons:visible')).toHaveCount(4);
+    const info = () => sendContentMessage({ message: 'isInfoFound', updating: true });
+    const original = (await info()).sponsorTimes.map(item => item.UUID).sort();
+    expect(new Set(original).size).toBe(4);
+    const rows = await popup.locator('.votingButtons').evaluateAll(items => items.map(el => el.getAttribute('data-uuid')));
+    expect(rows.sort()).toEqual(original);
+    await toggle.press('Space');
+    await expect(popup.locator('.votingButtons:visible')).toHaveCount(2);
+    await popup.locator('.sbCloseButton').click();
+    await setMockVideoTime(page, 52, true);
+    await play(page);
+    await expect.poll(() => getMockVideoTime(page)).toBeGreaterThanOrEqual(65.055);
+    await expect(page.locator(cards)).toHaveCount(1);
+    expect((await info()).sponsorTimes.map(item => item.UUID).sort()).toEqual(original);
 });
 
 test('rules distinguish inside seek from entry in either direction', async ({ extensionContext, extensionPage, extensionServiceWorker, sendContentMessage }) => {

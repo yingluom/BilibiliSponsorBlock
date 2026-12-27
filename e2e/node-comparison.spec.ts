@@ -28,6 +28,8 @@ test("compares configured nodes locally without changing the selected server", a
     await expect(rows).toHaveCount(2);
     await expect(rows.first()).toContainText(primary);
     await expect(rows.first()).toHaveText(/\d+ ms.*\d+ ms/);
+    await expect(rows.first()).toContainText(await worker.evaluate(() => chrome.i18n.getMessage("nodeSampleEmpty")));
+    await expect(rows.locator(".node-apply-primary, .node-timing-badge")).toHaveCount(0);
     const unverified = await worker.evaluate(() => chrome.i18n.getMessage("nodeUnverified"));
     await expect(rows.last()).toContainText(unverified);
     expect(paths.sort()).toEqual([

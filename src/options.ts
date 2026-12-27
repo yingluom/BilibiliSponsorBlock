@@ -15,6 +15,7 @@ import {
     removeServer, resetServerList,
 } from "./config/serverPreferences";
 import { parseServerImportInput } from "./config/serverImport";
+import { readResponseText } from "./requests/readResponseText";
 
 import { getServerKind, SERVER_KIND_MESSAGE } from "./config/officialServers";
 
@@ -32,6 +33,7 @@ import UploaderSkipRules from "./render/UploaderSkipRules";
 import WhitelistManager from "./render/WhitelistManager";
 import { asyncRequestToServer } from "./requests/requests";
 import { setupNodeComparison } from "./options/nodeComparison";
+import { downloadSnapshot, snapshotFile, snapshotRelease } from "./requests/snapshotDownload";
 import type { ServerAddressCheckResult, ServerRouterStatus } from "./requests/serverRouter";
 import { CacheStats } from "./types";
 import { isFirefox, waitFor } from "./utils/";
@@ -59,7 +61,7 @@ import {
 
 let embed = false;
 
-const categoryChoosers: CategoryChooser[] = [];
+const categoryChoosers: (CategoryChooser | DynamicSponsorChooser)[] = [];
 const unsubmittedVideos: UnsubmittedVideos[] = [];
 const uploaderSkipRulesManagers: UploaderSkipRules[] = [];
 const whitelistManagers: WhitelistManager[] = [];
@@ -848,13 +850,15 @@ function setupServerList(element: HTMLElement): void {
                     const response = await fetch(parsed.fetchUrl, {
                         credentials: "omit",
                         referrerPolicy: "no-referrer",
+                        redirect: "error",
+                        cache: "no-store",
                         signal: AbortSignal.timeout(8000),
                     });
                     if (!response.ok) {
                         batchStatus.textContent = uiMessage("serverBatchFetchFailed");
                         return;
                     }
-                    const remoteParsed = parseServerImportInput(await response.text());
+                    const remoteParsed = parseServerImportInput(await readResponseText(response, 512 * 1024));
                     candidateUrls = remoteParsed.urls;
                     rejectedCount += remoteParsed.rejected.length;
                 }
@@ -1452,12 +1456,14 @@ function setupOfflineSnapshotSection(): void {
     const importBtn = document.getElementById("importOfflineSnapshotBtn") as HTMLButtonElement | null;
     const exportBtn = document.getElementById("exportOfflineSnapshotBtn") as HTMLButtonElement | null;
     const clearBtn = document.getElementById("clearOfflineSnapshotBtn") as HTMLButtonElement | null;
+    const fetchBtn = document.getElementById("fetchSnapshotBtn") as HTMLButtonElement;
+    const stopBtn = document.getElementById("cancelSnapshotBtn") as HTMLButtonElement;
     if (!statusEl || !fileInput || !importBtn || !exportBtn || !clearBtn) return;
 
     const setBusy = () => {
         problem.hidden = true;
         problem.textContent = "";
-        importBtn.disabled = exportBtn.disabled = clearBtn.disabled = true;
+        fetchBtn.disabled = importBtn.disabled = exportBtn.disabled = clearBtn.disabled = true;
         fileInput.disabled = true;
         statusEl.setAttribute("aria-busy", "true");
     };
@@ -1477,13 +1483,61 @@ function setupOfflineSnapshotSection(): void {
             statusEl.textContent = uiMessage("offlineSnapshotReadFailed");
             exportBtn.disabled = clearBtn.disabled = true;
         } finally {
-            importBtn.disabled = fileInput.disabled = false;
+            fetchBtn.disabled = importBtn.disabled = fileInput.disabled = false;
             statusEl.setAttribute("aria-busy", "false");
         }
     };
 
     setBusy();
     void refreshMeta();
+    document.getElementById("snapshotReleaseInfo").textContent = uiMessage("snapshotReleaseInfo", [
+        snapshotRelease.date, snapshotRelease.rows.toLocaleString(getUiLanguage().replace("_", "-")),
+        (snapshotRelease.bytes / 1048576).toFixed(1),
+    ]);
+    const progress = (done: number, total: number) => {
+        const pct = Math.min(99, Math.floor((done / total) * 100));
+        statusEl.textContent = uiMessage("offlineSnapshotImporting") + " " + pct + "%";
+    };
+    let download: AbortController | null = null;
+    stopBtn.addEventListener("click", () => download?.abort());
+    fetchBtn.addEventListener("click", async () => {
+        if (fetchBtn.disabled) return;
+        setBusy();
+        const controller = new AbortController();
+        download = controller;
+        stopBtn.hidden = false;
+        fetchBtn.hidden = true;
+        stopBtn.focus();
+        let verified = false;
+        try {
+            const bytes = await downloadSnapshot(controller.signal, host => {
+                statusEl.textContent = uiMessage("snapshotFetching", host);
+            });
+            if (controller.signal.aborted) return;
+            verified = true;
+            stopBtn.hidden = true;
+            const previous = await getOfflineSnapshotMeta();
+            if (previous && !confirm(uiMessage("snapshotReplace", [
+                snapshotRelease.date, previous.segmentCount.toLocaleString(),
+            ]))) return;
+            statusEl.textContent = uiMessage("offlineSnapshotImporting");
+            const meta = await importOfflineSnapshotBytes(bytes, snapshotFile, progress, { rows: snapshotRelease.rows, previous });
+            showMessage(uiMessage("offlineSnapshotImported", [
+                meta.segmentCount.toLocaleString(), meta.videoCount.toLocaleString(),
+            ]), "success");
+        } catch {
+            if (!controller.signal.aborted) {
+                problem.textContent = uiMessage(verified ? "offlineSnapshotOperationFailed" : "snapshotFetchFailed");
+                problem.hidden = false;
+            }
+        } finally {
+            download = null;
+            stopBtn.hidden = true;
+            fetchBtn.hidden = false;
+            await refreshMeta();
+            if (document.activeElement === document.body || document.activeElement === stopBtn) fetchBtn.focus({ preventScroll: true });
+        }
+    });
     importBtn.addEventListener("click", () => {
         fileInput.value = "";
         fileInput.click();
@@ -1497,10 +1551,7 @@ function setupOfflineSnapshotSection(): void {
         try {
             if (!file.size || file.size > MAX_SNAPSHOT_BYTES) throw new Error("Invalid snapshot size");
             const bytes = new Uint8Array(await file.arrayBuffer());
-            const meta = await importOfflineSnapshotBytes(bytes, file.name, (done, total) => {
-                const pct = Math.min(99, Math.floor((done / total) * 100));
-                statusEl.textContent = uiMessage("offlineSnapshotImporting") + " " + pct + "%";
-            });
+            const meta = await importOfflineSnapshotBytes(bytes, file.name, progress);
             showMessage(uiMessage("offlineSnapshotImported", [
                 meta.segmentCount.toLocaleString(), meta.videoCount.toLocaleString(),
             ]), "success");

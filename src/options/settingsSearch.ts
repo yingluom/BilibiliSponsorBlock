@@ -17,7 +17,8 @@ function collectSettings(): Entry[] {
         entries.push({ label: section, section: "", navigation, target: navigation });
         const labels = group.querySelectorAll<HTMLElement>(
             "h2, h3, .optionLabel, label.switch-label, .categoryTableLabel, .rules-tabs [role=tab], " +
-            ".rules-setting-grid label > span, .server-comparison summary, .server-import-panel summary"
+            ".rules-setting-grid label > span, .server-comparison summary, .server-import-panel summary, " +
+            ".category-tools button, #snapshotTools > summary, .cache-breakdown > summary"
         );
         for (const target of labels) {
             // Inactive pages and rule tabs can be opened. Hidden dependent settings cannot.

@@ -14,6 +14,7 @@ import { transitionPlayback } from './playback';
 import { primaryAction } from './intents';
 import { NoticeClock } from '../../notices/NoticeClock';
 import { collapseOverlappingSkipNotices } from '../../utils/noticeUtils';
+import { groupSimilarSkips } from '../../utils/segmentGroups';
 import { policyPreferences, rulePreferences } from './preferences';
 import { emptyRuleState, Policy, RuleCard, RuleEvent, RuleInput, RulePlan, RuleSegment, RuleState } from './types';
 
@@ -44,6 +45,7 @@ export class SkipRulesRuntime implements RuleRuntime {
     private poiId?: string;
     private previousTrace = '';
     private savings = 0;
+    private readonly finishingSpeed = new Set<string>();
     private utils = new Utils();
 
     constructor(private ports: RuntimePorts) {}
@@ -150,7 +152,17 @@ export class SkipRulesRuntime implements RuleRuntime {
     }
 
     observe(): void { this.attach(); this.run({ kind: 'data' }); }
-    action(event: RuleEvent): void { if (this.mode === 'rules') this.run(event); }
+    action(event: RuleEvent): void {
+        if (this.mode !== 'rules') return;
+        // Closing a completed card must not reveal its hidden copies on the next projection.
+        // Expire their display clocks only: no dismissal, voting or playback state is shared.
+        if (event.kind === 'dismiss' && this.published.get(event.id)?.card.phase === 'completed') {
+            const completed = this.segments().filter(s => this.published.get(s.UUID)?.card.phase === 'completed');
+            const group = groupSimilarSkips(completed).find(members => members.some(s => s.UUID === event.id));
+            for (const member of group ?? []) this.published.get(member.UUID)?.clock?.reset(0);
+        }
+        this.run(event);
+    }
     setEditing(open: boolean): void {
         const endingIsolatedEdit = this.editing && !open && !Config.config.previewIncludeOtherSegments;
         this.editing = open;
@@ -189,12 +201,15 @@ export class SkipRulesRuntime implements RuleRuntime {
                 const startedSpeed = plan.speed.some(id => !input.segments.find(s => s.id === id)?.draft &&
                     (prior?.state.visits[id]?.phase !== 'speeding' || prior.state.visits[id].number !== plan.state.visits[id].number));
                 if (startedSpeed) notifyAutomaticSkip(this.video);
-                this.publish(plan);
-                const completed = Object.entries(plan.state.visits).filter(([id, visit]) => visit.phase === 'completed' &&
-                    (prior?.state.visits[id]?.phase !== 'completed' || prior.state.visits[id].number !== visit.number)).map(([id]) => id);
-                if (completed.length && this.savings > 0) {
-                    this.ports.record(this.segments().filter(s => completed.includes(s.UUID)), this.savings);
+                // A successful combined seek immediately publishes its applied plan. Mounting
+                // the pending cards first would flash a separate prompt for every member.
+                const deferCards = plan.seek?.reason === 'skip' && plan.seek.ids.length > 1;
+                if (!deferCards) this.publish(plan);
+                this.recordSpeedCompletion(plan, prior);
+                if (!this.rate || event.kind === 'seek') {
+                    // A cancelled pass must not add its savings to a later, unrelated skip.
                     this.savings = 0;
+                    this.finishingSpeed.clear();
                 }
                 if (plan.seek) {
                     const target = plan.seek.time;
@@ -210,6 +225,7 @@ export class SkipRulesRuntime implements RuleRuntime {
                         } else this.run({ kind: 'handoff' });
                         return;
                     }
+                    if (deferCards) this.publish(plan);
                 }
             }
             const boundaries = input.segments.flatMap(s => [s.start, s.end]).filter(t => t > input.time);
@@ -222,6 +238,33 @@ export class SkipRulesRuntime implements RuleRuntime {
             this.failed = true;
             this.restore();
             clearTimeout(this.timer);
+        }
+    }
+
+    private recordSpeedCompletion(plan: RulePlan, prior?: RulePlan): void {
+        if (this.savings <= 0) return;
+        const visits = plan.state.visits;
+        for (const [id, visit] of Object.entries(visits)) {
+            if (visit.phase === 'completed' && prior?.state.visits[id]?.phase === 'speeding') {
+                this.finishingSpeed.add(id);
+            }
+        }
+        if (!this.finishingSpeed.size) return;
+
+        // A few milliseconds between equivalent end points can span several player ticks.
+        // Wait for a still-speeding peer, but never credit it unless it actually finishes.
+        const candidates = this.segments().filter(s => visits[s.UUID]?.phase === 'speeding' ||
+            (this.finishingSpeed.has(s.UUID) && visits[s.UUID]?.phase === 'completed'));
+        this.finishingSpeed.clear();
+        const ready: SponsorTime[] = [];
+        for (const group of groupSimilarSkips(candidates)) {
+            const done = group.filter(s => visits[s.UUID].phase === 'completed');
+            if (group.length === done.length) ready.push(...done);
+            else for (const s of done) this.finishingSpeed.add(s.UUID);
+        }
+        if (ready.length) {
+            this.ports.record(ready, this.savings);
+            this.savings = 0;
         }
     }
 
@@ -312,7 +355,7 @@ export class SkipRulesRuntime implements RuleRuntime {
         this.detachVideo();
         this.identity = ''; this.state = emptyRuleState(); this.plan = undefined;
         this.published.clear(); this.poiId = undefined; this.previewId = undefined;
-        this.failed = false; this.savings = 0; this.previousTrace = '';
+        this.failed = false; this.savings = 0; this.finishingSpeed.clear(); this.previousTrace = '';
     }
 }
 

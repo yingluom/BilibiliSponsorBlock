@@ -3,6 +3,7 @@ import { upcomingSkipDecision } from "../notices/UpcomingSkipDecision";
 import Config from "../config";
 import { isSkipSeek, seekForSkip } from "./skipSeek";
 import { notifyAutomaticSkip } from "./skipNotification";
+import { groupSimilarSkips } from "../utils/segmentGroups";
 import { asyncRequestToServer } from "../requests/requests";
 import {
     ActionType,
@@ -1066,9 +1067,13 @@ export function recordSkippedSegments(
         return;
 
     let counted = false;
-    for (const segment of segments) {
-        if (countedSponsorUuids.has(segment.UUID)) continue;
+    // Remember all members on replay, without chaining a past match into a new action.
+    const fresh = segments.filter(segment => {
+        if (countedSponsorUuids.has(segment.UUID)) return false;
         countedSponsorUuids.add(segment.UUID);
+        return true;
+    });
+    for (const [segment] of groupSimilarSkips(fresh)) {
         if (!counted) {
             Config.config.minutesSaved = Config.config.minutesSaved + secondsSaved(segment) / 60;
             Config.config.skipCount = Config.config.skipCount + 1;

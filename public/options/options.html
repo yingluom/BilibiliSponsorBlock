@@ -1082,6 +1082,9 @@
 				</div>
 
 				<div data-type="cache-stats" id="cacheStatsContainer" data-dependent-on="enableCache">
+					<details class="cache-breakdown">
+					<summary>__MSG_cacheBreakdown__</summary>
+					<div class="cache-table-scroll">
 					<table class="cache-stats-table">
 						<thead>
 							<tr>
@@ -1117,8 +1120,10 @@
 						</tbody>
 					</table>
 
-					<div style="margin-top: 15px;">
+					</div>
 						<button type="button" class="option-button inline" id="refreshCacheStats">__MSG_refreshCacheStats__</button>
+					</details>
+					<div style="margin-top: 15px;">
                         <button type="button" class="option-button inline" id="clearAllCache" data-confirm-message="confirmClearAllCache">__MSG_clearAllCache__</button>
                         <div class="small-description">__MSG_cacheManagementDescription__</div>
 					</div>
@@ -1127,8 +1132,15 @@
 				<div id="offlineSnapshotSection" class="offline-snapshot-box">
 					<h3>__MSG_offlineSnapshotTitle__</h3>
 					<div class="small-description">__MSG_offlineSnapshotDescription__</div>
+					<div class="offline-snapshot-fetch">
+						<button type="button" class="option-button inline" id="fetchSnapshotBtn" disabled>__MSG_snapshotFetch__</button>
+						<button type="button" class="option-button inline" id="cancelSnapshotBtn" hidden>__MSG_snapshotStop__</button>
+						<span id="snapshotReleaseInfo"></span>
+					</div>
 					<div id="offlineSnapshotStatus" role="status" class="offline-snapshot-status">__MSG_offlineSnapshotEmpty__</div>
 					<div id="offlineSnapshotProblem" role="alert" hidden></div>
+					<details id="snapshotTools">
+					<summary>__MSG_snapshotTools__</summary>
 					<div class="offline-snapshot-actions">
 						<a class="option-button inline" id="downloadOfflineSnapshotLink" href="https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-12-12"
 							target="_blank" rel="noopener noreferrer">__MSG_offlineSnapshotDownload__</a>
@@ -1137,6 +1149,7 @@
 						<button type="button" class="option-button inline" id="clearOfflineSnapshotBtn">__MSG_offlineSnapshotClear__</button>
 						<input type="file" id="offlineSnapshotFileInput" accept=".zip,.csv,.gz" hidden />
 					</div>
+					</details>
 				</div>
 
 				<div data-type="react-WhitelistManagerComponent"></div>

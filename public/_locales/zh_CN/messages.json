@@ -35,6 +35,14 @@
     "nodeCompareStart": {
         "message": "开始测速"
     },
+    "snapshotTools": { "message": "手动导入、备份与清除" },
+    "cacheBreakdown": { "message": "查看缓存用量" },
+    "categoryOpenHint": {
+        "message": "点击分类查看说明"
+    },
+    "categoryColors": {
+        "message": "进度条配色"
+    },
     "nodeUnverified": {
         "message": "未验证"
     },
@@ -70,15 +78,29 @@
     "offlineSnapshotConfirmClear": { "message": "清除这台设备上的离线标注？设置和贡献记录会保留。" },
     "offlineSnapshotOperationFailed": { "message": "操作未完成。请检查本机存储空间后重试。" },
     "offlineSnapshotInvalid": { "message": "数据包为空、损坏或格式不符。原有数据已保留。" },
-    "offlineSnapshotTitle": { "message": "离线标注数据包（容灾兜底）" },
-    "offlineSnapshotDescription": { "message": "从 GitHub Releases 下载匿名历史快照（约 6.5 MB ZIP 或 CSV）并导入本机 IndexedDB。当服务器不可用或限流时，自动回退本机快照跳过已有视频；也可随时导出备份。" },
+    "snapshotFetch": { "message": "获取并校验" },
+    "snapshotStop": { "message": "取消下载" },
+    "snapshotReleaseInfo": { "message": "$1 · $2 条标注 · $3 MiB" },
+    "snapshotFetching": { "message": "正在从 $1 下载并校验…" },
+    "snapshotReplace": { "message": "已通过 SHA-256 校验。用 $1 的数据替换现有的 $2 条本机标注？如需保留旧数据，请取消并先导出。" },
+    "snapshotFetchFailed": { "message": "两个下载源均未取得校验通过的文件。现有数据已保留，可重试或手动导入。" },
+    "nodeSampleEmpty": { "message": "可连接，未查到样本" },
+    "nodeSampleInvalid": { "message": "查询结果格式或视频不符" },
+    "nodeSlow": { "message": "请求超时" },
+    "nodeNoConnection": { "message": "连接失败" },
+    "nodeLimited": { "message": "请求受限，稍后重试" },
+    "nodeNotReady": { "message": "服务尚未就绪" },
+    "nodeQueryOnly": { "message": "只读 · 不能提交或投票" },
+    "nodeTestStale": { "message": "节点配置已变更，请重新测速。" },
+    "offlineSnapshotTitle": { "message": "离线标注包" },
+    "offlineSnapshotDescription": { "message": "服务限流或故障时使用本机标注。点下方按钮从官网下载并校验，失败时尝试备用站。下载不含你正在看的视频信息。" },
     "offlineSnapshotEmpty": { "message": "本机尚未导入离线数据包。" },
     "offlineSnapshotLoaded": { "message": "已导入：$1（$2 条标注 / $3 个视频分 P）" },
     "offlineSnapshotDuplicates": { "message": "已去除 $1 条重复标注" },
     "offlineSnapshotDate": { "message": "导入时间 $1" },
     "offlineSnapshotReadFailed": { "message": "无法读取离线数据。请检查浏览器存储权限和可用空间，再刷新此页。" },
     "offlineSnapshotInvalidRows": { "message": "有 $1 行无效，首处在第 $2 行。请检查 BV 号、分 P、起止时间和分类。原有数据已保留。" },
-    "offlineSnapshotDownload": { "message": "下载历史数据包" },
+    "offlineSnapshotDownload": { "message": "手动下载" },
     "offlineSnapshotImport": { "message": "导入 ZIP / CSV" },
     "offlineSnapshotExport": { "message": "导出 CSV 备份" },
     "offlineSnapshotClear": { "message": "清除离线包" },
@@ -92,6 +114,7 @@
     "communityFirefoxStoreLink": { "message": "Firefox 附加组件商店" },
     "communityEdgeStoreLink": { "message": "Microsoft Edge 加载项" },
     "popupLoadFailed": { "message": "侧栏未能打开。请重试，或从浏览器工具栏打开空降助手。" },
+    "popupSimilarSegments": { "message": "另有 $count$ 条相近标注", "placeholders": { "count": { "content": "$1" } } },
     "communityFirefoxStoreUpdates": { "message": "此扩展由 Firefox 自动更新。" },
     "communityEdgeStoreUpdates": { "message": "此扩展由 Microsoft Edge 自动更新。" },
     "communityUpdateCheck": { "message": "检查更新" },

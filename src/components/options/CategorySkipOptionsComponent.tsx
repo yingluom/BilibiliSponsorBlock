@@ -11,6 +11,7 @@ import ToggleOptionComponent from "./ToggleOptionComponent";
 
 export interface CategorySkipOptionsProps {
     category: Category;
+    colors?: boolean;
     defaultColor?: string;
     defaultPreviewColor?: string;
     children?: React.ReactNode;
@@ -64,17 +65,20 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
         return (
             <>
                 <tr id={this.props.category + "OptionsRow"} className={`categoryTableElement`}>
-                    <td id={this.props.category + "OptionName"} className="categoryTableLabel">
-                        {uiMessage("category_" + this.props.category)}
-                    </td>
-
-                    <td className="categoryInlineDescription">
-                        <details className="category-help"><summary>{uiMessage("rules_categoryDescription")}</summary>{this.renderDescription()}</details>
+                    <td className="category-name-cell">
+                        <details className="category-help">
+                            <summary id={this.props.category + "OptionName"} className="categoryTableLabel">
+                                <span className="category-dot" style={{ backgroundColor: this.state.color }} aria-hidden="true"/>
+                                {uiMessage("category_" + this.props.category)}
+                            </summary>
+                            <div className="category-explanation">{this.renderDescription()}</div>
+                        </details>
                     </td>
 
                     <td id={this.props.category + "SkipOption"} className="skipOption">
                         <select
                             className="optionsSelector"
+                            aria-labelledby={this.props.category + "OptionName"}
                             defaultValue={defaultOption}
                             onChange={this.skipOptionSelected.bind(this)}
                         >
@@ -86,7 +90,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
                         <input
                             className="categoryColorTextBox option-text-box"
                             type="color"
-                            aria-label={uiMessage("seekBarColor")}
+                            aria-label={uiMessage("category_" + this.props.category) + " · " + uiMessage("seekBarColor")}
                             onChange={(event) => this.setColorState(event, false)}
                             value={this.state.color}
                         />
@@ -97,21 +101,12 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
                             <input
                                 className="categoryColorTextBox option-text-box"
                                 type="color"
-                                aria-label={uiMessage("previewColor")}
+                                aria-label={uiMessage("category_" + this.props.category) + " · " + uiMessage("previewColor")}
                                 onChange={(event) => this.setColorState(event, true)}
                                 value={this.state.previewColor}
                             />
                         </td>
                     )}
-                </tr>
-
-                <tr
-                    id={this.props.category + "DescriptionRow"}
-                    className={`small-description categoryTableDescription`}
-                >
-                    <td colSpan={2}>
-                        {this.renderDescription()}
-                    </td>
                 </tr>
 
                 {this.getExtraOptionComponents(this.props.category)}
@@ -204,7 +199,7 @@ class CategorySkipOptionsComponent extends React.Component<CategorySkipOptionsPr
         for (const option of this.getExtraOptions(category)) {
             result.push(
                 <tr key={option.configKey}>
-                    <td id={`${category}_${option.configKey}`} className="categoryExtraOptions" colSpan={5}>
+                    <td id={`${category}_${option.configKey}`} className="categoryExtraOptions" colSpan={this.props.colors ? 4 : 2}>
                         <ToggleOptionComponent
                             configKey={option.configKey}
                             label={option.label}

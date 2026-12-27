@@ -35,6 +35,14 @@
     "nodeCompareStart": {
         "message": "Run checks"
     },
+    "snapshotTools": { "message": "Import, export or clear local data" },
+    "cacheBreakdown": { "message": "Show cache usage" },
+    "categoryOpenHint": {
+        "message": "Select a category for details"
+    },
+    "categoryColors": {
+        "message": "Timeline colors"
+    },
     "nodeUnverified": {
         "message": "Unverified"
     },
@@ -70,15 +78,29 @@
     "offlineSnapshotConfirmClear": { "message": "Clear offline segments on this device? Settings and contributions will be kept." },
     "offlineSnapshotOperationFailed": { "message": "Operation failed. Check available storage and try again." },
     "offlineSnapshotInvalid": { "message": "The file is empty, damaged or invalid. Your previous data is unchanged." },
-    "offlineSnapshotTitle": { "message": "Offline Snapshot Pack (Fallback)" },
-    "offlineSnapshotDescription": { "message": "Download the anonymous historical archive (~6.5 MB ZIP or CSV) from GitHub Releases and import it into local IndexedDB. Automatically used when the server is unreachable or rate-limited; exportable anytime." },
+    "snapshotFetch": { "message": "Download & verify" },
+    "snapshotStop": { "message": "Cancel download" },
+    "snapshotReleaseInfo": { "message": "$1 · $2 segments · $3 MiB" },
+    "snapshotFetching": { "message": "Downloading and checking the file from $1…" },
+    "snapshotReplace": { "message": "SHA-256 verified. Replace the $2 local segments with the $1 snapshot? Cancel and export first to keep a copy." },
+    "snapshotFetchFailed": { "message": "Neither site returned a verified copy. Local data is unchanged. Retry or import a file manually." },
+    "nodeSampleEmpty": { "message": "Reachable, sample not found" },
+    "nodeSampleInvalid": { "message": "Unexpected data or video" },
+    "nodeSlow": { "message": "Timed out" },
+    "nodeNoConnection": { "message": "Connection failed" },
+    "nodeLimited": { "message": "Rate limited, try later" },
+    "nodeNotReady": { "message": "Service not ready" },
+    "nodeQueryOnly": { "message": "Read only · no submissions or votes" },
+    "nodeTestStale": { "message": "Server list changed. Test again." },
+    "offlineSnapshotTitle": { "message": "Offline snapshot" },
+    "offlineSnapshotDescription": { "message": "Use local segments during outages or rate limits. Download from the project site and verify the file. If needed, the backup site is tried. Neither receives the video ID." },
     "offlineSnapshotEmpty": { "message": "No offline snapshot pack imported yet." },
     "offlineSnapshotLoaded": { "message": "Loaded: $1 ($2 segments / $3 video parts)" },
     "offlineSnapshotDuplicates": { "message": "Duplicates removed ($1)" },
     "offlineSnapshotDate": { "message": "Imported $1" },
     "offlineSnapshotReadFailed": { "message": "Could not read offline data. Check browser storage and reload this page." },
     "offlineSnapshotInvalidRows": { "message": "Invalid rows found ($1), starting at line $2. Check the video ID, part, times and category. Your previous data is unchanged." },
-    "offlineSnapshotDownload": { "message": "Download archive" },
+    "offlineSnapshotDownload": { "message": "Manual download" },
     "offlineSnapshotImport": { "message": "Import ZIP / CSV" },
     "offlineSnapshotExport": { "message": "Export CSV backup" },
     "offlineSnapshotClear": { "message": "Clear offline pack" },
@@ -92,6 +114,7 @@
     "communityFirefoxStoreLink": { "message": "Firefox Add-ons" },
     "communityEdgeStoreLink": { "message": "Microsoft Edge Add-ons" },
     "popupLoadFailed": { "message": "The sidebar didn’t open. Try again or open BilibiliSponsorBlock from your browser toolbar." },
+    "popupSimilarSegments": { "message": "Other similar segments ($count$)", "placeholders": { "count": { "content": "$1" } } },
     "communityFirefoxStoreUpdates": { "message": "Firefox updates this extension automatically." },
     "communityEdgeStoreUpdates": { "message": "Microsoft Edge updates this extension automatically." },
     "communityUpdateCheck": { "message": "Check for updates" },

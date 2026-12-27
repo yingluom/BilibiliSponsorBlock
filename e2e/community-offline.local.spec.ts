@@ -4,6 +4,62 @@ import { writeSyncStorage } from "./support/extensionStorage";
 import { routeMockBilibiliVideoPage, setMockVideoTime, getMockVideoTime } from "./support/bilibiliPage";
 import { waitForBilibiliContentScript } from "./support/submissionNotice";
 
+test("@local-server downloads only on request, checks both sources, and preserves local changes", async ({
+    extensionId, extensionContext, extensionPage: page, extensionServiceWorker: worker,
+}) => {
+    test.setTimeout(180_000);
+    await worker.evaluate(() => chrome.storage.local.set({ communityUiLanguage: "en" }));
+    const path = "/data/2026-12-12.zip";
+    const urls = ["https://yingluom.github.io" + path, "https://bsbc.pages.dev" + path];
+    const archive = process.env.BSB_SNAPSHOT_20261212;
+    const seen: string[] = [];
+    let valid = false;
+    for (const url of urls) {
+        await extensionContext.route(url, async route => {
+            const req = route.request();
+            expect(req.method()).toBe("GET");
+            expect(req.headers()["referer"]).toBeUndefined();
+            expect(req.headers()["cookie"]).toBeUndefined();
+            seen.push(req.url());
+            const headers = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/zip" };
+            if (valid && url === urls[1]) return route.fulfill({ path: archive, headers });
+            return route.fulfill({ body: Buffer.alloc(6813007), headers });
+        });
+    }
+    await page.goto(`chrome-extension://${extensionId}/options/options.html#experiment`);
+    const fetchBtn = page.locator("#fetchSnapshotBtn");
+    const status = page.locator("#offlineSnapshotStatus");
+    await expect(fetchBtn).toBeEnabled();
+    await expect(page.locator("#snapshotReleaseInfo")).toContainText("389,978");
+    expect(seen).toEqual([]);
+    await page.locator("#snapshotTools summary").click();
+    await page.locator("#offlineSnapshotFileInput").setInputFiles({
+        name: "local.csv", mimeType: "text/csv",
+        buffer: Buffer.from("videoID,cid,startTime,endTime,category\nBV1fVySYpEtH,26453804472,1,2,sponsor\n"),
+    });
+    await expect(status).toContainText("local.csv");
+    const initial = await status.textContent();
+    await fetchBtn.click();
+    await expect(page.locator("#offlineSnapshotProblem")).toContainText("Neither site");
+    expect(seen).toEqual(urls);
+    await expect(status).toHaveText(initial);
+    if (archive) {
+        valid = true;
+        for (const replace of [false, true]) {
+            let prompted = false;
+            page.once("dialog", async dialog => {
+                prompted = dialog.message().includes("SHA-256");
+                await (replace ? dialog.accept() : dialog.dismiss());
+            });
+            await fetchBtn.click();
+            await expect(fetchBtn).toBeEnabled({ timeout: 90000 });
+            expect(prompted).toBe(true);
+            await expect(status).toContainText(replace ? "389,978" : initial);
+        }
+        expect(seen).toEqual([...urls, ...urls, ...urls]);
+    }
+});
+
 test("@local-server reports storage errors instead of claiming that offline data is empty", async ({
     extensionId, extensionPage: page, extensionServiceWorker: worker,
 }) => {
@@ -43,6 +99,9 @@ test("@local-server keeps the previous snapshot on a failed replacement and skip
     const clear = page.locator("#clearOfflineSnapshotBtn");
     await expect(status).toHaveAttribute("aria-busy", "false");
     const sample = `${bvid},${cid},51.138,65.063,sponsor\n`;
+    await expect(page.locator("#importOfflineSnapshotBtn")).toBeHidden();
+    await page.locator("#snapshotTools > summary").click();
+    await expect(page.locator("#importOfflineSnapshotBtn")).toBeVisible();
     await input.setInputFiles(archive ?? csv("ok.csv", sample + sample));
     const hasSnapshot = async () => {
         await expect(status).toHaveAttribute("aria-busy", "false", { timeout: 90_000 });
@@ -83,6 +142,7 @@ test("@local-server keeps the previous snapshot on a failed replacement and skip
     await page.reload();
     await hasSnapshot();
     await expect(status).toHaveText(initial);
+    await page.locator("#snapshotTools > summary").click();
     const downloadReady = page.waitForEvent("download", { timeout: 60_000 });
     await exportBtn.click();
     const download = await downloadReady;

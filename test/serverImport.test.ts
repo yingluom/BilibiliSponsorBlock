@@ -1,6 +1,12 @@
 import { parseServerImportInput, validateBatchServerUrl } from "../src/config/serverImport";
 
 describe("serverImport", () => {
+    test.each(["https://user:pass@node.test", "https://node.test/x?secret=1", "https://node.test/list.json?key=1",
+        "https://node.test/servers.json#token", "https://user@node.test/list.json"])("rejects non-public URLs %s", url => {
+        expect(validateBatchServerUrl(url)).toBeNull();
+        expect(parseServerImportInput(url)).toEqual({ urls: [], rejected: [url] });
+    });
+
     test("validates HTTPS hosts and private/loopback HTTP mirrors while rejecting public HTTP and javascript URLs", () => {
         expect(validateBatchServerUrl("https://mirror.example.com/")).toBe("https://mirror.example.com");
         expect(validateBatchServerUrl("http://127.0.0.1:9876/")).toBe("http://127.0.0.1:9876");

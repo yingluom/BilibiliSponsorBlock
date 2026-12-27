@@ -77,10 +77,26 @@ describe("nodeComparison", () => {
         const communityResult = await measureNode("https://node.test/community/");
         expect(communityResult.readiness).toEqual(expect.any(Number));
         expect(communityResult.lookup).toEqual(expect.any(Number));
+        expect(communityResult.issue).toBe("nodeSampleEmpty");
 
         const legacyResult = await measureNode("https://legacy.test");
         expect(legacyResult.readiness).toEqual(expect.any(Number));
         expect(legacyResult.lookup).toBeNull();
+    });
+
+    test.each([
+        ["[]", 200, "nodeSampleEmpty"],
+        ['[{"videoID":"BV111421b7mp","cid":"123","startTime":1,"endTime":4}]', 200, "nodeSampleInvalid"],
+        ['[{"videoID":"BV111421b7mp","startTime":2,"endTime":1}]', 200, "nodeSampleInvalid"],
+        ['[{"videoID":"BV1111111111","startTime":1,"endTime":4}]', 200, "nodeSampleInvalid"],
+        ['[{"videoID":"BV111421b7mp","startTime":1,"endTime":4}]', 200, undefined],
+        ["busy", 429, "nodeLimited"],
+    ] as const)("checks the actual sample %s", async (body, status, issue) => {
+        globalThis.fetch = jest.fn(async (input: RequestInfo | URL) => String(input).endsWith("/ready")
+            ? mockResponse('{"ready":true,"readOnly":true}') : mockResponse(body, status)) as typeof fetch;
+        const result = await measureNode("https://test.example/readonly");
+        expect(result.readOnly).toBe(true);
+        expect(result.issue).toBe(issue);
     });
 
     test("setupNodeComparison safely ignores null elements and sorts nodes with Use as primary", async () => {
@@ -100,7 +116,9 @@ describe("nodeComparison", () => {
         globalThis.fetch = jest.fn(async (input: RequestInfo | URL) => {
             const url = String(input);
             if (url.startsWith("https://mirror.test/legacy")) {
-                return mockResponse(url.endsWith("/ready") ? "OK" : JSON.stringify([{ videoID: "0000", segments: [] }]), 200);
+                return mockResponse(url.endsWith("/ready") ? "OK" : JSON.stringify([{
+                    videoID: "BV111421b7mp", segments: [{ segment: [4, 8] }],
+                }]), 200);
             }
             return mockResponse("offline", 503);
         }) as unknown as typeof fetch;
@@ -116,6 +134,7 @@ describe("nodeComparison", () => {
         expect(items[0].textContent).toContain("nodeFastest");
         expect(items[1].textContent).toContain("https://primary.test/community");
         expect(items[1].textContent).toContain("nodeUnverified");
+        expect(items[1].textContent).toContain("HTTP 503");
 
         const applyBtn = items[0].querySelector(".node-apply-primary") as HTMLButtonElement;
         expect(applyBtn).not.toBeNull();

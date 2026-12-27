@@ -41,6 +41,12 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
         };
     }
 
+    componentDidUpdate(previous: PopupSegmentProps): void {
+        if (previous.segment.hidden !== this.props.segment.hidden && this.props.segment.hidden !== this.state.hidden) {
+            this.setState({ hidden: this.props.segment.hidden });
+        }
+    }
+
     private extraInfo(): string {
         if (this.state.hidden === SponsorHideType.Downvoted) {
             //this one is downvoted
@@ -175,16 +181,13 @@ class PopupSegment extends React.Component<PopupSegmentProps, PopupSegmentState>
                                 icon={this.state.hidden === SponsorHideType.Hidden ? "not_visible" : "visible"}
                                 label={uiMessage("hideSegment")}
                                 onClick={() => {
-                                    if (this.state.hidden === SponsorHideType.Hidden) {
-                                        this.props.segment.hidden = SponsorHideType.Visible;
-                                    } else {
-                                        this.props.segment.hidden = SponsorHideType.Hidden;
-                                    }
-                                    this.setState({ hidden: this.props.segment.hidden });
+                                    const hidden = this.state.hidden === SponsorHideType.Hidden
+                                        ? SponsorHideType.Visible : SponsorHideType.Hidden;
+                                    this.setState({ hidden });
 
                                     this.props.sendTabMessage({
                                         message: "hideSegment",
-                                        type: this.props.segment.hidden,
+                                        type: hidden,
                                         UUID: UUID,
                                     });
                                 }}

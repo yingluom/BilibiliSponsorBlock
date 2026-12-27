@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { ActionType } from '../src/types';
+import { ActionType, CID, SponsorSourceType } from '../src/types';
 import { installChromeMock, installCoreModuleMocks, makeSegment, makeVideo } from './helpers/contentHarness';
 
 async function setup(settings = {}) {
@@ -69,6 +69,86 @@ test('merged automatic skips notify once; repeated observation does not replay s
     runtime.observe();
     jest.advanceTimersByTime(500);
     expect(play).toHaveBeenCalledTimes(1);
+    runtime.reset();
+});
+
+test('matching community skips use the full seek, publish one completed card and never reveal copies on dismiss', async () => {
+    const { video, runtime, play, ports, contentState } = await setup({ enableSpeedUp: false });
+    const { getContentApp } = await import('../src/content/app');
+    const { CONTENT_EVENTS } = await import('../src/content/app/events');
+    const cards: string[] = [];
+    getContentApp().bus.on(CONTENT_EVENTS.SKIP_NOTICE_REQUESTED, e =>
+        cards.push(e.ruleCard.phase + ':' + e.skippingSegments[0].UUID));
+    contentState.sponsorTimes = [makeSegment('A', 10, 20), makeSegment('B', 10.1, 20.5), makeSegment('C', 10.2, 20.3)]
+        .map(s => ({ ...s, cid: '42' as CID, source: SponsorSourceType.Server }));
+    runtime.observe();
+    expect(video.currentTime).toBe(20.5);
+    expect(ports.record).toHaveBeenCalledWith(contentState.sponsorTimes, 8.5);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(cards).toEqual(['completed:B']);
+    runtime.action({ kind: 'dismiss', id: 'B' });
+    runtime.observe();
+    expect(cards).toEqual(['completed:B']);
+    expect(runtime.isExcluded('A')).toBe(false);
+    video.currentTime = 12;
+    video.dispatchEvent(new Event('seeking'));
+    expect(cards).toEqual(['completed:B', 'completed:B']);
+    runtime.reset();
+});
+
+test('speed completion across nearby boundaries records one action with the full saved time', async () => {
+    const { video, runtime, ports, contentState } = await setup({ enableSpeedUp: true });
+    contentState.sponsorTimes = [makeSegment('A', 10, 20), makeSegment('B', 10.1, 20.5), makeSegment('C', 10.2, 20.3)]
+        .map(s => ({ ...s, cid: '42' as CID, source: SponsorSourceType.Server }));
+    runtime.observe();
+    for (const time of [20.1, 20.4]) {
+        video.currentTime = time;
+        video.dispatchEvent(new Event('timeupdate'));
+        expect(ports.record).not.toHaveBeenCalled();
+    }
+    video.currentTime = 20.6;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.playbackRate).toBe(1);
+    expect(ports.record).toHaveBeenCalledTimes(1);
+    expect(ports.record.mock.calls[0][0]).toEqual(contentState.sponsorTimes);
+    expect(ports.record.mock.calls[0][1]).toBeCloseTo((20.5 - 12) * 0.75);
+    runtime.reset();
+});
+
+test('a partial speed overlap never credits the interrupted member', async () => {
+    const { video, runtime, ports, contentState } = await setup({ enableSpeedUp: true });
+    contentState.sponsorTimes = [makeSegment('A', 10, 20), makeSegment('B', 10.1, 20.5)]
+        .map(s => ({ ...s, cid: '42' as CID, source: SponsorSourceType.Server }));
+    runtime.observe();
+    video.currentTime = 20.1;
+    video.dispatchEvent(new Event('timeupdate'));
+    runtime.action({ kind: 'pause-speed', id: 'B' });
+    expect(ports.record).toHaveBeenCalledTimes(1);
+    expect(ports.record.mock.calls[0][0]).toEqual([contentState.sponsorTimes[0]]);
+    runtime.reset();
+});
+
+test.each(['video', 'part', 'cancel'] as const)('speed completion and saved time stay isolated on %s', async change => {
+    const { video, runtime, ports, contentState } = await setup({ enableSpeedUp: true });
+    const { getVideoID, getCid } = await import('../src/utils/video');
+    contentState.sponsorTimes = [makeSegment('A', 10, 20), makeSegment('B', 10.1, 20.5)]
+        .map(s => ({ ...s, cid: '42' as CID, source: SponsorSourceType.Server }));
+    runtime.observe();
+    video.currentTime = change === 'cancel' ? 16 : 20.1;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(ports.record).not.toHaveBeenCalled();
+    if (change === 'video') (getVideoID as jest.Mock).mockReturnValue('BV2test');
+    if (change === 'part') (getCid as jest.Mock).mockReturnValue('43');
+    if (change === 'cancel') runtime.action({ kind: 'user-rate', ids: ['A', 'B'] });
+
+    const next = makeSegment('next', 30, 40);
+    contentState.sponsorTimes = [next];
+    video.currentTime = 31;
+    runtime.observe();
+    video.currentTime = 40;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(ports.record).toHaveBeenCalledTimes(1);
+    expect(ports.record).toHaveBeenCalledWith([next], 9 * 0.75);
     runtime.reset();
 });
 

@@ -9,23 +9,24 @@ export interface CategoryChooserProps {}
 
 export interface CategoryChooserState {}
 
-class CategoryChooserComponent extends React.Component<CategoryChooserProps, CategoryChooserState> {
-    constructor(props: CategoryChooserProps) {
-        super(props);
-
-        // Setup state
-        this.state = {};
-    }
+class CategoryChooserComponent extends React.Component<CategoryChooserProps, { colors: boolean }> {
+    state = { colors: false };
 
     render(): React.ReactElement {
         return (
-            <table id="categoryChooserTable" className="categoryChooserTable">
+            <table id="categoryChooserTable" className="categoryChooserTable segment-choices" data-colors={this.state.colors}>
+                <caption>
+                    <div className="category-tools">
+                        <span>{uiMessage("categoryOpenHint")}</span>
+                        <button type="button" aria-expanded={this.state.colors}
+                            onClick={() => this.setState(({ colors }) => ({ colors: !colors }))}>
+                            <span className="palette-symbol" aria-hidden="true" />{uiMessage("categoryColors")}
+                        </button>
+                    </div>
+                </caption>
                 <tbody>
-                    {/* Headers */}
                     <tr id={"CategoryOptionsRow"} className="categoryTableElement categoryTableHeader">
                         <th id={"CategoryOptionName"}>{uiMessage("category")}</th>
-
-                        <th className="categoryInlineDescription">{uiMessage("rules_categoryDescription")}</th>
 
                         <th id={"CategorySkipOption"} className="skipOption">
                             {uiMessage("skipOption")}
@@ -53,6 +54,7 @@ class CategoryChooserComponent extends React.Component<CategoryChooserProps, Cat
             elements.push(
                 <CategorySkipOptionsComponent
                     category={category as Category}
+                    colors={this.state.colors}
                     key={category}
                 ></CategorySkipOptionsComponent>
             );

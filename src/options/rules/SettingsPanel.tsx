@@ -66,6 +66,8 @@ export function SettingsPanel({ group, update, children }: { group: SettingsGrou
             }
         }}>{t('resetSection')}</button></div>
         <div className="rules-setting-grid">{settingGroups[group].map(setting => <RuleSetting key={setting} setting={setting} update={update} />)}{children}</div>
-        {group !== 'cards' && <p className="small-description">{t(group === 'segments' ? 'speedHelp' : 'resumeNote')} {t('saved')}</p>}
+        {group !== 'cards' && <p className="small-description">
+            {group === 'segments' ? (Config.config.enableSpeedUp ? t('speedHelp') : null) : t('resumeNote')} {t('saved')}
+        </p>}
     </section>;
 }

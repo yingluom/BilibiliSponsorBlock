@@ -307,12 +307,13 @@ export async function clearOfflineSnapshot(): Promise<void> {
 export async function importOfflineSnapshotBytes(
     bytes: Uint8Array,
     sourceName: string,
-    onProgress?: (writtenVideos: number, totalVideos: number) => void
+    onProgress?: (writtenVideos: number, totalVideos: number) => void,
+    expected?: { rows: number; previous: OfflineSnapshotMeta | null }
 ): Promise<OfflineSnapshotMeta> {
     const csvText = await extractCsvTextFromBytes(bytes);
     const parsed = parseSnapshotCsv(csvText);
     if (parsed.skippedRows) throw new InvalidSnapshotRowsError(parsed.skippedRows, parsed.firstInvalidLine);
-    if (!parsed.segmentCount) throw new Error("Invalid snapshot rows");
+    if (!parsed.segmentCount || (expected && parsed.segmentCount !== expected.rows)) throw new Error("Invalid snapshot rows");
     const db = await openSnapshotDb();
     try {
         const meta: OfflineSnapshotMeta = {
@@ -347,7 +348,19 @@ export async function importOfflineSnapshotBytes(
                 tx.abort();
             }
         };
-        store.clear().onsuccess = writeBatch;
+        if (expected) {
+            // Another settings tab may have replaced the data while we downloaded it.
+            const current = tx.objectStore(STORE_META).get(META_KEY);
+            current.onsuccess = () => {
+                if (JSON.stringify(current.result ?? null) !== JSON.stringify(expected.previous)) {
+                    tx.abort();
+                    return;
+                }
+                store.clear().onsuccess = writeBatch;
+            };
+        } else {
+            store.clear().onsuccess = writeBatch;
+        }
         await done;
         return meta;
     } finally {

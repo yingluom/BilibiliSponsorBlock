@@ -31,17 +31,16 @@ function app() {
     const messageHandler = new MessageHandler();
     let port: chrome.runtime.Port = null;
 
-    // Forward click events
-    if (isEmbed) {
-        document.addEventListener("keydown", (e) => {
-            const target = e.target as HTMLElement;
-            if (
-                target.tagName === "INPUT" ||
-                target.tagName === "TEXTAREA" ||
-                e.key === "ArrowUp" ||
-                e.key === "ArrowDown"
-            ) {
-                return;
+    // Preserve native controls in the embedded popup instead of sending their keystrokes to the player.
+    React.useEffect(() => {
+        if (!isEmbed) return undefined;
+        const forwardKey = (e: KeyboardEvent) => {
+            if (e.defaultPrevented || e.isComposing || e.key === "ArrowUp" || e.key === "ArrowDown") return;
+            const target = e.target;
+            if (target instanceof Element) {
+                if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+                if ((e.key === " " || e.key === "Enter") &&
+                    target.closest('summary, button, a[href], [role="button"], [role="switch"]')) return;
             }
 
             if (e.key === " ") {
@@ -60,8 +59,10 @@ function app() {
                 altKey: e.altKey,
                 metaKey: e.metaKey,
             });
-        });
-    }
+        };
+        document.addEventListener("keydown", forwardKey);
+        return () => document.removeEventListener("keydown", forwardKey);
+    }, [isEmbed, sendTabMessage]);
 
     getSegmentsFromContentScript(false);
 

@@ -222,9 +222,8 @@ function RulesPage({ container, category }: { container: HTMLElement; category: 
         }}>{tabs.map(value => <button type="button" key={value} role="tab" id={'rules-tab-' + value} aria-controls={'rules-panel-' + value} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => changeTab(value)}>{t('tab_' + value)}</button>)}</div>
 
         <section role="tabpanel" id="rules-panel-segments" aria-labelledby="rules-tab-segments" hidden={tab !== 'segments'}>
-            <p>{t('settingsGuide')}</p>
             <SettingsPanel group="segments" update={update} />
-            <p>{t('segmentDescription')}</p><div ref={categoryTarget} className="rules-categories" />
+            <div ref={categoryTarget} className="rules-categories" />
             <NativeOptions selectors={nativeSettings.categories} active={active} />
             <NativeOptions selectors={nativeSettings.playback} active={active} />
             <section className="rules-whitelist" aria-label={t('whitelistSettings')}><NativeOptions selectors={nativeSettings.whitelist} active={active} /></section>

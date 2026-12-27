@@ -1578,10 +1578,48 @@ svg {
     line-height: 1.45;
     color: var(--description);
 }
-.offline-snapshot-box {
+#offlineSnapshotSection.offline-snapshot-box {
+    box-sizing: border-box;
+    border-image: none;
     margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border-color);
+    padding: clamp(14px, 2vw, 24px);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--selected-fill) 22%, var(--menu-background));
+}
+.offline-snapshot-box h3 { margin: 0 0 6px; }
+.offline-snapshot-box .small-description { max-width: 65ch; line-height: 1.65; padding: 0; margin: 0; }
+.cache-breakdown > summary, #snapshotTools > summary {
+    cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--title);
+    padding: 8px 0;
+}
+.cache-table-scroll { max-width: 100%; overflow-x: auto; }
+#snapshotTools { border-top: 1px solid var(--border-color); padding-block-start: 5px; }
+#offlineSnapshotSection button, #snapshotTools a { max-width: 100%; white-space: normal; }
+#clearOfflineSnapshotBtn { color: var(--server-node-unavailable); background: transparent; border-color: currentColor; }
+#snapshotReleaseInfo { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.offline-snapshot-fetch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 14px 0 8px;
+    font-size: 13px;
+    color: var(--description);
+}
+.offline-snapshot-fetch > [hidden] { display: none !important; }
+#fetchSnapshotBtn {
+    background: var(--selected-fill);
+    color: var(--selected-ink);
+    font-weight: 600;
+    min-height: 40px;
+    padding-inline: 18px;
+    border-radius: 14px;
 }
 .offline-snapshot-status {
     margin: 8px 0 10px;

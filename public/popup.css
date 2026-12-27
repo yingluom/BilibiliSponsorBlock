@@ -270,6 +270,33 @@ select {
 	border-color: var(--popup-line);
 }
 
+.segmentGroup {
+    margin: 4px 14px;
+    border: 1px solid var(--popup-line);
+    border-radius: 7px;
+    background: var(--sb-grey-bg-color);
+}
+.segmentGroup .votingButtons {
+    margin: 0;
+    border-color: transparent;
+}
+.similarSegments > summary {
+    padding: 5px 9px;
+    text-align: left;
+    color: var(--popup-action-ink);
+    font-size: 12px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.similarSegments > summary:is(:hover, :focus-visible),
+.similarSegments[open] > summary {
+    background: var(--popup-action);
+}
+.similarSegments .votingButtons {
+    border-top-color: var(--popup-line);
+    border-radius: 0;
+}
+
 /*
  * Individual segments summaries (clickable <summary>)
  */
@@ -287,6 +314,14 @@ select {
 }
 .segmentSummary > div {
 	text-align: left;
+}
+.segmentSummary > div:first-child {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+.segmentSummary .dot {
+    flex-shrink: 0;
 }
 
 .segmentSummary::-webkit-details-marker {
@@ -371,10 +406,16 @@ select {
 	cursor: pointer;
 	border: none;
 	flex: 1;
-	padding: 10px 12px;
+	min-width: 0;
+	padding: 10px 6px;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
 	font-size: 12.5px;
 	font-weight: 500;
 	transition: background-color 0.16s ease-in-out;
+}
+.sbControlsMenu-item[aria-pressed] {
+	flex-grow: 1.25;
 }
 .sbControlsMenu-item:hover {
 	background-color: var(--popup-hover);

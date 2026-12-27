@@ -7,6 +7,7 @@ import Config from "../../config";
 import { Message, RefreshSegmentsResponse } from "../../messageTypes";
 import { SponsorTime } from "../../types";
 import { exportTimes } from "../../utils/exporter";
+import { groupSimilarSkips } from "../../utils/segmentGroups";
 import PopupSegment from "./PopupSegment";
 
 const BUTTON_REFRESH_DURATION = 349;
@@ -132,16 +133,14 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
 
     //display the video times from the array at the top, in a different section
     displayDownloadedSponsorTimes(sponsorTimes: SponsorTime[], time: number) {
-        // Sort list by start time
-        const downloadedTimes = sponsorTimes
-            .sort((a, b) => a.segment[1] - b.segment[1])
-            .sort((a, b) => a.segment[0] - b.segment[0]);
+        const downloadedTimes = [...sponsorTimes].sort((a, b) =>
+            a.segment[0] - b.segment[0] || a.segment[1] - b.segment[1]);
 
         this.setState(prev => ({...prev, downloadedTimes: downloadedTimes, currentTime: time}));
     }
 
     private SegmentList(): React.ReactNode[] {
-        return this.state.downloadedTimes.map((seg) => (
+        const row = (seg: SponsorTime) => (
             <PopupSegment
                 segment={seg}
                 time={this.state.currentTime}
@@ -150,8 +149,20 @@ class VideoInfo extends React.Component<VideoInfoProps, VideoInfoState> {
                 sendTabMessage={this.props.sendTabMessage}
                 sendTabMessageAsync={this.props.sendTabMessageAsync}
                 copyToClipboard={this.props.copyToClipboard}
-            ></PopupSegment>
-        ));
+            />
+        );
+        return groupSimilarSkips(this.state.downloadedTimes).map(([first, ...others]) => {
+            if (!others.length) return row(first);
+            return (
+                <div className="segmentGroup" key={first.UUID}>
+                    {row(first)}
+                    <details className="similarSegments">
+                        <summary>{uiMessage("popupSimilarSegments", String(others.length))}</summary>
+                        {others.map(row)}
+                    </details>
+                </div>
+            );
+        });
     }
 
     render() {
