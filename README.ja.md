@@ -1,11 +1,17 @@
 <p align="center">
-  <img src="public/icons/IconSponsorBlocker256px.png" width="72" height="72" alt="空降助手 コミュニティ版" />
+  <a href="https://yingluom.github.io/ja/#install" title="インストール"><img src="public/icons/IconSponsorBlocker256px.png" width="72" height="72" alt="空降助手 コミュニティ版" /></a>
 </p>
 
 <h1 align="center">空降助手 · コミュニティ版</h1>
 
 <p align="center">
   視聴者が登録した区間をもとに、Bilibili のスポンサー紹介や OP・ED、高評価の呼びかけを自動でスキップ。<br />倍速で再生したり、<kbd>Enter</kbd> で元に戻したり、投稿者ごとに OP の長さを指定したりできます。
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe" title="Chrome に追加"><img src="docs/media/chrome.png" width="24" height="24" align="middle" alt="" />&nbsp;<b>Chrome</b></a>&ensp;
+  <a href="https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb" title="Edge に追加"><img src="docs/media/edge.png" width="24" height="24" align="middle" alt="" />&nbsp;<b>Edge</b></a>&ensp;
+  <a href="https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/" title="Firefox に追加"><img src="docs/media/firefox.png" width="24" height="24" align="middle" alt="" />&nbsp;<b>Firefox</b></a>
 </p>
 
 <p align="center">
@@ -26,23 +32,32 @@
 
 ## 1. インストール
 
-| ブラウザー | インストール | 更新と補足 |
+| ブラウザー | ストア版・自動更新 | 手動インストール（PC） |
 | --- | --- | --- |
-| **Chrome** | [**Chrome に追加**][ch] | インストール後に開いている Bilibili のタブを再読み込みします。 |
-| **Edge** | [**Edge に追加**][edge] | Microsoft Edge アドオンからインストールできます。 |
-| **Firefox** | [**Firefox に追加**][fx] | デスクトップ 140 以降、Android 142 以降。GitHub の Firefox 用 ZIP はテスト用です。 |
+| **Chrome** | [**Chrome に追加**][ch] | [Chrome ZIP][chrome] |
+| **Edge** | [**Edge に追加**][edge] | [Edge ZIP][edgezip] |
+| **Firefox** | [**Firefox に追加**][fx] | ストア版を推奨。GitHub の ZIP はテスト専用です。 |
 
-- **ストア版**は審査を経てストアに公開された後、ブラウザーが自動更新します。GitHub へのコミットや ZIP の公開だけでは更新されません。
-- **ZIP 版の導入**　[Chrome 用 ZIP][chrome] または[リリースページ][release]の `Edge-*.zip` を固定のフォルダーに展開します。`chrome://extensions` または `edge://extensions` で開発者モードを有効にし、`manifest.json` があるフォルダーを読み込みます。
-- **ZIP 版の更新**　更新確認は毎日・毎週・オフから選べます。拡張機能を削除せず、導入時と同じ種類の ZIP を元のフォルダーに上書きします。「再読み込み」を押し、動画ページを更新してください。Edge 用 ZIP の 1.0.7.3 をお使いの場合は[リリースページ][release]から `Edge-*.zip` を選んでください。
+[配布ファイル・ソースコード・チェックサム](https://yingluom.github.io/r/) · [旧版からの移行](#id-とスキップ集計を復元する) · [プライバシー][privacy]
 
-[配布ファイル・チェックサム・ソースコード](https://yingluom.github.io/r/)
+- **ストア版**　各ストアでの審査と公開が済むと、ブラウザーが自動で更新します。GitHub のリリースだけでは更新されません。Firefox は PC 版 140 以降、Android 版 142 以降が対象です。
+- **ZIP 版の導入**　上の表か[このリポジトリのリリースページ][release]から入手し、`SHA256SUMS.txt` と照合します。固定のフォルダーに展開し、`chrome://extensions` または `edge://extensions` で開発者モードを有効にして、`manifest.json` があるフォルダーを読み込みます。
+- **ZIP 版の更新**　先にバックアップを取ります。拡張機能を削除せず、**導入時と同じ種類**の ZIP を元のフォルダーに上書きし、「再読み込み」を押して動画ページを更新してください。更新確認ではダウンロードリンクを表示します。毎日・毎週・オフから選べます。
+
+**Edge で Chrome のリンクが表示される場合**　Chrome ウェブストア経由の拡張機能は引き続き同じストアから更新されます。[1.0.7.3][previous] の Edge 用 ZIP からは、手動で [Edge 用 ZIP][edgezip] を選んでください。1.0.8 以降、Edge ストア版は Microsoft Edge アドオンに移動し、Edge 用 ZIP の更新確認では Edge 用だけを案内します。
 
 モバイル向けには、独立して運営されている [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus) がコミュニティ API に対応しています。
 
 ---
 
 ## 2. 画面と機能
+
+### 1.0.8 の主な変更点
+
+- **動画の切り替え**　エピソードやパートを切り替えると、各動画の区間を読み込みます。国際版のレイアウトでサイドバーが隠れる問題を修正しました。タイムアウト時には再試行するか、閉じてブラウザーのツールバーから開けます。
+- **転載動画**　概要欄の YouTube 動画が 1 件なら「概要欄から入力」で取り込めます。入力だけで関連付けは公開されません。転載元とパートを確認してから送信してください。連携後は区間を手動で更新できます。
+- **投稿と設定**　下書きを残したまま全 12 カテゴリの説明をオフラインで読めます。設定は端末内で検索でき、↑ ↓ で選択、Enter で移動、Esc で閉じます。Firefox で投稿の許可ボタンが反応しない問題も修正しました。
+- **バックアップとオフラインデータ**　ID と自分のスキップ集計を別々に復元できます。オフラインデータの読み込み時に除外した重複件数を表示し、形式が不正な場合は最初のエラー行を示して元のデータを保持します。
 
 <p>
   <a href="https://yingluom.github.io/ja/c/">統計</a> ·
@@ -62,14 +77,6 @@
 - [稼働状況](https://yingluom.github.io/ja/u/)では端末からの接続と過去 24 時間のサーバー自己診断（48 回分）を別々に確認できます。異常や記録漏れがあるときは、履歴で「異常と未記録のみ」を選んで絞り込めます。[速度測定][speedtest] では選択した場合のみ既定のローカルミラーに接続します。
   [![公式サイト](docs/media/website.png)](docs/media/website.png)
 
-> **1.0.8 の変更点**　[1.0.7.3][previous] からの主な変更です。配布中のバージョンは[リリースページ][release]でご確認ください。各ストアの更新時期は異なる場合があります。
->
-> - 投稿メニューの「ガイドを読む」やカテゴリ横の「?」から、全 12 カテゴリの説明をオフラインで読めます。プレーヤーに戻っても下書きは残ります。
-> - 転載動画では「概要欄から入力」を押すと、概要欄にある唯一の YouTube 動画が入力されます。入力だけで関連付けが公開されることはありません。転載元とパートを確認して「送信」を押してください。連携後は区間を手動で更新できます。
-> - 設定の虫眼鏡から「オフライン」「接続先」「ショートカット」などを端末内で検索できます。↑ ↓ で選択し、Enter で移動、Esc で閉じます。
-> - 「バックアップ」で ID とスキップ集計を個別に復元できます。オフラインデータの取り込み時には除外した重複件数を表示し、形式に誤りがあれば最初のエラー行を示して元のデータを保持します。
-> - 動画を切り替えた際に前のエピソードの区間が残る問題と、Firefox で投稿の許可ボタンが反応しない問題を修正しました。
-
 ---
 
 ## 3. ノード速度測定とローカルミラー
@@ -83,20 +90,23 @@
 ## 4. よくある質問とプライバシー
 
 - **Firefox で投稿できない場合**　権限を求められたらポップアップまたは設定でコミュニティ貢献を有効にしてください。旧版では許可後も 502 が表示されることがあります。1.0.7.3 以降に更新し、動画ページを再読み込みしてください。解決しない場合はブラウザーと拡張機能のバージョン、エラーコード、再現手順を添えて[ご報告ください][report]。
-- **設定のバックアップは公開しないでください。** コミュニティ ID や端末内のニックネームが含まれる場合があります。区間の共有には匿名データをお使いください。
 - **「再読み込み」を押してもバージョンが変わらない場合**　このボタンはローカルファイルを読み直すだけです。`chrome://extensions` または `edge://extensions` の「詳細」で読み込み元を確認し、新しい `manifest.json` がそのフォルダーにあるか確認してください。
-- **移行後に投稿数が 0 になった場合**　貢献記録が表示されている拡張機能は残してください。1.0.6 のメイン設定にはコミュニティ ID が含まれません。元の端末で「その他のデータ」から `OtherData` を書き出してください。1.0.7 以降は元の ID が残る端末でメイン設定を再度書き出す方法もあります。移行先のデータを先に保存してから、対応する項目で読み込みます。
 - **[プライバシー][privacy]**　照会には動画とパートの ID を使います。転載動画の照合時には元の動画 ID と再生時間も送信する場合があります。投票と投稿にはコミュニティ ID を使います。スキップ集計の送信は設定で無効にできます。
 
-### ID またはスキップ集計だけを移行する
+### ID とスキップ集計を復元する
 
-1.0.8 以降では「設定 → バックアップ → 別の端末に移行」を開きます。以前のバージョンでは上の手順をご利用ください。
+端末の変更や ZIP 版からストア版への移行時は、貢献記録が表示される元の拡張機能を残してください。移行先の 1.0.8 以降で「設定 → バックアップ → 別の端末に移行」を開き、現在のデータを保存してから「バックアップを確認」を選びます。ファイルの確認は端末内で行います。
 
-1. 元の端末で「ID を書き出す」を選びます。移行先の ID も別途保存し、「バックアップを確認」を選びます。従来の `OtherData` や `Config` も端末内で確認できます。
-2. 両方の端末で同じコミュニティサーバーを選び、ファイルと元の端末の照合コードが一致したら「ID だけを復元」を選びます。更新すると、投稿数や他の人のスキップ回数と短縮時間が両端末に反映されます。別々の ID の記録は合算されません。
-3. 自分のスキップ回数はブラウザーに保存されます。メイン設定から「スキップ集計だけを復元」を選び、数値を確認して上書きできます。ID 専用ファイルには集計が含まれません。
+| 移行元のバージョン | 移行元で保存するファイル |
+| --- | --- |
+| 1.0.6 | ID の移行には「その他のデータ」から `OtherData` を保存します。`Config` には自分のスキップ集計が含まれる場合がありますが、ID は含まれません。 |
+| 1.0.7 以降 | 元の ID が残っている端末で `Config` または `OtherData` を改めて書き出します。 |
+| 1.0.8 以降 | ID だけを移す場合は「ID を書き出す」を使えます。専用の `Identity` ファイルにはスキップ集計は含まれません。 |
 
-コミュニティ ID がない場合、表示名・照合コード・旧ユーザー ID だけでは貢献記録を復元できません。バックアップやその内容を Issue に投稿しないでください。
+- **投稿数や他の人の短縮時間**　両端末で同じコミュニティサーバーを選びます。ファイルと元の端末の照合コードを比べ、「ID だけを復元」から「貢献記録を更新」に進みます。すでに同じ ID なら更新だけで済みます。復元すると現在のサーバーの ID とローカルの表示名が置き換わります。別々の ID の貢献記録は合算できません。
+- **自分のスキップ回数と短縮時間**　元の端末の `Config` を確認して「スキップ集計だけを復元」を選びます。確定すると現在の値がバックアップの値で上書きされ、合算はされません。
+
+**バックアップは自分だけで保管してください。** 表示名、照合コード、旧ユーザー ID だけでは失った ID を復元できません。ID ファイル、バックアップ、コピーした設定内容、照合コード、Cookie を Issue やチャットに投稿しないでください。
 
 ---
 
@@ -120,14 +130,15 @@ npm test
 [コミュニティ API](docs/community-api.md) · [サーバー](worker/README.md) · [ブラウザーテスト](docs/playwright-e2e.md) · [貢献ガイド](CONTRIBUTING.md)
 
 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) と [SponsorBlock](https://github.com/ajayyy/SponsorBlock) を基に独立コミュニティが保守しています。
-[GPL-3.0](LICENSE) · [Worker ライセンス](worker/LICENSE) · [データライセンス](https://bsbc.pages.dev/l) · [ロードマップ](ROADMAP.md) · [互換性一覧](COMPATIBILITY.md)
+[GPL-3.0](LICENSE) · [Worker ライセンス](worker/LICENSE) · [データライセンス](https://bsbc.pages.dev/l) · [ロードマップ](ROADMAP.md) · [互換性一覧](COMPATIBILITY.md) · [ブラウザーのアイコン](https://github.com/alrra/browser-logos/tree/58881b84c4d73adc03c06fa2c275a7abee02d935/src)
 
-[ch]: https://bsbc.pages.dev/ch
+[ch]: https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe
 [edge]: https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb
-[fx]: https://bsbc.pages.dev/fx
+[fx]: https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/
 [release]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest
 [previous]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3
 [chrome]: https://yingluom.github.io/d/
+[edgezip]: https://yingluom.github.io/ez/
 [demo]: https://bsbc.pages.dev/v
 [speedtest]: https://yingluom.github.io/ja/n/
 [archive]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-12-12

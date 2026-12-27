@@ -23,6 +23,16 @@ try {
         assert.ok(redirects.includes(`/${slug} ${url} 302`), "Pages redirect " + slug);
         assert.ok(readFileSync(join(root, slug, "index.html"), "utf8").includes("0; url=" + url + '"'), "HTML redirect " + slug);
     }
+    const installHints = {
+        "/": "跳转到安装选项", "/zh-CN/": "跳转到安装选项", "/zh-TW/": "前往安裝選項",
+        "/en/": "Go to installation options", "/ja/": "インストール方法を見る",
+    };
+    for (const prefix of ["/", "/zh-TW/", "/en/", "/ja/"]) {
+        for (const subpage of ["c", "u", "n"]) {
+            const source = readFileSync(join(root, prefix, subpage, "index.html"), "utf8");
+            assert.ok(source.includes(`<a class="brand" href="${prefix}">`), prefix + subpage + " brand returns home");
+        }
+    }
     browser = await chromium.launch({ channel: "chromium" });
     for (const [agent, target, width] of [
         ["Chrome/140.0 Edg/140.0", "/e", 1280], ["Chrome/140.0", "/ch", 1024],
@@ -38,7 +48,7 @@ try {
             const path = join(root, pathname.endsWith("/") ? pathname + "index.html" : pathname);
             return route.fulfill({ path, ...(path.endsWith(".mjs") && { contentType: "text/javascript" }) });
         });
-        for (const locale of ["/", "/zh-CN/", "/zh-TW/", "/en/", "/ja/"]) {
+        for (const [locale, hint] of Object.entries(installHints)) {
             await page.goto(base + locale);
             const label = agent + " " + locale;
             assert.equal(await page.locator("#browser-download").getAttribute("href"), target, label);
@@ -46,6 +56,19 @@ try {
             assert.equal(await page.locator('#install a[href="/ez"]').count(), 1, label);
             assert.equal(await page.locator('link[rel="alternate"]').count(), 4, label);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + " overflows");
+            const brand = page.locator("nav a.brand");
+            assert.equal(await brand.getAttribute("href"), "#install", label);
+            assert.equal(await brand.getAttribute("title"), hint, label);
+            assert.equal(await brand.getAttribute("aria-label"), (await brand.textContent()) + " · " + hint, label);
+            assert.equal(await brand.locator("img").getAttribute("src"), "/icon.png", label);
+            if (width === 1024) await brand.press("Enter");
+            else await brand.locator("img").click();
+            assert.equal(page.url(), base + locale + "#install", label);
+            assert.ok(await page.evaluate(() => {
+                const nav = document.querySelector("nav").getBoundingClientRect();
+                const title = document.querySelector("#install-title").getBoundingClientRect();
+                return document.activeElement.id === "install" && title.top >= Math.max(0, nav.bottom) && title.bottom <= innerHeight;
+            }), label + " installation heading should be focused and visible below the navigation");
             assert.deepEqual(errors, [], label);
         }
         await page.close();

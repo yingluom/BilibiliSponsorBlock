@@ -1,11 +1,17 @@
 <p align="center">
-  <img src="public/icons/IconSponsorBlocker256px.png" width="72" height="72" alt="空降助手 · 社区版" />
+  <a href="https://yingluom.github.io/#install" title="安装扩展"><img src="public/icons/IconSponsorBlocker256px.png" width="72" height="72" alt="空降助手 · 社区版" /></a>
 </p>
 
 <h1 align="center">空降助手 · 社区版</h1>
 
 <p align="center">
   在 Bilibili 自动跳过社区标注的赞助口播、片头片尾和三连提醒。<br />也可以倍速看完、按 <kbd>Enter</kbd> 撤销，或只为某个 UP 主设置固定片头。
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe" title="添加至 Chrome"><img src="docs/media/chrome.png" width="24" height="24" align="middle" alt="" />&nbsp;<b>Chrome</b></a>&ensp;
+  <a href="https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb" title="添加至 Edge"><img src="docs/media/edge.png" width="24" height="24" align="middle" alt="" />&nbsp;<b>Edge</b></a>&ensp;
+  <a href="https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/" title="添加至 Firefox"><img src="docs/media/firefox.png" width="24" height="24" align="middle" alt="" />&nbsp;<b>Firefox</b></a>
 </p>
 
 <p align="center">
@@ -26,23 +32,32 @@
 
 ## 1. 安装
 
-| 浏览器 | 安装方式 | 说明与更新 |
+| 浏览器 | 商店安装 · 自动更新 | 手动安装（桌面） |
 | --- | --- | --- |
-| **Chrome** | [**添加至 Chrome**][ch] | 安装后刷新已打开的 B 站页面。 |
-| **Edge** | [**添加至 Edge**][edge] | 在 Microsoft Edge 加载项商店安装。 |
-| **Firefox** | [**添加至 Firefox**][fx] | 桌面 140+ 与 Android 142+。GitHub 的 Firefox ZIP 仅供测试。 |
+| **Chrome** | [**添加至 Chrome**][ch] | [Chrome ZIP][chrome] |
+| **Edge** | [**添加至 Edge**][edge] | [Edge ZIP][edgezip] |
+| **Firefox** | [**添加至 Firefox**][fx] | 推荐商店版，GitHub ZIP 仅供测试 |
 
-- **商店版**由浏览器在商店审核上架后自动更新。GitHub 提交代码或发布 ZIP 不会直接更新已安装的商店版。
-- **首次安装 ZIP**　选择 [Chrome ZIP][chrome] 或[发布页][release]中的 `Edge-*.zip`。解压到固定目录，在 `chrome://extensions` 或 `edge://extensions` 开启开发者模式，加载含 `manifest.json` 的文件夹。
-- **更新 ZIP**　设置里可选每天、每周检查或关闭提醒。请下载与原安装包匹配的 ZIP，覆盖原目录，点「重新加载」并刷新视频页。不要先卸载。使用 1.0.7.3 Edge ZIP 的用户请手动在[发布页][release]选择 `Edge-*.zip`。
+[版本、源码与校验文件](https://yingluom.github.io/r/) · [旧版备份与迁移](#恢复社区身份和跳过记录) · [隐私说明][privacy]
 
-[安装包、校验文件与源码](https://yingluom.github.io/r/)
+- **商店版**　各商店审核进度独立。浏览器会在对应版本上架后自动更新，GitHub 发布不会直接推送到商店。Firefox 需桌面版 140+ 或 Android 142+。
+- **首次安装 ZIP**　从上表或[本仓库的发布页][release]下载，按 `SHA256SUMS.txt` 核对文件。解压到固定目录，在 `chrome://extensions` 或 `edge://extensions` 开启开发者模式，加载含 `manifest.json` 的文件夹。
+- **更新 ZIP**　先备份，保留原扩展。下载与原安装包类型一致的 ZIP，解压覆盖原目录，点「重新加载」并刷新视频页。每天或每周检查只提供下载链接，也可关闭提醒。
+
+**在 Edge 里看到 Chrome 链接？** 从 Chrome 应用商店安装的副本仍跟随原商店。使用 [1.0.7.3][previous] 的 Edge ZIP 时，请手动选 [Edge ZIP][edgezip]。1.0.8 起，Edge 商店版指向 Microsoft Edge 加载项，Edge ZIP 在「检查更新」中只提供 Edge 包。
 
 移动端可参考独立维护的 [yzhao-iop/PiliPlus](https://github.com/yzhao-iop/PiliPlus)，该客户端已接入社区接口。
 
 ---
 
 ## 2. 界面与功能
+
+### 1.0.8 亮点
+
+- **切换视频**　切换合集或分 P 后重新查找片段。修复国际版布局隐藏侧栏的问题。侧栏加载超时可重试、关闭，或直接从浏览器工具栏打开。
+- **搬运视频**　简介里只有一个 YouTube 来源时，点「从简介填入」。核对来源和分 P 后再提交，填入本身不会公开关联。绑定后可手动刷新片段。
+- **标注与设置**　提交菜单可离线查阅 12 类标注说明，返回后保留草稿。设置页支持本机搜索，用 ↑ ↓ 选择、Enter 跳转、Esc 关闭。修复 Firefox 贡献授权按钮无响应。
+- **备份与离线数据**　社区身份与个人跳过记录可分开恢复。导入离线标注时显示去重数量，遇到格式错误会指出首个问题行并保留原数据。
 
 <p>
   <a href="https://yingluom.github.io/c/">社区数据</a> ·
@@ -62,14 +77,6 @@
 - [服务状态](https://yingluom.github.io/u/)区分本机网络与过去 24 小时的 48 个自检时段。有异常或缺测时，可展开记录并勾选「仅看异常和缺测」。[测速页][speedtest]仅在勾选本机镜像后访问默认本地端口。
   [![项目官网](docs/media/website.png)](docs/media/website.png)
 
-> **1.0.8 的变化**　以下改动以 [1.0.7.3][previous] 为对照。可下载版本见[发布页][release]，各商店更新时间可能不同。
->
-> - 点提交菜单的「阅读指南」或分类旁的「?」，可离线查看 12 类标注说明。返回播放器时草稿仍在。
-> - 绑定搬运视频时，点「从简介填入」提取简介中唯一的 YouTube 来源。填入不会自动公开关联。请核对来源和分 P，再点「提交」。绑定后可手动刷新片段。
-> - 用设置页的放大镜搜索「离线」「测速」或「快捷键」。↑ ↓ 选择，Enter 跳转，Esc 关闭。搜索在本机完成。
-> - 「备份/恢复」可单独恢复社区身份或跳过记录。离线包导入显示去重数量，格式错误时指出首个问题行并保留旧数据。
-> - 修复切换合集时沿用上一集片段、Firefox 贡献授权按钮无响应的问题。
-
 ---
 
 ## 3. 节点测速与本地镜像
@@ -83,20 +90,23 @@
 ## 4. 常见问题与隐私
 
 - **Firefox 提交失败？** 如果提示未授权，请在弹窗或设置中启用社区贡献。旧版授权后仍可能误报 502，请升级到 1.0.7.3 或更新版本并刷新视频页。若已授权仍报错，请附浏览器和扩展版本、错误码及复现步骤[反馈问题][report]。
-- **请勿分享设置备份**。备份可包含社区身份和本地昵称。需要共享标注时，只分享匿名数据包。
 - **点了重新加载，版本号没变？** 这个按钮只能重读本地文件。在 `chrome://extensions` 或 `edge://extensions` 的「详细信息」中核对加载路径，确认新版 `manifest.json` 已覆盖到这一层。
-- **换设备后提交数变成 0？** 先保留仍能显示贡献的那份扩展。1.0.6 的主配置文件不含社区身份，请在原设备「备份/恢复 → 导入/导出所有其他数据」保存 `OtherData` 文件。1.0.7 起也可以从保有原身份的设备重新导出主配置。先备份目标设备，再在对应栏目导入。
 - **[隐私说明][privacy]**　查询使用 BV 号和分 P 标识。搬运匹配还可能发送来源视频编号和时长。投票或投稿会用到社区身份。可在设置关闭跳过统计上报。
 
-### 只迁移社区身份或跳过记录
+### 恢复社区身份和跳过记录
 
-从 1.0.8 起，打开「设置 → 备份/恢复 → 跨设备迁移」。如果版本较旧，请按上面的步骤操作。
+换设备或从 ZIP 改用商店版后，先保留能看到原贡献的那份扩展。1.0.8 起，在目标设备打开「设置 → 备份/恢复 → 跨设备迁移」，先备份当前数据，再点「检查备份文件」。文件检查在本机完成。
 
-1. 在原设备选择「导出社区身份」。在目标设备先备份自己的身份，再点「检查备份文件」。也可以直接检查旧版的 `OtherData` 或 `Config` 文件。检查只在本机进行。
-2. 确认两端使用同一社区服务器，核对文件与原设备的身份核对码，再点「仅恢复社区身份」。刷新后，提交数、帮助他人跳过次数和节省时间来自同一份服务器记录。不同身份的贡献不会合并。
-3. 「您已跳过」来自扩展保存在浏览器中的统计。需要时从主配置选择「仅恢复跳过记录」，确认新旧数值后覆盖，不会累加。专用身份文件不含这项记录。
+| 原设备版本 | 从原设备导出什么 |
+| --- | --- |
+| 1.0.6 | 在「导入/导出所有其他数据」保存 `OtherData`。主配置 `Config` 不含社区身份，仍可检查个人跳过记录。 |
+| 1.0.7 起 | 在仍保有旧身份的设备上重新导出 `Config` 或 `OtherData`。 |
+| 1.0.8 起 | 只迁移身份可选「导出社区身份」。专用 `Identity` 文件不含个人跳过记录。 |
 
-如果只剩不含社区身份的备份，昵称、核对码和旧版用户 ID 都无法找回原贡献。请勿把备份文件或其中的内容发到 Issue。
+- **找回提交数和帮助他人的统计**　两端选同一社区服务器。核对备份与原设备的身份核对码后，选「仅恢复社区身份」，再点「刷新社区统计」。若提示身份一致，直接刷新即可。恢复会替换当前服务器的身份和本地昵称，两个身份的贡献不会合并。
+- **找回自己的跳过次数和节省时间**　检查原设备的 `Config`，选择「仅恢复跳过记录」。确认后用备份值覆盖现有数字，不会累加。
+
+**请把备份留给自己。** 昵称、核对码和旧版用户 ID 都无法代替缺失的社区身份。请勿在 Issue 或聊天中发送身份文件、设置备份、复制出的配置、核对码或 Cookie。
 
 ---
 
@@ -120,14 +130,15 @@ npm test
 [社区查询 API](docs/community-api.md) · [服务端](worker/README.md) · [浏览器测试](docs/playwright-e2e.md) · [贡献指南](CONTRIBUTING.md)
 
 基于 [hanydd/BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 与 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 开发，按独立社区版维护。
-[GPL-3.0](LICENSE) · [服务端协议](worker/LICENSE) · [数据许可](https://bsbc.pages.dev/l) · [维护清单](ROADMAP.md) · [兼容性](COMPATIBILITY.md)
+[GPL-3.0](LICENSE) · [服务端协议](worker/LICENSE) · [数据许可](https://bsbc.pages.dev/l) · [维护清单](ROADMAP.md) · [兼容性](COMPATIBILITY.md) · [浏览器图标](https://github.com/alrra/browser-logos/tree/58881b84c4d73adc03c06fa2c275a7abee02d935/src)
 
-[ch]: https://bsbc.pages.dev/ch
+[ch]: https://chromewebstore.google.com/detail/jknlpoolafhfiiokeflifkdkdpngmbbe
 [edge]: https://microsoftedge.microsoft.com/addons/detail/pchlimppjijogdbbpchdecmjkkhedlpb
-[fx]: https://bsbc.pages.dev/fx
+[fx]: https://addons.mozilla.org/firefox/addon/bilibilisponsorblock-community/
 [release]: https://github.com/yingluom/BilibiliSponsorBlock/releases/latest
 [previous]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/community-1.0.7.3
 [chrome]: https://yingluom.github.io/d/
+[edgezip]: https://yingluom.github.io/ez/
 [demo]: https://bsbc.pages.dev/v
 [speedtest]: https://yingluom.github.io/n/
 [archive]: https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-12-12

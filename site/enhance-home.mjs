@@ -124,7 +124,8 @@ export function enhanceHome(html,locale,statsPath,title){
     const repoLabel={"zh-CN":"在 GitHub 上查看源码与贡献","zh-TW":"在 GitHub 檢視原始碼與參與貢獻",en:"Explore the project on GitHub",ja:"GitHub でソースと参加方法を見る"}[locale];
     const origin="https://yingluom.github.io";
     const homeUrl=lang=>origin+(lang==="zh-CN"?"/":"/"+lang+"/");
-    const pageTitle=html.match(/<title>([^<]+)<\/title>/)[1]+" · "+hc.h1.replace("\n",locale==="en"?" ":"");
+    const brandName=html.match(/<title>([^<]+)<\/title>/)[1];
+    const pageTitle=brandName+" · "+hc.h1.replace("\n",locale==="en"?" ":"");
     const metadata=`<title>${pageTitle}</title><meta name="description" content="${hc.sub}">`+
         `<link rel="canonical" href="${homeUrl(locale)}">`+
         Object.keys(heroCopy).map(lang=>`<link rel="alternate" hreflang="${lang}" href="${homeUrl(lang)}">`).join("")+
@@ -147,6 +148,13 @@ export function enhanceHome(html,locale,statsPath,title){
         ja:["メインナビゲーション","日本語","稼働状況","動画で試す","速度測定"],
     }[locale];
     const edition="v" + stableVersion;
+    const installHint={
+        "zh-CN":"跳转到安装选项", "zh-TW":"前往安裝選項",
+        en:"Go to installation options", ja:"インストール方法を見る",
+    }[locale];
+    const installLink=brand=>brand
+        .replace(/href="[^"]*"/,`href="#install" title="${installHint}" aria-label="${brandName} ${edition} · ${installHint}"`)
+        .replace("</a>",` <span class="edition-tag">${edition}</span></a>`);
     const statusPath=locale==="zh-CN"?"/u/":"/"+locale+"/u/";
     const speedtestPath=locale==="zh-CN"?"/n/":"/"+locale+"/n/";
     const previewLabel={"zh-CN":"观看实际操作录屏 (MP4)","zh-TW":"觀看實際操作錄影 (MP4)",en:"Watch screen recording (MP4)",ja:"操作録画を見る (MP4)"}[locale];
@@ -177,8 +185,8 @@ export function enhanceHome(html,locale,statsPath,title){
 
     const metricBand=`<section class="metric-band" id="overview" aria-label="Community statistics"><dl>${[segments,authors,hits,minutes].map(k=>'<div><dt>'+k+'</dt><dd>—</dd></div>').join("")}</dl><p role="status" hidden>${error}</p></section>`;
 
-    const installSection=`<section id="install" class="dir-section">`+
-      `<div class="dir-aside"><h2>${install}</h2><p>${hc.installLead}</p><a href="/k">${platforms} →</a></div>`+
+    const installSection=`<section id="install" class="dir-section" tabindex="-1" aria-labelledby="install-title">`+
+      `<div class="dir-aside"><h2 id="install-title">${install}</h2><p>${hc.installLead}</p><a href="/k">${platforms} →</a></div>`+
       `<ul class="dir-list">`+
         `<li><div class="dir-info"><h3>Chrome</h3><p>${hc.chromeDesc}</p></div><div class="dir-actions"><a class="primary" href="${chromeStorePath}">${choices[0]}</a></div></li>`+
         `<li><div class="dir-info"><h3>${firefoxTitle}</h3><p>${firefoxBody}</p></div><div class="dir-actions"><a href="${firefoxStorePath}">${firefoxCta}</a></div></li>`+
@@ -191,7 +199,8 @@ export function enhanceHome(html,locale,statsPath,title){
     const hubSection=`<section id="community-hub"><h2>${hb.title}</h2><ul class="hub-list">${hb.items.map(([href,h,p])=>`<li><a href="${href}"><div><strong>${h}</strong><span>${p}</span></div><span class="hub-arrow" aria-hidden="true">→</span></a></li>`).join("")}</ul></section>`;
 
     return html.replace(/<nav[^>]*>(<a class="brand".*?<\/a>)(.*?)<\/nav>/, (_,brand,languages) =>
-        `<a class="skip" href="#main">${skip}</a><nav aria-label="${navWords[0]}">${brand.replace("</a>",` <span class="edition-tag">${edition}</span></a>`)}<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><a href="${speedtestPath}">${navWords[4]}</a><a href="${statusPath}">${navWords[2]}</a><details class="languages"><summary>${navWords[1]}</summary><div>${languages}</div></details><select id="theme"></select></nav>`)
+        `<a class="skip" href="#main">${skip}</a><nav aria-label="${navWords[0]}">${installLink(brand)}<a href="#install">${install}</a><a href="/${statsPath}/">${title}</a><a href="${speedtestPath}">${navWords[4]}</a><a href="${statusPath}">${navWords[2]}</a><details class="languages"><summary>${navWords[1]}</summary><div>${languages}</div></details><select id="theme"></select></nav>`)
+      .replace("</style>", "#install,#main{scroll-margin-top:5rem}@media(max-width:1024px){#install,#main{scroll-margin-top:8rem}}@media(max-width:640px){#install,#main{scroll-margin-top:.75rem}}</style>")
       .replace(/<title>[^<]+<\/title>/,metadata)
       .replace('<main>','<main id="main" tabindex="-1">')
       .replace('href="/u"',`href="${statusPath}"`)
