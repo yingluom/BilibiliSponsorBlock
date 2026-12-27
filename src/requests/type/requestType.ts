@@ -9,6 +9,12 @@ export interface FetchResponse {
 
 /** 仅控制本地请求行为，不编码到请求体、查询参数或请求头。 */
 export interface RequestClientOptions {
+    /** Reject a hash lookup if the configured servers changed during a cache read. */
+    serverSignature?: string;
+    /** Private tabs bypass both persistent cache buckets and the HTTP cache. */
+    privateTab?: boolean;
+    /** A request pinned to the primary may not be forwarded by an HTTP redirect. */
+    preventRedirect?: boolean;
     httpsOnly?: boolean;
     /** Per-request transport timeout, in milliseconds. */
     timeoutMs?: number;

@@ -7,6 +7,7 @@ import { callAPI, getReadOnlyServerAddress } from "../background-request-proxy";
 import { readResponseText } from "../readResponseText";
 import { FetchResponse, SegmentResponse } from "../type/requestType";
 import { segmentsCache } from "./backgroundCache";
+import { legacyCacheScope } from "./legacyCache";
 import { lookupOfflineSegments } from "../offlineSnapshot";
 
 // Exact-segment cache entries carry their fetch time so fresh entries can be
@@ -32,20 +33,22 @@ function getEnabledActionTypes(forceFullVideo = false): ActionType[] {
 
 async function fetchSegmentsByHash(
     hashPrefix: string,
-    ignoreCache: boolean
-): Promise<FetchResponse> {
-    if (ignoreCache) {
-        await segmentsCache.delete(hashPrefix);
-    } else {
-        const cachedData = await segmentsCache.get(hashPrefix, true);
-        if (cachedData) {
-            return cachedData;
-        }
+    ignoreCache: boolean,
+    privateTab: boolean
+): Promise<FetchResponse | null> {
+    const scope = await legacyCacheScope(hashPrefix, privateTab);
+    if (scope.key && ignoreCache) {
+        await segmentsCache.delete(scope.key);
+    } else if (scope.key) {
+        const cachedData = await segmentsCache.get(scope.key, true);
+        if (cachedData) return await scope.isCurrent() ? cachedData : null;
     }
 
-    const response = await callAPI("GET", `/api/skipSegments/${hashPrefix}`, {}, ignoreCache);
-    if (response.status == 200 || response.status == 404) {
-        await segmentsCache.set(hashPrefix, response);
+    const response = await callAPI("GET", `/api/skipSegments/${hashPrefix}`, {}, ignoreCache, {}, scope.options);
+    if (!await scope.isCurrent()) return null;
+    if (scope.key && (response.status === 200 || response.status === 404)) {
+        await segmentsCache.set(scope.key, response);
+        if (!await scope.isCurrent()) return null;
     }
     return response;
 }
@@ -178,16 +181,21 @@ async function fetchReadOnlySegments(
 // video's hash bucket and its plain exact entry; exact entries keyed with
 // reupload-matching parameters can't be recomputed here and age out on
 // their own (5 min fresh window, 1 h TTL). Without a videoID, clears all.
-export async function clearSegmentsCacheBackground(videoID?: string): Promise<void> {
+export async function clearSegmentsCacheBackground(videoID?: string, privateTab = false): Promise<void> {
+    if (privateTab) return;
     if (!videoID) {
         await segmentsCache.clear();
         return;
     }
     const { bvId, cid } = parseBvidAndCidFromVideoId(videoID as NewVideoID);
     if (!bvId) return;
-    await segmentsCache.delete((await getVideoIDHash(bvId)).slice(0, 4));
     const address = await getReadOnlyServerAddress();
-    if (address && cid) {
+    if (!address) {
+        const scope = await legacyCacheScope((await getVideoIDHash(bvId)).slice(0, 4), false);
+        await segmentsCache.delete(scope.key);
+        return;
+    }
+    if (cid) {
         const url = new URL(address + "/api/segments");
         url.search = new URLSearchParams({ bv: bvId, cid }).toString();
         await segmentsCache.delete("exact:" + await getVideoIDHash(url.href));
@@ -207,7 +215,8 @@ export async function getSegmentsBackground(
     const address = await getReadOnlyServerAddress();
     if (address) return cid ? fetchReadOnlySegments(address, bvId, cid, categories, ignoreCache, portSource, playerDuration, privateTab) : { segments: null, status: 404 };
     const hashPrefix = (await getVideoIDHash(bvId)).slice(0, 4);
-    const response = await fetchSegmentsByHash(hashPrefix, ignoreCache);
+    const response = await fetchSegmentsByHash(hashPrefix, ignoreCache, privateTab);
+    if (!response) return { segments: null, status: -1 };
 
     const responseSegments: SegmentResponse = { segments: null, status: response.status };
     if (!response?.ok) {

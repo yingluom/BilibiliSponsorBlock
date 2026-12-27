@@ -4,11 +4,12 @@ import { BVID, Category, NewVideoID } from "../../types";
 import { getVideoIDHash } from "../../utils/hash";
 import { parseBvidAndCidFromVideoId } from "../../utils/videoIdUtils";
 import { callAPI } from "../background-request-proxy";
-import { LabelBlock } from "../type/requestType";
+import { LabelBlock, RequestClientOptions } from "../type/requestType";
 import { videoLabelCache } from "./backgroundCache";
+import { legacyCacheScope } from "./legacyCache";
 
-async function fetchLabelBlock(prefix: string, skipServerCache: boolean): Promise<LabelBlock | null> {
-    const response = await callAPI("GET", `/api/videoLabels/${prefix}`, {}, skipServerCache);
+async function fetchLabelBlock(prefix: string, skipServerCache: boolean, options: RequestClientOptions): Promise<LabelBlock | null> {
+    const response = await callAPI("GET", `/api/videoLabels/${prefix}`, {}, skipServerCache, {}, options);
 
     if (!response.ok || response.status !== 200) return null;
 
@@ -19,24 +20,28 @@ async function fetchLabelBlock(prefix: string, skipServerCache: boolean): Promis
     return block;
 }
 
-async function getOrFetchLabelBlock(prefix: string, refreshCache: boolean): Promise<LabelBlock> {
-    const cached = await videoLabelCache.get(prefix, true);
-    if (cached && !refreshCache) return cached;
-
-    const block = await fetchLabelBlock(prefix, refreshCache);
-    if (block) {
-        await videoLabelCache.set(prefix, block);
-        return block;
+async function getOrFetchLabelBlock(prefix: string, refreshCache: boolean, privateTab: boolean): Promise<LabelBlock | null> {
+    const scope = await legacyCacheScope(prefix, privateTab);
+    if (scope.key && !refreshCache) {
+        const cached = await videoLabelCache.get(scope.key, true);
+        if (cached) return await scope.isCurrent() ? cached : null;
     }
-    return {} as LabelBlock;
+
+    const block = await fetchLabelBlock(prefix, refreshCache, scope.options);
+    if (!block || !await scope.isCurrent()) return null;
+    if (scope.key) {
+        await videoLabelCache.set(scope.key, block);
+        if (!await scope.isCurrent()) return null;
+    }
+    return block;
 }
 
-export async function getVideoLabelBackground(videoID: NewVideoID, refreshCache: boolean): Promise<Category | null> {
+export async function getVideoLabelBackground(videoID: NewVideoID, refreshCache: boolean, privateTab = false): Promise<Category | null> {
     const { bvId } = parseBvidAndCidFromVideoId(videoID);
     if (!bvId) return null;
 
     const prefix = (await getVideoIDHash(bvId)).slice(0, 4);
-    const block = await getOrFetchLabelBlock(prefix, refreshCache);
+    const block = await getOrFetchLabelBlock(prefix, refreshCache, privateTab);
     const category = block?.[bvId];
     if (!category) return null;
 

@@ -10,8 +10,6 @@ export const SERVER_ROUTER_CONFIG = {
 
 const HASH_REQUEST_PATTERN = /^\/api\/(skipSegments|videoLabels)\/[^/?]+(?:\?.*)?$/;
 const RETRYABLE_READ_REQUEST_PATTERNS = [
-    /^\/api\/userInfo(?:\?.*)?$/,
-    /^\/api\/getUsername(?:\?.*)?$/,
     /^\/api\/chapterNames(?:\?.*)?$/,
     /^\/api\/lockCategories\/[^/?]+(?:\?.*)?$/,
     /^\/api\/portVideo\/[^/?]+(?:\?.*)?$/,
@@ -47,4 +45,21 @@ export function isRetryableReadRequest(type: string, endpoint: string): boolean 
         (HASH_REQUEST_PATTERN.test(endpoint) ||
             RETRYABLE_READ_REQUEST_PATTERNS.some((pattern) => pattern.test(endpoint)))
     );
+}
+
+/** Mirrors receive only known public reads. A retry flag never authorizes forwarding identity data. */
+export function isPublicMirrorRequest(
+    type: string,
+    endpoint: string,
+    data: Record<string, unknown> | null,
+    headers: Record<string, string>
+): boolean {
+    if (type !== "GET") return false;
+    const path = endpoint.split("?", 1)[0];
+    if (!isRetryableReadRequest(type, endpoint) && !["/api/ota", "/api/communityStats", "/api/ready"].includes(path)) {
+        return false;
+    }
+    const fields = [...Object.keys(data ?? {}), ...new URLSearchParams(endpoint.slice(path.length)).keys()];
+    return fields.every(key => path === "/api/chapterNames" && (key === "description" || key === "channelID"))
+        && Object.keys(headers).every(key => /^(?:x-skip-cache|cache-control)$/i.test(key));
 }

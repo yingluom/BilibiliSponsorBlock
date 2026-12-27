@@ -2,6 +2,7 @@ import { FetchResponse } from "./type/requestType";
 import type { RequestClientOptions } from "./type/requestType";
 import {
     isMergeableHashRequest,
+    isPublicMirrorRequest,
     isRetryableReadRequest,
     normalizeServerAddress,
     SERVER_ROUTER_CONFIG,
@@ -69,6 +70,12 @@ interface RequestSelection {
     recoveryProbe: boolean;
 }
 
+interface ServerConfiguration {
+    primary: string;
+    addresses: string[];
+    signature: string;
+}
+
 function emptyState(): ServerRouterState {
     return {
         version: 1,
@@ -98,6 +105,21 @@ export class ServerRouter {
         this.random = options.random ?? Math.random;
     }
 
+    /** Snapshot the configured order, independently of the currently healthy read node. */
+    async getConfiguration(): Promise<ServerConfiguration> {
+        const configured = (await this.options.getServerAddresses()).map(normalizeServerAddress);
+        const primary = configured[0] ?? "";
+        const addresses = [...new Set(configured.filter(Boolean))];
+        // Preserve an empty primary rather than promoting a mirror to a trusted write destination.
+        const signature = [primary, ...addresses.filter(address => address !== primary)].join("\n");
+        return { primary, addresses, signature };
+    }
+
+    private async isCurrent(configuration: ServerConfiguration): Promise<boolean> {
+        return (await this.getConfiguration()).signature === configuration.signature &&
+            this.state.nodeSignature === configuration.signature;
+    }
+
     async request(
         type: string,
         endpoint: string,
@@ -106,8 +128,18 @@ export class ServerRouter {
         clientOptions: RequestClientOptions = {}
     ): Promise<FetchResponse> {
         const normalizedType = type.toUpperCase();
+        const configuration = await this.getConfiguration();
+        if (clientOptions.serverSignature !== undefined && clientOptions.serverSignature !== configuration.signature) {
+            return failedResponse();
+        }
+        const primaryOnly = !isPublicMirrorRequest(normalizedType, endpoint, data, headers);
+        if (primaryOnly) {
+            if (!configuration.primary) return failedResponse();
+            return this.routeRequest(configuration, normalizedType, endpoint, data, headers, "none",
+                { ...clientOptions, preventRedirect: true }, true);
+        }
         const hashRequest = isMergeableHashRequest(normalizedType, endpoint);
-        const mergeHashRequest = hashRequest && Object.keys(clientOptions).length === 0;
+        const mergeHashRequest = hashRequest && Object.keys(clientOptions).every(key => key === "serverSignature");
         const retryMode: RetryMode = clientOptions.retry === false
             ? "none"
             : hashRequest
@@ -117,14 +149,14 @@ export class ServerRouter {
                 : "none";
 
         if (!mergeHashRequest) {
-            return this.routeRequest(normalizedType, endpoint, data, headers, retryMode, clientOptions);
+            return this.routeRequest(configuration, normalizedType, endpoint, data, headers, retryMode, clientOptions);
         }
 
-        const requestKey = this.getHashRequestKey(normalizedType, endpoint, data, headers);
+        const requestKey = this.getHashRequestKey(configuration.signature, normalizedType, endpoint, data, headers);
         const existingRequest = this.inFlightHashRequests.get(requestKey);
         if (existingRequest) return existingRequest;
 
-        const request = this.routeRequest(normalizedType, endpoint, data, headers, retryMode);
+        const request = this.routeRequest(configuration, normalizedType, endpoint, data, headers, retryMode, clientOptions);
         this.inFlightHashRequests.set(requestKey, request);
 
         try {
@@ -198,24 +230,37 @@ export class ServerRouter {
     }
 
     private async routeRequest(
+        configuration: ServerConfiguration,
         type: string,
         endpoint: string,
         data: RequestData,
         headers: Record<string, string>,
         retryMode: RetryMode,
-        clientOptions: RequestClientOptions = {}
+        clientOptions: RequestClientOptions,
+        primaryOnly = false
     ): Promise<FetchResponse> {
-        const configuredAddresses = await this.getAddresses();
+        const configuredAddresses = await this.getAddresses(configuration);
         const addresses = clientOptions.httpsOnly ? configuredAddresses.filter((address) => {
             try { return new URL(address).protocol === "https:"; }
             catch { return false; }
         }) : configuredAddresses;
-        if (addresses.length === 0) return failedResponse();
+        if (addresses.length === 0 || (primaryOnly && !addresses.includes(configuration.primary))) return failedResponse();
 
         const retryRequest = retryMode !== "none";
         const validateHashResponse = isMergeableHashRequest(type, endpoint);
-        const selection = await this.selectRequestNode(addresses, retryRequest);
+        const selection = primaryOnly
+            ? { address: configuration.primary, recoveryProbe: false }
+            : await this.selectRequestNode(addresses, retryRequest);
+        if (!await this.isCurrent(configuration)) {
+            if (selection.recoveryProbe) this.recoveryProbesInFlight.delete(selection.address);
+            return failedResponse();
+        }
         const rawResponse = await this.execute(type, selection.address + endpoint, data, headers, validateHashResponse, clientOptions);
+        if (!await this.isCurrent(configuration)) {
+            if (selection.recoveryProbe) this.recoveryProbesInFlight.delete(selection.address);
+            // Do not replay a completed write or attribute its result to the newly selected service.
+            return type === "GET" ? failedResponse() : rawResponse;
+        }
         const validationPassed = this.passesValidation(rawResponse, clientOptions.validateResponse);
         const response = validationPassed === false ? { ...rawResponse, ok: false } : rawResponse;
 
@@ -238,6 +283,7 @@ export class ServerRouter {
                     }
                     return (
                         (await this.retryRequestOnAvailableNodes(
+                            configuration,
                             type,
                             endpoint,
                             data,
@@ -272,6 +318,7 @@ export class ServerRouter {
         }
         return (
             (await this.retryRequestOnAvailableNodes(
+                configuration,
                 type,
                 endpoint,
                 data,
@@ -286,6 +333,7 @@ export class ServerRouter {
     }
 
     private async retryRequestOnAvailableNodes(
+        configuration: ServerConfiguration,
         type: string,
         endpoint: string,
         data: RequestData,
@@ -301,10 +349,12 @@ export class ServerRouter {
         let lastResponse: FetchResponse | null = null;
         let address = this.findAvailableNode(addresses, attemptedAddresses);
         while (address && retryCount < retryLimit) {
+            if (!await this.isCurrent(configuration)) return failedResponse();
             attemptedAddresses.add(address);
             retryCount += 1;
 
             const rawResponse = await this.execute(type, address + endpoint, data, headers, validateHashResponse, clientOptions);
+            if (!await this.isCurrent(configuration)) return failedResponse();
             const validationPassed = this.passesValidation(rawResponse, clientOptions.validateResponse);
             const response = validationPassed === false ? { ...rawResponse, ok: false } : rawResponse;
             lastResponse = response;
@@ -531,6 +581,7 @@ export class ServerRouter {
     }
 
     private getHashRequestKey(
+        signature: string,
         type: string,
         endpoint: string,
         data: RequestData,
@@ -539,20 +590,19 @@ export class ServerRouter {
         const sortedHeaders = Object.keys(headers)
             .sort()
             .map((key) => [key, headers[key]]);
-        return JSON.stringify([type, endpoint, data, sortedHeaders]);
+        return JSON.stringify([signature, type, endpoint, data, sortedHeaders]);
     }
 
-    private async getAddresses(): Promise<string[]> {
+    private async getAddresses(configuration?: ServerConfiguration): Promise<string[]> {
         await this.ensureLoaded();
-        const configuredAddresses = await this.options.getServerAddresses();
-        const addresses = [...new Set(configuredAddresses.map(normalizeServerAddress).filter(Boolean))];
-        const signature = addresses.join("\n");
+        const { primary, addresses, signature } = configuration ?? await this.getConfiguration();
 
         if (signature !== this.state.nodeSignature) {
-            const previousActiveAddress = this.state.activeAddress;
+            const samePrimary = this.state.nodeSignature.split("\n")[0] === primary;
+            const previousActiveAddress = samePrimary ? this.state.activeAddress : "";
             const health = Object.fromEntries(
                 addresses
-                    .filter((address) => this.state.health[address])
+                    .filter((address) => samePrimary && this.state.health[address])
                     .map((address) => [address, this.state.health[address]])
             );
             this.state = {

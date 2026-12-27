@@ -43,7 +43,10 @@ export async function sendRealRequestToCustomServer(
     const response = await fetch(url, {
         method: type,
         headers: requestHeaders,
-        redirect: "follow",
+        redirect: clientOptions.preventRedirect ? "error" : "follow",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        cache: clientOptions.privateTab ? "no-store" : "default",
         body: data ? JSON.stringify(data) : null,
         signal,
     });

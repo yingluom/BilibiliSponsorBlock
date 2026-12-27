@@ -19,13 +19,22 @@ beforeEach(() => {
     };
 });
 
-test("所有接口沿用普通请求的重定向行为", async () => {
+test("public reads allow redirects, while primary-only requests reject redirects", async () => {
     const fetchMock = jest.fn().mockImplementation(async () => new Response("{}"));
     global.fetch = fetchMock;
-    for (const endpoint of ["/api/ota", "/api/userInfo"]) {
-        expect((await sendRealRequestToCustomServer("GET", "https://primary.test" + endpoint)).ok).toBe(true);
-        expect(fetchMock.mock.calls[fetchMock.mock.calls.length - 1][1].redirect).toBe("follow");
-    }
+    await callAPI("GET", "/api/ota");
+    await callAPI("GET", "/api/userInfo");
+    await callAPI("POST", "/api/skipSegments");
+    expect(fetchMock.mock.calls.map(([, request]) => request.redirect)).toEqual(["follow", "error", "error"]);
+});
+
+test("private legacy reads bypass the HTTP cache and omit credentials, referrers and local options", async () => {
+    const fetchMock = jest.fn().mockImplementation(async () => new Response("[]"));
+    global.fetch = fetchMock;
+    await callAPI("GET", "/api/videoLabels/abcd", {}, false, {}, { privateTab: true, serverSignature: "https://primary.test" });
+    expect(fetchMock).toHaveBeenCalledWith("https://primary.test/api/videoLabels/abcd", expect.objectContaining({
+        cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", headers: {}, body: null,
+    }));
 });
 
 test("响应大小限制由客户端选项控制，适用于任意接口", async () => {

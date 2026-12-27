@@ -234,9 +234,10 @@ function setupBackgroundRequestProxy() {
                 return true;
             }
             const contributionRequest = request.type === "GET" && ["/api/contributionStats", "/api/communityStats"].includes(request.endpoint);
+            const privacy = sender.tab?.incognito === true ? { privateTab: true } : {};
             const apiRequest = contributionRequest
                 ? callAPI(request.type, request.endpoint, request.data, false, request.headers, {
-                    retry: true, recordFailure: false, switchOnRetrySuccess: false,
+                    ...privacy, retry: request.endpoint === "/api/communityStats", recordFailure: false, switchOnRetrySuccess: false,
                     timeoutMs: 5000, maxResponseBytes: 128 * 1024,
                     validateResponse: response => {
                         if (response.status !== 200) return true;
@@ -250,7 +251,7 @@ function setupBackgroundRequestProxy() {
                         }
                     },
                 })
-                : callAPI(request.type, request.endpoint, request.data, false, request.headers);
+                : callAPI(request.type, request.endpoint, request.data, false, request.headers, privacy);
             apiRequest.then(callback)
                 .catch(() => {
                     callback({ responseText: "", status: -1, ok: false });
@@ -293,7 +294,7 @@ function setupBackgroundRequestProxy() {
 
         // ============ Request Handlers ============
         if (request.message === "getVideoLabel") {
-            getVideoLabelBackground(request.videoID as NewVideoID, Boolean(request.refreshCache))
+            getVideoLabelBackground(request.videoID as NewVideoID, Boolean(request.refreshCache), sender.tab?.incognito === true)
                 .then((category) => callback({ category }))
                 .catch(() => callback({ category: null }));
             return true;
@@ -333,7 +334,7 @@ function setupBackgroundRequestProxy() {
         }
 
         if (request.message === "clearSegmentsCache") {
-            clearSegmentsCacheBackground(typeof request.videoID === "string" ? request.videoID : undefined)
+            clearSegmentsCacheBackground(typeof request.videoID === "string" ? request.videoID : undefined, sender.tab?.incognito === true)
                 .then(() => callback({ ok: true }))
                 .catch(() => callback({ ok: false }));
             return true;

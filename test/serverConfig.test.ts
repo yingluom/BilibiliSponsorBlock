@@ -1,5 +1,6 @@
 import {
     addMirrorServerAddress,
+    isPublicMirrorRequest,
     isRetryableReadRequest,
     removeMirrorServerAddress,
 } from "../src/config/serverConfig";
@@ -24,8 +25,6 @@ describe("server address utilities", () => {
     test.each([
         "/api/skipSegments/abcd",
         "/api/videoLabels/abcd",
-        "/api/userInfo",
-        "/api/getUsername?userID=test",
         "/api/chapterNames",
         "/api/lockCategories/abcd",
         "/api/portVideo/abcd",
@@ -34,11 +33,26 @@ describe("server address utilities", () => {
     });
 
     test.each([
+        ["GET", "/api/userInfo"],
+        ["GET", "/api/getUsername?userID=test"],
+        ["GET", "/api/contributionStats"],
         ["GET", "/api/viewedVideoSponsorTime?UUID=test"],
         ["GET", "/api/voteOnSponsorTime?UUID=test"],
         ["POST", "/api/userInfo"],
         ["POST", "/api/skipSegments/abcd"],
     ])("does not retry the side-effect request %s %s", (type, endpoint) => {
         expect(isRetryableReadRequest(type, endpoint)).toBe(false);
+        expect(isPublicMirrorRequest(type, endpoint, {}, {})).toBe(false);
+    });
+
+    test("only anonymous public lookups can use read mirrors", () => {
+        const path = "/api/skipSegments/abcd";
+        expect(isPublicMirrorRequest("GET", path, {}, { "X-SKIP-CACHE": "1", "cache-control": "no-cache" })).toBe(true);
+        expect(isPublicMirrorRequest("GET", "/api/chapterNames", { channelID: "x", description: "chapter" }, {})).toBe(true);
+        expect(isPublicMirrorRequest("GET", "/api/chapterNames", { nickname: "private" }, {})).toBe(false);
+        expect(isPublicMirrorRequest("GET", path + "?user%49D=x", {}, {})).toBe(false);
+        expect(isPublicMirrorRequest("GET", path, { publicUserID: "x" }, {})).toBe(false);
+        expect(isPublicMirrorRequest("GET", path, {}, { authorization: "Bearer x" })).toBe(false);
+        expect(isPublicMirrorRequest("GET", "/api/private", {}, {})).toBe(false);
     });
 });

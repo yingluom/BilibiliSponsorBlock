@@ -46,25 +46,25 @@ describe("ServerRouter", () => {
     });
 
     test.each([
-        ["valid calendar", {}, 1],
-        ["wrong user", { publicUserID: "b".repeat(64) }, 2],
-        ["wrong year", { year: 2024 }, 2],
-        ["invalid date", { submissions: [{ date: "2025-02-30", count: 1 }] }, 2],
-    ] as const)("calendar routing: %s", async (_label, override, calls) => {
+        ["valid calendar", {}, true],
+        ["wrong user", { publicUserID: "b".repeat(64) }, false],
+        ["wrong year", { year: 2024 }, false],
+        ["invalid date", { submissions: [{ date: "2025-02-30", count: 1 }] }, false],
+    ] as const)("calendar validation stays on the selected primary: %s", async (_label, override, ok) => {
         const publicUserID = "a".repeat(64);
         const query = { publicUserID, year: 2025, fields: "calendar" };
         const calendar = { apiVersion: 1, publicUserID, year: 2025, today: "2026-11-22",
             submissions: [{ date: "2025-03-01", count: 2 }] };
-        const valid = response(200, JSON.stringify(calendar));
-        executeRequest.mockResolvedValueOnce(response(200, JSON.stringify({ ...calendar, ...override })))
-            .mockResolvedValueOnce(valid);
+        const original = response(200, JSON.stringify({ ...calendar, ...override }));
+        executeRequest.mockResolvedValueOnce(original);
         const validate = contributionValidator(query.fields);
         const result = await createRouter().request("GET", "/api/contributionStats", query, {}, {
             retry: true, recordFailure: false, switchOnRetrySuccess: false,
             validateResponse: reply => validate(JSON.parse(reply.responseText), publicUserID, query.year),
         });
-        expect(result).toEqual(valid);
-        expect(executeRequest).toHaveBeenCalledTimes(calls);
+        expect(result).toEqual({ ...original, ok });
+        expect(executeRequest).toHaveBeenCalledTimes(1);
+        expect(executeRequest.mock.calls[0][1]).toBe(PRIMARY + "/api/contributionStats");
         expect(contributionValidator(undefined)(calendar, publicUserID, query.year)).toBe(false);
     });
 
@@ -168,7 +168,7 @@ describe("ServerRouter", () => {
     test("任意接口可以禁止备用成功切换活动节点，仍按默认记录失败", async () => {
         executeRequest.mockResolvedValueOnce(response(503)).mockResolvedValueOnce(response(200));
         const router = createRouter();
-        expect((await router.request("GET", "/api/userInfo", {}, {}, { switchOnRetrySuccess: false })).ok).toBe(true);
+        expect((await router.request("GET", "/api/chapterNames", {}, {}, { switchOnRetrySuccess: false })).ok).toBe(true);
         expect((await router.getStatus()).activeAddress).toBe(PRIMARY);
         expect((await router.getStatus()).nodes[0].healthState).toBe("open");
     });
@@ -178,7 +178,7 @@ describe("ServerRouter", () => {
         const valid = response(200, "valid");
         executeRequest.mockResolvedValueOnce(invalid).mockResolvedValueOnce(valid);
         const validateResponse = jest.fn((value: FetchResponse) => value.responseText === "valid");
-        const result = await createRouter().request("GET", "/api/userInfo", {}, {}, { validateResponse });
+        const result = await createRouter().request("GET", "/api/chapterNames", {}, {}, { validateResponse });
         expect(result).toEqual(valid);
         expect(validateResponse.mock.calls).toEqual([[invalid], [valid]]);
     });
@@ -192,7 +192,7 @@ describe("ServerRouter", () => {
     });
 
     test("其他 API 也能使用同一校验和备用重试，不额外请求健康接口", async () => {
-        const endpoint = "/api/getUsername";
+        const endpoint = "/api/lockCategories/abcd";
         executeRequest.mockResolvedValueOnce(response(200, "bad response")).mockResolvedValueOnce(response(200, "username"));
         const router = createRouter([PRIMARY, SECOND_MIRROR]);
         const result = await router.request("GET", endpoint, {}, {}, {
@@ -205,7 +205,7 @@ describe("ServerRouter", () => {
     test("业务校验异常按失败重试，默认记录节点失败", async () => {
         executeRequest.mockResolvedValueOnce(response(200, "bad json")).mockResolvedValueOnce(response(200, '{"enabled":true}'));
         const router = createRouter();
-        const result = await router.request("GET", "/api/userInfo", {}, {}, {
+        const result = await router.request("GET", "/api/chapterNames", {}, {}, {
             validateResponse: (value) => value.ok && JSON.parse(value.responseText).enabled === true,
         });
         expect(result.responseText).toBe('{"enabled":true}');
@@ -216,7 +216,7 @@ describe("ServerRouter", () => {
     test.each([-1, 408, 503, 200])("任意接口关闭失败记录后仍能重试失败状态 %s", async (status) => {
         executeRequest.mockResolvedValueOnce(response(status, "bad response")).mockResolvedValueOnce(response(200, "valid"));
         const router = createRouter();
-        const result = await router.request("GET", "/api/anotherConfig", {}, {}, {
+        const result = await router.request("GET", "/api/communityStats", {}, {}, {
             retry: true,
             recordFailure: false,
             validateResponse: (value) => value.ok && value.responseText === "valid",
@@ -255,7 +255,7 @@ describe("ServerRouter", () => {
             return false;
         });
         const router = createRouter();
-        const result = await router.request("GET", "/api/userInfo", {}, {}, {
+        const result = await router.request("GET", "/api/chapterNames", {}, {}, {
             recordFailure: false,
             validateResponse,
         });
@@ -388,13 +388,54 @@ describe("ServerRouter", () => {
         expect(executeRequest).toHaveBeenCalledTimes(2);
     });
 
+    test.each([200, 503])("a configuration change isolates pending reads and discards a late %s", async status => {
+        const addresses = [PRIMARY, MIRROR];
+        const router = createRouter(addresses);
+        let started: () => void;
+        let release: (value: FetchResponse) => void;
+        const pending = new Promise<void>(resolve => { started = resolve; });
+        executeRequest.mockImplementationOnce(() => new Promise<FetchResponse>(resolve => {
+            release = resolve;
+            started();
+        })).mockResolvedValue(response(200, "[2]"));
+        const first = router.request("GET", HASH_ENDPOINT);
+        await pending;
+        // The old primary remains an eligible read node, but may not stay active after a manual switch.
+        addresses.splice(0, 2, SECOND_MIRROR, PRIMARY);
+        await expect(router.request("GET", HASH_ENDPOINT)).resolves.toEqual(response(200, "[2]"));
+        release(response(status, "[1]"));
+        await expect(first).resolves.toEqual(response(-1));
+        expect(executeRequest.mock.calls.map(call => call[1])).toEqual([PRIMARY + HASH_ENDPOINT, SECOND_MIRROR + HASH_ENDPOINT]);
+        expect((await router.getStatus()).activeAddress).toBe(SECOND_MIRROR);
+        expect(savedState.health[PRIMARY]).toBeUndefined();
+    });
+
+    test("a private hash lookup never joins a regular request", async () => {
+        const router = createRouter();
+        executeRequest.mockResolvedValue(response(200));
+        await Promise.all([
+            router.request("GET", HASH_ENDPOINT),
+            router.request("GET", HASH_ENDPOINT, {}, {}, { privateTab: true }),
+        ]);
+        expect(executeRequest).toHaveBeenCalledTimes(2);
+    });
+
+    test("a changed mirror list invalidates an in-progress cache read before transport", async () => {
+        const addresses = [PRIMARY, MIRROR];
+        const router = createRouter(addresses);
+        const serverSignature = (await router.getConfiguration()).signature;
+        addresses.pop();
+        await expect(router.request("GET", HASH_ENDPOINT, {}, {}, { serverSignature })).resolves.toEqual(response(-1));
+        expect(executeRequest).not.toHaveBeenCalled();
+    });
+
     test("does not coalesce retryable non-hash reads", async () => {
         executeRequest.mockResolvedValue(response(200));
         const router = createRouter();
 
         await Promise.all([
-            router.request("GET", "/api/userInfo", { publicUserID: "test" }),
-            router.request("GET", "/api/userInfo", { publicUserID: "test" }),
+            router.request("GET", "/api/chapterNames", { channelID: "test" }),
+            router.request("GET", "/api/chapterNames", { channelID: "test" }),
         ]);
 
         expect(executeRequest).toHaveBeenCalledTimes(2);
@@ -404,12 +445,12 @@ describe("ServerRouter", () => {
         executeRequest.mockResolvedValueOnce(response(503)).mockResolvedValueOnce(response(200));
         const router = createRouter([PRIMARY, MIRROR, SECOND_MIRROR]);
 
-        await expect(router.request("GET", "/api/userInfo", { publicUserID: "test" })).resolves.toEqual(
+        await expect(router.request("GET", "/api/chapterNames", { channelID: "test" })).resolves.toEqual(
             response(200)
         );
         expect(executeRequest.mock.calls.map((call) => call[1])).toEqual([
-            PRIMARY + "/api/userInfo",
-            MIRROR + "/api/userInfo",
+            PRIMARY + "/api/chapterNames",
+            MIRROR + "/api/chapterNames",
         ]);
         expect((await router.getStatus()).activeAddress).toBe(MIRROR);
     });
@@ -750,20 +791,36 @@ describe("ServerRouter", () => {
         expect(primary.openUntil).toBe(now + 60 * 60 * 1000);
     });
 
-    test("sends later writes to the active mirror without replaying them", async () => {
+    test.each([
+        ["POST", "/api/voteOnSponsorTime"],
+        ["POST", "/api/skipSegments"],
+        ["POST", "/api/publicNickname"],
+        ["GET", "/api/userInfo"],
+        ["GET", "/api/contributionStats"],
+        ["GET", "/api/getUsername?userID=test"],
+        ["GET", "/api/viewedVideoSponsorTime?UUID=test"],
+    ])("pins %s %s to the primary after read failover even with retry enabled", async (method, endpoint) => {
         executeRequest.mockResolvedValueOnce(response(-1)).mockResolvedValueOnce(response(200));
         const router = createRouter();
         await router.request("GET", HASH_ENDPOINT);
 
         executeRequest.mockResolvedValueOnce(response(503));
-        await expect(router.request("POST", "/api/voteOnSponsorTime", { UUID: "test" })).resolves.toEqual(
+        await expect(router.request(method, endpoint, {}, {}, { retry: true })).resolves.toEqual(
             response(503)
         );
 
         expect(executeRequest.mock.calls[executeRequest.mock.calls.length - 1][1]).toBe(
-            MIRROR + "/api/voteOnSponsorTime"
+            PRIMARY + endpoint
         );
         expect(executeRequest).toHaveBeenCalledTimes(3);
+        expect((await router.getStatus()).activeAddress).toBe(MIRROR);
+    });
+
+    test.each(["", MIRROR])("never substitutes another HTTPS node for an ineligible primary %s", async primary => {
+        const router = createRouter([primary, SECOND_MIRROR]);
+        const result = await router.request("POST", "/api/cidReplacement", {}, {}, { httpsOnly: true });
+        expect(result.ok).toBe(false);
+        expect(executeRequest).not.toHaveBeenCalled();
     });
 
     test("retries a 200 hash response with invalid JSON", async () => {
